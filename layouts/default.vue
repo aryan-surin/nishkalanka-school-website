@@ -1,0 +1,15 @@
+<template>
+    <div class="min-h-screen flex flex-col">
+      <AppHeader />
+      
+      <main class="flex-grow bg-[#F1F5F9]">
+        <slot /> <!-- This is where page content will be injected -->
+      </main>
+      
+      <AppFotter />
+    </div>
+  </template>
+  
+  <script setup>
+  // This automatically applies to all pages unless they specify another layout
+  </script>
