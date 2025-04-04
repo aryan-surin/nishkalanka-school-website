@@ -10,5 +10,7 @@ export default {
       extend: {},
     },
     plugins: [require("daisyui")], // Add DaisyUI as a plugin
+    daisyui: {
+      themes: false, // We'll use our own theme colors
+    },
   };
-  

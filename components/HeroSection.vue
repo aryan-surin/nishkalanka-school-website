@@ -1,48 +1,52 @@
 <template>
   <div class="hero-section relative overflow-hidden">
-    <!-- Background with gradient overlay -->
-    <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/70 z-10"></div>
+    <!-- Background with stronger gradient overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-primary/95 to-primary/85 z-10"></div>
     
-    <!-- Continuous background image slider -->
+    <!-- DaisyUI Carousel implementation -->
     <div class="absolute inset-0 z-0">
-      <div class="continuous-carousel">
-        <div class="carousel-track">
-          <!-- First set of images -->
-          <div class="carousel-slide">
-            <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
+      <div class="carousel w-full h-full">
+        <!-- Carousel slides -->
+        <div id="slide1" class="carousel-item relative w-full">
+          <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
+          <div class="absolute inset-0 bg-black opacity-20"></div>
+          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
+            <a href="#slide4" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
+            <a href="#slide2" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
           </div>
-          <div class="carousel-slide">
-            <img src="/images/NS2.jpg" class="w-full h-full object-cover" alt="School Image 2" />
+        </div>
+        <div id="slide2" class="carousel-item relative w-full">
+          <img src="/images/NS2.jpg" class="w-full h-full object-cover" alt="School Image 2" />
+          <div class="absolute inset-0 bg-black opacity-20"></div>
+          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
+            <a href="#slide1" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
+            <a href="#slide3" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
           </div>
-          <div class="carousel-slide">
-            <img src="/images/NS3.jpg" class="w-full h-full object-cover" alt="School Image 3" />
+        </div>
+        <div id="slide3" class="carousel-item relative w-full">
+          <img src="/images/NS3.jpg" class="w-full h-full object-cover" alt="School Image 3" />
+          <div class="absolute inset-0 bg-black opacity-20"></div>
+          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
+            <a href="#slide2" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
+            <a href="#slide4" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
           </div>
-          <div class="carousel-slide">
-            <img src="/images/NS4.jpg" class="w-full h-full object-cover" alt="School Image 4" />
-          </div>
-          
-          <!-- Duplicate set of images for continuous loop -->
-          <div class="carousel-slide">
-            <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
-          </div>
-          <div class="carousel-slide">
-            <img src="/images/NS2.jpg" class="w-full h-full object-cover" alt="School Image 2" />
-          </div>
-          <div class="carousel-slide">
-            <img src="/images/NS3.jpg" class="w-full h-full object-cover" alt="School Image 3" />
-          </div>
-          <div class="carousel-slide">
-            <img src="/images/NS4.jpg" class="w-full h-full object-cover" alt="School Image 4" />
+        </div>
+        <div id="slide4" class="carousel-item relative w-full">
+          <img src="/images/NS4.jpg" class="w-full h-full object-cover" alt="School Image 4" />
+          <div class="absolute inset-0 bg-black opacity-20"></div>
+          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
+            <a href="#slide3" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
+            <a href="#slide1" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
           </div>
         </div>
       </div>
     </div>
     
-    <!-- Content -->
+    <!-- Content with enhanced readability -->
     <div class="container mx-auto px-4 py-20 md:py-32 relative z-20">
-      <div class="max-w-3xl">
-        <h1 class="text-4xl md:text-6xl font-bold text-secondary mb-4 drop-shadow-lg">Shaping Tomorrow's Leaders Today</h1>
-        <p class="text-xl text-secondary/90 mb-8 max-w-2xl drop-shadow-md">
+      <div class="max-w-3xl content-wrapper backdrop-blur-sm bg-primary/30 p-6 rounded-lg shadow-xl">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow">Shaping Tomorrow's Leaders Today</h1>
+        <p class="text-xl text-white mb-8 max-w-2xl text-shadow">
           Welcome to Nishkalanka Mata English School, where we nurture young minds through quality education, 
           holistic development, and values that last a lifetime.
         </p>
@@ -50,7 +54,7 @@
           <NuxtLink to="/admissions" class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition shadow-lg">
             Apply Now
           </NuxtLink>
-          <NuxtLink to="/about" class="px-6 py-3 bg-secondary hover:bg-secondary/90 text-primary font-bold rounded-md transition shadow-lg">
+          <NuxtLink to="/about" class="px-6 py-3 bg-white hover:bg-secondary text-primary font-bold rounded-md transition shadow-lg">
             Learn More
           </NuxtLink>
         </div>
@@ -88,7 +92,55 @@
 </template>
 
 <script setup>
-// No JavaScript needed for auto-sliding - it's handled by CSS animation
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { useRouter } from 'vue-router';
+
+// Current slide tracking
+const currentSlideIndex = ref(0);
+const totalSlides = 4;
+let autoplayInterval = null;
+
+// Navigation functions
+const nextSlide = () => {
+  currentSlideIndex.value = (currentSlideIndex.value + 1) % totalSlides;
+  navigateToSlide();
+};
+
+const prevSlide = () => {
+  currentSlideIndex.value = (currentSlideIndex.value - 1 + totalSlides) % totalSlides;
+  navigateToSlide();
+};
+
+const navigateToSlide = () => {
+  const slideId = `#slide${currentSlideIndex.value + 1}`;
+  document.querySelector(slideId).scrollIntoView({ behavior: 'smooth' });
+  resetAutoplay();
+};
+
+// Autoplay functionality
+const startAutoplay = () => {
+  autoplayInterval = setInterval(() => {
+    nextSlide();
+  }, 5000); // Change slide every 5 seconds
+};
+
+const resetAutoplay = () => {
+  if (autoplayInterval) {
+    clearInterval(autoplayInterval);
+  }
+  startAutoplay();
+};
+
+// Lifecycle hooks
+onMounted(() => {
+  startAutoplay();
+});
+
+onBeforeUnmount(() => {
+  if (autoplayInterval) {
+    clearInterval(autoplayInterval);
+  }
+});
 </script>
 
 <style scoped>
@@ -116,65 +168,55 @@
   animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Continuous carousel styles */
-.continuous-carousel {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  position: relative;
+/* Enhanced text styles for better readability */
+.text-glow {
+  text-shadow: 0 0 10px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5), 0 0 30px rgba(0,0,0,0.3);
+  letter-spacing: 0.01em;
 }
 
-.carousel-track {
+.text-shadow {
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+}
+
+.content-wrapper {
+  backdrop-filter: blur(3px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Custom styling for DaisyUI carousel arrows */
+.carousel-arrow {
+  width: 50px;
+  height: 50px;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: var(--color-primary);
+  border-radius: 50%;
   display: flex;
-  width: calc(100% * 8); /* 8 slides total (4 original + 4 duplicates) */
-  height: 100%;
-  animation: slideAnimation 24s ease infinite; /* 24s = 4 slides × (3s pause + 3s transition) */
+  align-items: center;
+  justify-content: center;
+  cursor: pointer !important;
+  z-index: 30;
+  transition: all 0.3s ease;
+  border: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  opacity: 0.9;
+  font-size: 1.5rem;
+  text-decoration: none;
 }
 
-.carousel-slide {
-  min-width: calc(100% / 8);
-  height: 100%;
+.carousel-arrow:hover {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  opacity: 1;
+  text-decoration: none;
 }
 
-@keyframes slideAnimation {
-  /* First slide with 3s pause */
-  0%, 12.5% {
-    transform: translateX(0);
+/* Mobile responsiveness for arrows */
+@media (max-width: 640px) {
+  .carousel-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
   }
-  
-  /* Transition to second slide */
-  16.66%, 29.16% {
-    transform: translateX(-12.5%);
-  }
-  
-  /* Transition to third slide */
-  33.33%, 45.83% {
-    transform: translateX(-25%);
-  }
-  
-  /* Transition to fourth slide */
-  50%, 62.5% {
-    transform: translateX(-37.5%);
-  }
-  
-  /* Transition to fifth slide (duplicate of first) */
-  66.66%, 79.16% {
-    transform: translateX(-50%);
-  }
-  
-  /* Transition to sixth slide (duplicate of second) */
-  83.33%, 95.83% {
-    transform: translateX(-62.5%);
-  }
-  
-  /* Complete the loop to make it continuous */
-  100% {
-    transform: translateX(-75%);
-  }
-}
-
-/* Pause animation on hover */
-.continuous-carousel:hover .carousel-track {
-  animation-play-state: paused;
 }
 </style>
