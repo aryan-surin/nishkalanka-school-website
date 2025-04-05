@@ -10,34 +10,18 @@
         <div id="slide1" class="carousel-item relative w-full">
           <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
           <div class="absolute inset-0 bg-black opacity-20"></div>
-          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-            <a href="#slide4" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
-            <a href="#slide2" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
-          </div>
         </div>
         <div id="slide2" class="carousel-item relative w-full">
           <img src="/images/NS2.jpg" class="w-full h-full object-cover" alt="School Image 2" />
           <div class="absolute inset-0 bg-black opacity-20"></div>
-          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-            <a href="#slide1" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
-            <a href="#slide3" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
-          </div>
         </div>
         <div id="slide3" class="carousel-item relative w-full">
           <img src="/images/NS3.jpg" class="w-full h-full object-cover" alt="School Image 3" />
           <div class="absolute inset-0 bg-black opacity-20"></div>
-          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-            <a href="#slide2" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
-            <a href="#slide4" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
-          </div>
         </div>
         <div id="slide4" class="carousel-item relative w-full">
           <img src="/images/NS4.jpg" class="w-full h-full object-cover" alt="School Image 4" />
           <div class="absolute inset-0 bg-black opacity-20"></div>
-          <div class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-            <a href="#slide3" class="carousel-arrow" @click.prevent="prevSlide">❮</a> 
-            <a href="#slide1" class="carousel-arrow" @click.prevent="nextSlide">❯</a>
-          </div>
         </div>
       </div>
     </div>
@@ -182,41 +166,5 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(3px);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Custom styling for DaisyUI carousel arrows */
-.carousel-arrow {
-  width: 50px;
-  height: 50px;
-  background-color: rgba(255, 255, 255, 0.7);
-  color: var(--color-primary);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer !important;
-  z-index: 30;
-  transition: all 0.3s ease;
-  border: none;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-  opacity: 0.9;
-  font-size: 1.5rem;
-  text-decoration: none;
-}
-
-.carousel-arrow:hover {
-  background-color: var(--color-accent);
-  color: var(--color-primary);
-  opacity: 1;
-  text-decoration: none;
-}
-
-/* Mobile responsiveness for arrows */
-@media (max-width: 640px) {
-  .carousel-arrow {
-    width: 40px;
-    height: 40px;
-    font-size: 1.25rem;
-  }
 }
 </style>
