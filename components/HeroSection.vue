@@ -5,7 +5,7 @@
     
     <!-- DaisyUI Carousel implementation -->
     <div class="absolute inset-0 z-0">
-      <div class="carousel w-full h-full">
+      <div class="carousel w-full h-full" ref="carouselRef">
         <!-- Carousel slides -->
         <div id="slide1" class="carousel-item relative w-full">
           <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
@@ -83,6 +83,7 @@ import { useRouter } from 'vue-router';
 const currentSlideIndex = ref(0);
 const totalSlides = 4;
 let autoplayInterval = null;
+const carouselRef = ref(null);
 
 // Navigation functions
 const nextSlide = () => {
@@ -96,8 +97,15 @@ const prevSlide = () => {
 };
 
 const navigateToSlide = () => {
-  const slideId = `#slide${currentSlideIndex.value + 1}`;
-  document.querySelector(slideId).scrollIntoView({ behavior: 'smooth' });
+  // Instead of scrollIntoView, directly set the scroll position of the carousel
+  if (carouselRef.value) {
+    const slideWidth = carouselRef.value.clientWidth;
+    const scrollPosition = slideWidth * currentSlideIndex.value;
+    carouselRef.value.scrollTo({
+      left: scrollPosition,
+      behavior: 'smooth'
+    });
+  }
   resetAutoplay();
 };
 
@@ -118,6 +126,22 @@ const resetAutoplay = () => {
 // Lifecycle hooks
 onMounted(() => {
   startAutoplay();
+  
+  // Update currentSlideIndex when user manually scrolls the carousel
+  if (carouselRef.value) {
+    carouselRef.value.addEventListener('scroll', () => {
+      if (carouselRef.value) {
+        const slideWidth = carouselRef.value.clientWidth;
+        const scrollPosition = carouselRef.value.scrollLeft;
+        const newIndex = Math.round(scrollPosition / slideWidth);
+        
+        if (newIndex !== currentSlideIndex.value) {
+          currentSlideIndex.value = newIndex;
+          resetAutoplay();
+        }
+      }
+    });
+  }
 });
 
 onBeforeUnmount(() => {
@@ -166,5 +190,16 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(3px);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Ensure carousel snap scrolling works well */
+.carousel {
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carousel-item {
+  scroll-snap-align: start;
 }
 </style>
