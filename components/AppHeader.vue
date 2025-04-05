@@ -1,15 +1,17 @@
 <template>
-    <header class="bg-primary text-secondary shadow-md">
-      <div class="container mx-auto px-4 py-3">
+    <header class="bg-primary text-secondary shadow-md transition-all duration-300 sticky top-0 z-50" 
+            :class="{'py-1': isScrolled, 'py-3': !isScrolled}">
+      <div class="container mx-auto px-4">
         <div class="flex items-center justify-between">
           <!-- Logo and School Name -->
           <div class="flex items-center space-x-4">
-            <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary font-bold">
+            <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary font-bold transition-all duration-300"
+                 :class="{'w-10 h-10': isScrolled}">
               NM
             </div>
             <div>
-              <h1 class="text-xl font-bold">Nishkalanka Mata English School</h1>
-              <p class="text-sm opacity-80">Quality Education Since 2005</p>
+              <h1 class="text-xl font-bold transition-all duration-300" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
+              <p class="text-sm opacity-80 transition-all duration-300" :class="{'text-xs': isScrolled}">Quality Education Since 2005</p>
             </div>
           </div>
   
@@ -45,5 +47,27 @@
   </template>
   
   <script setup>
+  import { ref, onMounted, onBeforeUnmount } from 'vue'
+  
   const isMobileMenuOpen = ref(false)
+  const isScrolled = ref(false)
+  
+  // Handle scroll event to determine if header should be minimized
+  const handleScroll = () => {
+    if (window.scrollY > 50) {
+      isScrolled.value = true
+    } else {
+      isScrolled.value = false
+    }
+  }
+  
+  // Add scroll event listener when component is mounted
+  onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+  })
+  
+  // Remove event listener when component is unmounted
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', handleScroll)
+  })
   </script>
