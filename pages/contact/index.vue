@@ -40,9 +40,22 @@
             <p class="text-gray-700">Saturday: 8:00 AM - 12:00 PM</p>
           </div>
           
-          <!-- Map Placeholder -->
-          <div class="bg-gray-200 rounded-lg h-64 w-full flex items-center justify-center">
-            <p class="text-gray-600">School Location Map</p>
+          <!-- Interactive Map with Specific Location and Directions -->
+          <div class="rounded-lg h-64 w-full overflow-hidden shadow-lg">
+            <a href="https://www.google.com/maps/dir//P829%2BP7W,+GH+Hospital+Road,+near+bihar+More,+Uttar+Bagdogra,+Bagdogra,+West+Bengal+734014/@26.7018481,88.2358105,12z/data=!4m8!4m7!1m0!1m5!1m1!1s0x39e448af2413a33d:0x6bdfb15c61d868ce!2m2!1d88.318212!2d26.7018719?entry=ttu" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               title="Click to open directions in Google Maps">
+              <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d57138.12003248939!2d88.23581053125!3d26.70184811548919!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39e448af2413a33d%3A0x6bdfb15c61d868ce!2sP829%2BP7W%2C%20GH%20Hospital%20Rd%2C%20near%20bihar%20More%2C%20Uttar%20Bagdogra%2C%20Bagdogra%2C%20West%20Bengal%20734014!5e0!3m2!1sen!2sin!4v1715137892345!5m2!1sen!2sin"
+                width="100%" 
+                height="100%" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </a>
           </div>
         </div>
         
