@@ -20,8 +20,34 @@
             <ul class="flex space-x-6">
               <li><NuxtLink to="/" class="hover:text-accent transition">Home</NuxtLink></li>
               <li><NuxtLink to="/about" class="hover:text-accent transition">About</NuxtLink></li>
-              <li><NuxtLink to="/academics" class="hover:text-accent transition">Academics</NuxtLink></li>
-              <li><NuxtLink to="/admissions" class="hover:text-accent transition">Admissions</NuxtLink></li>
+              <li class="relative group">
+                <NuxtLink to="/admissions" class="hover:text-accent transition flex items-center">
+                  Admissions
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </NuxtLink>
+                <!-- Dropdown Menu -->
+                <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
+                  <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
+                    <NuxtLink to="/admissions/2024" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      2024-25 Admissions
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/procedure" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      Admission Procedure
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/fees" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      Fee Structure
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/scholarships" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      Scholarships
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      FAQs
+                    </NuxtLink>
+                  </div>
+                </div>
+              </li>
               <li><NuxtLink to="/contact" class="hover:text-accent transition">Contact</NuxtLink></li>
             </ul>
           </nav>
@@ -31,14 +57,32 @@
             ☰
           </button>
         </div>
-  
+        
         <!-- Mobile Menu -->
         <div v-if="isMobileMenuOpen" class="md:hidden mt-4 pb-2">
           <ul class="space-y-2">
             <li><NuxtLink to="/" class="block hover:text-accent transition">Home</NuxtLink></li>
             <li><NuxtLink to="/about" class="block hover:text-accent transition">About</NuxtLink></li>
             <li><NuxtLink to="/academics" class="block hover:text-accent transition">Academics</NuxtLink></li>
-            <li><NuxtLink to="/admissions" class="block hover:text-accent transition">Admissions</NuxtLink></li>
+            <li>
+              <div class="block hover:text-accent transition" @click="isMobileAdmissionsOpen = !isMobileAdmissionsOpen">
+                <div class="flex items-center justify-between">
+                  <span>Admissions</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor" 
+                       :class="{'rotate-180': isMobileAdmissionsOpen, 'rotate-0': !isMobileAdmissionsOpen}">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <!-- Mobile dropdown -->
+              <div v-if="isMobileAdmissionsOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
+                <NuxtLink to="/admissions/2024" class="block hover:text-accent transition">2024-25 Admissions</NuxtLink>
+                <NuxtLink to="/admissions/procedure" class="block hover:text-accent transition">Admission Procedure</NuxtLink>
+                <NuxtLink to="/admissions/fees" class="block hover:text-accent transition">Fee Structure</NuxtLink>
+                <NuxtLink to="/admissions/scholarships" class="block hover:text-accent transition">Scholarships</NuxtLink>
+                <NuxtLink to="/admissions/faq" class="block hover:text-accent transition">FAQs</NuxtLink>
+              </div>
+            </li>
             <li><NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink></li>
           </ul>
         </div>
@@ -51,6 +95,7 @@
   
   const isMobileMenuOpen = ref(false)
   const isScrolled = ref(false)
+  const isMobileAdmissionsOpen = ref(false) // Added for mobile dropdown
   
   // Handle scroll event to determine if header should be minimized
   const handleScroll = () => {
