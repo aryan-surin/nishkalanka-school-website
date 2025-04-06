@@ -28,10 +28,12 @@
     
     <!-- Content with enhanced readability -->
     <div class="container mx-auto px-4 py-20 md:py-32 relative z-20">
-      <div class="max-w-3xl content-wrapper backdrop-blur-sm bg-primary/30 p-6 rounded-lg shadow-xl">
-        <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow">Shaping Tomorrow's Leaders Today</h1>
-        <p class="text-xl text-white mb-8 max-w-2xl text-shadow">
-          Welcome to Nishkalanka Mata English School, where we nurture young minds through quality education, 
+      <div class="max-w-3xl">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow">
+          <span class="text-accent">Shaping</span> Tomorrow's Leaders Today
+        </h1>
+        <p class="text-xl text-white mb-8 max-w-2xl text-shadow leading-relaxed">
+          Welcome to <span class="text-accent font-semibold">Nishkalanka Mata English School</span>, where we nurture young minds through quality education, 
           holistic development, and values that last a lifetime.
         </p>
         <div class="flex flex-wrap gap-4">
@@ -187,7 +189,6 @@ onBeforeUnmount(() => {
 }
 
 .content-wrapper {
-  backdrop-filter: blur(3px);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
