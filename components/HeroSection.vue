@@ -27,7 +27,7 @@
     </div>
     
     <!-- Content with enhanced readability -->
-    <div class="container mx-auto px-4 py-20 md:py-32 relative z-20">
+    <div class="container mx-auto px-4 py-16 md:py-28 lg:py-32 relative z-20">
       <div class="max-w-3xl">
         <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow">
           <span class="text-accent">Shaping</span> Tomorrow's Leaders Today
@@ -52,24 +52,24 @@
     </div>
 
     <!-- Stats banner -->
-    <div class="bg-white/90 backdrop-blur-sm py-6 relative z-20 shadow-md">
+    <div class="bg-white/90 backdrop-blur-sm py-4 sm:py-6 relative z-20 shadow-md mt-auto">
       <div class="container mx-auto px-4">
-        <div class="flex flex-wrap justify-around gap-y-4 text-center">
-          <div class="w-1/2 md:w-1/4">
-            <div class="text-3xl font-bold text-primary">18+ Years</div>
-            <div class="text-gray-600">Experience</div>
+        <div class="flex flex-wrap justify-around gap-y-3 text-center">
+          <div class="w-1/2 sm:w-1/4">
+            <div class="text-2xl md:text-3xl font-bold text-primary">18+ Years</div>
+            <div class="text-sm md:text-base text-gray-600">Experience</div>
           </div>
-          <div class="w-1/2 md:w-1/4">
-            <div class="text-3xl font-bold text-primary">30+</div>
-            <div class="text-gray-600">Expert Teachers</div>
+          <div class="w-1/2 sm:w-1/4">
+            <div class="text-2xl md:text-3xl font-bold text-primary">30+</div>
+            <div class="text-sm md:text-base text-gray-600">Expert Teachers</div>
           </div>
-          <div class="w-1/2 md:w-1/4">
-            <div class="text-3xl font-bold text-primary">500+</div>
-            <div class="text-gray-600">Happy Students</div>
+          <div class="w-1/2 sm:w-1/4">
+            <div class="text-2xl md:text-3xl font-bold text-primary">500+</div>
+            <div class="text-sm md:text-base text-gray-600">Happy Students</div>
           </div>
-          <div class="w-1/2 md:w-1/4">
-            <div class="text-3xl font-bold text-primary">95%</div>
-            <div class="text-gray-600">Success Rate</div>
+          <div class="w-1/2 sm:w-1/4">
+            <div class="text-2xl md:text-3xl font-bold text-primary">95%</div>
+            <div class="text-sm md:text-base text-gray-600">Success Rate</div>
           </div>
         </div>
       </div>
@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
   min-height: 80vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .animation-delay-2000 {
