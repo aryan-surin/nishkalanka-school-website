@@ -4,24 +4,24 @@
       <div class="container mx-auto px-4">
         <div class="flex items-center justify-between">
           <!-- Logo and School Name -->
-          <div class="flex items-center space-x-4">
+          <NuxtLink to="/" class="flex items-center space-x-4 cursor-pointer">
             <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary font-bold transition-all duration-300"
-                 :class="{'w-10 h-10': isScrolled}">
+                :class="{'w-10 h-10': isScrolled}">
               NM
             </div>
             <div>
               <h1 class="text-xl font-bold transition-all duration-300" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
               <p class="text-sm opacity-80 transition-all duration-300" :class="{'text-xs': isScrolled}">Quality Education Since 2005</p>
             </div>
-          </div>
+          </NuxtLink>
   
           <!-- Desktop Navigation -->
           <nav class="hidden md:block">
             <ul class="flex space-x-6">
-              <li><NuxtLink to="/" class="hover:text-accent transition">Home</NuxtLink></li>
-              <li><NuxtLink to="/about" class="hover:text-accent transition">About</NuxtLink></li>
+              <li><NuxtLink to="/" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/')}">Home</NuxtLink></li>
+              <li><NuxtLink to="/about" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/about')}">About</NuxtLink></li>
               <li class="relative group">
-                <NuxtLink to="" class="hover:text-accent transition flex items-center">
+                <NuxtLink to="" class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAdmissionsRoute()}">
                   Admissions
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -30,25 +30,25 @@
                 <!-- Dropdown Menu -->
                 <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
                   <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
-                    <NuxtLink to="/admissions/2024" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                    <NuxtLink to="/admissions/2024" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/2024')}">
                       2024-25 Admissions
                     </NuxtLink>
-                    <NuxtLink to="/admissions/procedure" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                    <NuxtLink to="/admissions/procedure" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/procedure')}">
                       Admission Procedure
                     </NuxtLink>
-                    <NuxtLink to="/admissions/fees" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                    <NuxtLink to="/admissions/fees" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/fees')}">
                       Fee Structure
                     </NuxtLink>
-                    <NuxtLink to="/admissions/scholarships" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                    <NuxtLink to="/admissions/scholarships" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/scholarships')}">
                       Scholarships
                     </NuxtLink>
-                    <NuxtLink to="/admissions/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                    <NuxtLink to="/admissions/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/faq')}">
                       FAQs
                     </NuxtLink>
                   </div>
                 </div>
               </li>
-              <li><NuxtLink to="/contact" class="hover:text-accent transition">Contact</NuxtLink></li>
+              <li><NuxtLink to="/contact" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
             </ul>
           </nav>
   
@@ -65,22 +65,21 @@
             <li><NuxtLink to="/about" class="block hover:text-accent transition">About</NuxtLink></li>
             <li><NuxtLink to="/academics" class="block hover:text-accent transition">Academics</NuxtLink></li>
             <li>
-              <div class="block hover:text-accent transition" @click="isMobileAdmissionsOpen = !isMobileAdmissionsOpen">
+              <div class="block hover:text-accent transition" @click="isAdmissionsPageOpen = !isAdmissionsPageOpen">
                 <div class="flex items-center justify-between">
                   <span>Admissions</span>
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor" 
-                       :class="{'rotate-180': isMobileAdmissionsOpen, 'rotate-0': !isMobileAdmissionsOpen}">
+                       :class="{'rotate-180': isAdmissionsPageOpen, 'rotate-0': !isAdmissionsPageOpen}">
                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                   </svg>
                 </div>
               </div>
               <!-- Mobile dropdown -->
-              <div v-if="isMobileAdmissionsOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
+              <div v-if="isAdmissionsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
                 <NuxtLink to="/admissions/2024" class="block hover:text-accent transition">2024-25 Admissions</NuxtLink>
                 <NuxtLink to="/admissions/procedure" class="block hover:text-accent transition">Admission Procedure</NuxtLink>
                 <NuxtLink to="/admissions/fees" class="block hover:text-accent transition">Fee Structure</NuxtLink>
                 <NuxtLink to="/admissions/scholarships" class="block hover:text-accent transition">Scholarships</NuxtLink>
-                <NuxtLink to="/admissions/faq" class="block hover:text-accent transition">FAQs</NuxtLink>
               </div>
             </li>
             <li><NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink></li>
@@ -91,28 +90,40 @@
   </template>
   
   <script setup>
-  import { ref, onMounted, onBeforeUnmount } from 'vue'
-  
-  const isMobileMenuOpen = ref(false)
-  const isScrolled = ref(false)
-  const isMobileAdmissionsOpen = ref(false) // Added for mobile dropdown
-  
-  // Handle scroll event to determine if header should be minimized
-  const handleScroll = () => {
-    if (window.scrollY > 50) {
-      isScrolled.value = true
-    } else {
-      isScrolled.value = false
+    import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+    import { useRoute } from 'vue-router'
+
+    const route = useRoute()
+    const isMobileMenuOpen = ref(false)
+    const isScrolled = ref(false)
+    const isAdmissionsPageOpen = ref(false) // Added for mobile dropdown
+
+    // Function to check if current route matches given path
+    const isActiveRoute = (path) => {
+      return route.path === path
     }
-  }
-  
-  // Add scroll event listener when component is mounted
-  onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-  })
-  
-  // Remove event listener when component is unmounted
-  onBeforeUnmount(() => {
-    window.removeEventListener('scroll', handleScroll)
-  })
-  </script>
+
+    // Function to check if current route is an admissions page
+    const isAdmissionsRoute = () => {
+      return route.path.startsWith('/admissions')
+    }
+
+    // Handle scroll event to determine if header should be minimized
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        isScrolled.value = true
+      } else {
+        isScrolled.value = false
+      }
+    }
+
+    // Add scroll event listener when component is mounted
+    onMounted(() => {
+      window.addEventListener('scroll', handleScroll)
+    })
+
+    // Remove event listener when component is unmounted
+    onBeforeUnmount(() => {
+      window.removeEventListener('scroll', handleScroll)
+    })
+    </script>

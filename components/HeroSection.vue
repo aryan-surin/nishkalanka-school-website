@@ -35,7 +35,7 @@
           holistic development, and values that last a lifetime.
         </p>
         <div class="flex flex-wrap gap-4">
-          <NuxtLink to="/admissions" class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition shadow-lg">
+          <NuxtLink to="/admissions/2024" class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition shadow-lg">
             Apply Now
           </NuxtLink>
           <NuxtLink to="/about" class="px-6 py-3 bg-white hover:bg-secondary text-primary font-bold rounded-md transition shadow-lg">
