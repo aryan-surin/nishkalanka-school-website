@@ -19,7 +19,34 @@
           <nav class="hidden md:block">
             <ul class="flex space-x-6">
               <li><NuxtLink to="/" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/')}">Home</NuxtLink></li>
-              <li><NuxtLink to="/about" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/about')}">About</NuxtLink></li>
+              <li class="relative group">
+                <NuxtLink to="/about" class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAboutRoute()}">
+                  About
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </NuxtLink>
+                <!-- About Dropdown Menu -->
+                <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
+                  <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
+                    <NuxtLink to="/about/principals-message" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/principals-message')}">
+                      Principal's Message
+                    </NuxtLink>
+                    <NuxtLink to="/about/mission-vision" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/mission-vision')}">
+                      Mission & Vision
+                    </NuxtLink>
+                    <NuxtLink to="/about/infrastructure" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/infrastructure')}">
+                      Infrastructure
+                    </NuxtLink>
+                    <NuxtLink to="/about/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/faq')}">
+                      FAQ
+                    </NuxtLink>
+                    <NuxtLink to="/contact" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/contact')}">
+                      Contact
+                    </NuxtLink>
+                  </div>
+                </div>
+              </li>
               <li class="relative group">
                 <NuxtLink to="" class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAdmissionsRoute()}">
                   Admissions
@@ -53,7 +80,25 @@
         <div v-if="isMobileMenuOpen" class="md:hidden mt-4 pb-2">
           <ul class="space-y-2">
             <li><NuxtLink to="/" class="block hover:text-accent transition">Home</NuxtLink></li>
-            <li><NuxtLink to="/about" class="block hover:text-accent transition">About</NuxtLink></li>
+            <li>
+              <div class="block hover:text-accent transition" @click="isAboutPageOpen = !isAboutPageOpen">
+                <div class="flex items-center justify-between">
+                  <span>About</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor" 
+                       :class="{'rotate-180': isAboutPageOpen, 'rotate-0': !isAboutPageOpen}">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <!-- About Mobile dropdown -->
+              <div v-if="isAboutPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
+                <NuxtLink to="/about/principals-message" class="block hover:text-accent transition">Principal's Message</NuxtLink>
+                <NuxtLink to="/about/mission-vision" class="block hover:text-accent transition">Mission & Vision</NuxtLink>
+                <NuxtLink to="/about/infrastructure" class="block hover:text-accent transition">Infrastructure</NuxtLink>
+                <NuxtLink to="/about/faq" class="block hover:text-accent transition">FAQ</NuxtLink>
+                <NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink>
+              </div>
+            </li>
             <li><NuxtLink to="/academics" class="block hover:text-accent transition">Academics</NuxtLink></li>
             <li>
               <div class="block hover:text-accent transition" @click="isAdmissionsPageOpen = !isAdmissionsPageOpen">
@@ -88,6 +133,7 @@
     const isMobileMenuOpen = ref(false)
     const isScrolled = ref(false)
     const isAdmissionsPageOpen = ref(false) // Added for mobile dropdown
+    const isAboutPageOpen = ref(false) // Added for about mobile dropdown
 
     // Function to check if current route matches given path
     const isActiveRoute = (path) => {
@@ -97,6 +143,11 @@
     // Function to check if current route is an admissions page
     const isAdmissionsRoute = () => {
       return route.path.startsWith('/admissions')
+    }
+
+    // Function to check if current route is an about page
+    const isAboutRoute = () => {
+      return route.path.startsWith('/about')
     }
 
     // Handle scroll event to determine if header should be minimized
