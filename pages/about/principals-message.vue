@@ -19,7 +19,7 @@
             <img src="/images/principal.jpg" alt="School Principal" class="rounded-lg shadow-lg w-full h-auto object-cover mb-4" 
                  onerror="this.src='/images/NS1.jpg'; this.onerror=null;" />
             <div class="bg-primary/5 p-4 rounded-lg">
-              <h3 class="font-bold text-primary mb-2">Dr. Rajesh Sharma</h3>
+              <h3 class="font-bold text-primary mb-2">Fr. Columbus</h3>
               <p class="text-gray-700 text-sm">Principal, Nishkalanka Mata English School</p>
               <p class="text-gray-700 text-sm mt-2">PhD in Education Leadership</p>
               <p class="text-gray-700 text-sm">25+ years of educational experience</p>
@@ -64,7 +64,7 @@
             
             <div>
               <p class="text-gray-800 font-semibold">Warm regards,</p>
-              <p class="text-primary font-bold mt-2">Dr. Rajesh Sharma</p>
+              <p class="text-primary font-bold mt-2">Fr. Columbus</p>
               <p class="text-gray-700">Principal</p>
             </div>
           </div>

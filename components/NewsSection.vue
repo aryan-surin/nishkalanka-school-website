@@ -16,7 +16,7 @@
             <h3 class="font-bold text-xl text-primary mb-3">Annual Day Celebration</h3>
             <p class="text-gray-600 mb-4 line-clamp-3">
               Our school's Annual Day celebration was a grand success with outstanding performances by students across all grades.
-              The chief guest, Dr. Rajesh Sharma, praised the students' talents and dedication.
+              The chief guest, Fr. Columbus, praised the students' talents and dedication.
             </p>
             <a href="#" class="text-primary font-bold hover:underline inline-flex items-center">
               Read More
