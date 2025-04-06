@@ -7,40 +7,69 @@
     <div class="absolute inset-0 z-0">
       <div class="carousel w-full h-full" ref="carouselRef">
         <!-- Carousel slides -->
-        <div id="slide1" class="carousel-item relative w-full">
-          <img src="/images/NS1.jpg" class="w-full h-full object-cover" alt="School Image 1" />
-          <div class="absolute inset-0 bg-black opacity-20"></div>
-        </div>
-        <div id="slide2" class="carousel-item relative w-full">
-          <img src="/images/NS2.jpg" class="w-full h-full object-cover" alt="School Image 2" />
-          <div class="absolute inset-0 bg-black opacity-20"></div>
-        </div>
-        <div id="slide3" class="carousel-item relative w-full">
-          <img src="/images/NS3.jpg" class="w-full h-full object-cover" alt="School Image 3" />
-          <div class="absolute inset-0 bg-black opacity-20"></div>
-        </div>
-        <div id="slide4" class="carousel-item relative w-full">
-          <img src="/images/NS4.jpg" class="w-full h-full object-cover" alt="School Image 4" />
+        <div v-for="(slide, index) in slides" :key="index" :id="`slide${index+1}`" class="carousel-item relative w-full">
+          <img 
+            :src="slide.image" 
+            class="w-full h-full object-cover" 
+            :alt="slide.alt" 
+            loading="lazy"
+            @error="handleImageError(index)" 
+          />
+          <div v-if="imageErrors[index]" class="w-full h-full flex items-center justify-center bg-gray-200">
+            <span class="text-gray-500 text-lg">Image could not be loaded</span>
+          </div>
           <div class="absolute inset-0 bg-black opacity-20"></div>
         </div>
       </div>
+      
+      <!-- Carousel Navigation Controls -->
+      <div class="absolute left-0 right-0 bottom-10 flex justify-center gap-2 z-20">
+        <button 
+          v-for="(_, index) in slides" 
+          :key="index"
+          @click="goToSlide(index)"
+          :aria-label="`Go to slide ${index + 1}`"
+          class="w-3 h-3 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent"
+          :class="currentSlideIndex === index ? 'bg-accent scale-125' : 'bg-white/50 hover:bg-white'"
+        ></button>
+      </div>
+      
+      <!-- Arrow Navigation -->
+      <button 
+        @click="prevSlide" 
+        class="btn btn-circle absolute left-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 backdrop-blur-sm text-white border-none"
+        aria-label="Previous slide"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <button 
+        @click="nextSlide" 
+        class="btn btn-circle absolute right-4 top-1/2 transform -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 backdrop-blur-sm text-white border-none"
+        aria-label="Next slide"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
     </div>
     
     <!-- Content with enhanced readability -->
     <div class="container mx-auto px-4 py-16 md:py-28 lg:py-32 relative z-20">
       <div class="max-w-3xl">
-        <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 text-glow animate-fade-in">
           <span class="text-accent">Shaping</span> Tomorrow's Leaders Today
         </h1>
-        <p class="text-xl text-white mb-8 max-w-2xl text-shadow leading-relaxed">
+        <p class="text-xl text-white mb-8 max-w-2xl text-shadow leading-relaxed animate-fade-in animation-delay-200">
           Welcome to <span class="text-accent font-semibold">Nishkalanka Mata English School</span>, where we nurture young minds through quality education, 
           holistic development, and values that last a lifetime.
         </p>
-        <div class="flex flex-wrap gap-4">
-          <NuxtLink to="/admissions/2024" class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition shadow-lg">
+        <div class="flex flex-wrap gap-4 animate-fade-in animation-delay-400">
+          <NuxtLink to="/admissions/2024" class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent">
             Apply Now
           </NuxtLink>
-          <NuxtLink to="/about" class="px-6 py-3 bg-white hover:bg-secondary text-primary font-bold rounded-md transition shadow-lg">
+          <NuxtLink to="/about" class="px-6 py-3 bg-white hover:bg-secondary text-primary font-bold rounded-md transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white">
             Learn More
           </NuxtLink>
         </div>
@@ -55,19 +84,19 @@
     <div class="bg-white/90 backdrop-blur-sm py-4 sm:py-6 relative z-20 shadow-md mt-auto">
       <div class="container mx-auto px-4">
         <div class="flex flex-wrap justify-around gap-y-3 text-center">
-          <div class="w-1/2 sm:w-1/4">
+          <div class="w-1/2 sm:w-1/4 animate-count-up" data-target="18" data-suffix="+ Years">
             <div class="text-2xl md:text-3xl font-bold text-primary">18+ Years</div>
             <div class="text-sm md:text-base text-gray-600">Experience</div>
           </div>
-          <div class="w-1/2 sm:w-1/4">
+          <div class="w-1/2 sm:w-1/4 animate-count-up" data-target="30" data-suffix="+">
             <div class="text-2xl md:text-3xl font-bold text-primary">30+</div>
             <div class="text-sm md:text-base text-gray-600">Expert Teachers</div>
           </div>
-          <div class="w-1/2 sm:w-1/4">
+          <div class="w-1/2 sm:w-1/4 animate-count-up" data-target="500" data-suffix="+">
             <div class="text-2xl md:text-3xl font-bold text-primary">500+</div>
             <div class="text-sm md:text-base text-gray-600">Happy Students</div>
           </div>
-          <div class="w-1/2 sm:w-1/4">
+          <div class="w-1/2 sm:w-1/4 animate-count-up" data-target="95" data-suffix="%">
             <div class="text-2xl md:text-3xl font-bold text-primary">95%</div>
             <div class="text-sm md:text-base text-gray-600">Success Rate</div>
           </div>
@@ -78,14 +107,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, onMounted, onBeforeUnmount, reactive } from 'vue';
+
+// Slide data
+const slides = [
+  { image: '/images/NS1.jpg', alt: 'School Image 1' },
+  { image: '/images/NS2.jpg', alt: 'School Image 2' },
+  { image: '/images/NS3.jpg', alt: 'School Image 3' },
+  { image: '/images/NS4.jpg', alt: 'School Image 4' },
+];
 
 // Current slide tracking
 const currentSlideIndex = ref(0);
-const totalSlides = 4;
+const totalSlides = slides.length;
 let autoplayInterval = null;
 const carouselRef = ref(null);
+const imageErrors = reactive(Array(slides.length).fill(false));
+
+// Handle image loading errors
+const handleImageError = (index) => {
+  imageErrors[index] = true;
+};
 
 // Navigation functions
 const nextSlide = () => {
@@ -98,8 +140,12 @@ const prevSlide = () => {
   navigateToSlide();
 };
 
+const goToSlide = (index) => {
+  currentSlideIndex.value = index;
+  navigateToSlide();
+};
+
 const navigateToSlide = () => {
-  // Instead of scrollIntoView, directly set the scroll position of the carousel
   if (carouselRef.value) {
     const slideWidth = carouselRef.value.clientWidth;
     const scrollPosition = slideWidth * currentSlideIndex.value;
@@ -115,7 +161,7 @@ const navigateToSlide = () => {
 const startAutoplay = () => {
   autoplayInterval = setInterval(() => {
     nextSlide();
-  }, 5000); // Change slide every 5 seconds
+  }, 5000);
 };
 
 const resetAutoplay = () => {
@@ -123,6 +169,74 @@ const resetAutoplay = () => {
     clearInterval(autoplayInterval);
   }
   startAutoplay();
+};
+
+// Handle keyboard navigation
+const handleKeyboardNav = (e) => {
+  if (e.key === 'ArrowLeft') {
+    prevSlide();
+  } else if (e.key === 'ArrowRight') {
+    nextSlide();
+  }
+};
+
+// Handle touch events
+let touchStartX = 0;
+let touchEndX = 0;
+
+const handleTouchStart = (e) => {
+  touchStartX = e.touches[0].clientX;
+};
+
+const handleTouchEnd = (e) => {
+  touchEndX = e.changedTouches[0].clientX;
+  handleSwipe();
+};
+
+const handleSwipe = () => {
+  // Minimum swipe distance threshold
+  const minSwipeDistance = 50;
+  const swipeDistance = touchEndX - touchStartX;
+  
+  if (Math.abs(swipeDistance) > minSwipeDistance) {
+    if (swipeDistance > 0) {
+      prevSlide(); // Swipe right
+    } else {
+      nextSlide(); // Swipe left
+    }
+  }
+};
+
+// Stats counter animation
+const animateCounters = () => {
+  const counters = document.querySelectorAll('.animate-count-up');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-target'), 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        const counterEl = el.querySelector('.text-primary');
+        
+        let count = 0;
+        const duration = 2000; // 2 seconds
+        const interval = Math.floor(duration / target);
+        
+        const counter = setInterval(() => {
+          count++;
+          counterEl.textContent = count + suffix;
+          
+          if (count >= target) {
+            clearInterval(counter);
+          }
+        }, interval);
+        
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  
+  counters.forEach(counter => observer.observe(counter));
 };
 
 // Lifecycle hooks
@@ -143,12 +257,29 @@ onMounted(() => {
         }
       }
     });
+    
+    // Touch event listeners for mobile swipe
+    carouselRef.value.addEventListener('touchstart', handleTouchStart, { passive: true });
+    carouselRef.value.addEventListener('touchend', handleTouchEnd, { passive: true });
   }
+  
+  // Keyboard navigation
+  window.addEventListener('keydown', handleKeyboardNav);
+  
+  // Animate stat counters when visible
+  animateCounters();
 });
 
 onBeforeUnmount(() => {
   if (autoplayInterval) {
     clearInterval(autoplayInterval);
+  }
+  
+  window.removeEventListener('keydown', handleKeyboardNav);
+  
+  if (carouselRef.value) {
+    carouselRef.value.removeEventListener('touchstart', handleTouchStart);
+    carouselRef.value.removeEventListener('touchend', handleTouchEnd);
   }
 });
 </script>
@@ -159,6 +290,14 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-400 {
+  animation-delay: 400ms;
 }
 
 .animation-delay-2000 {
@@ -176,6 +315,21 @@ onBeforeUnmount(() => {
 
 .animate-pulse {
   animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
 }
 
 /* Enhanced text styles for better readability */
@@ -202,5 +356,40 @@ onBeforeUnmount(() => {
 
 .carousel-item {
   scroll-snap-align: start;
+}
+
+/* Add focus styles for accessibility */
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent-color, #38bdf8);
+  outline-offset: 2px;
+}
+
+/* Make buttons more interactive */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:after {
+  content: "";
+  background: rgba(255,255,255,0.2);
+  display: block;
+  position: absolute;
+  border-radius: 50%;
+  padding-top: 240%;
+  padding-left: 240%;
+  margin-top: -120%;
+  margin-left: -120%;
+  opacity: 0;
+  transition: all 0.8s;
+}
+
+.btn:active:after {
+  padding-top: 0;
+  padding-left: 0;
+  margin-top: 0;
+  margin-left: 0;
+  opacity: 1;
+  transition: 0s;
 }
 </style>
