@@ -33,17 +33,8 @@
                     <NuxtLink to="/admissions/2024" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/2024')}">
                       2024-25 Admissions
                     </NuxtLink>
-                    <NuxtLink to="/admissions/procedure" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/procedure')}">
-                      Admission Procedure
-                    </NuxtLink>
-                    <NuxtLink to="/admissions/fees" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/fees')}">
-                      Fee Structure
-                    </NuxtLink>
-                    <NuxtLink to="/admissions/scholarships" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/scholarships')}">
-                      Scholarships
-                    </NuxtLink>
-                    <NuxtLink to="/admissions/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/faq')}">
-                      FAQs
+                    <NuxtLink to="/admissions/form" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/procedure')}">
+                      Admission Form
                     </NuxtLink>
                   </div>
                 </div>
