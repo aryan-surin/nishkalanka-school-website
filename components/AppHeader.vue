@@ -99,7 +99,6 @@
                 <NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink>
               </div>
             </li>
-            <li><NuxtLink to="/academics" class="block hover:text-accent transition">Academics</NuxtLink></li>
             <li>
               <div class="block hover:text-accent transition" @click="isAdmissionsPageOpen = !isAdmissionsPageOpen">
                 <div class="flex items-center justify-between">
