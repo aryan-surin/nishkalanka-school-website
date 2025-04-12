@@ -82,7 +82,7 @@
         <!-- Mobile Menu -->
         <div v-if="isMobileMenuOpen" class="md:hidden mt-4 pb-2">
           <ul class="space-y-2">
-            <li><NuxtLink to="/" class="block hover:text-accent transition">Home</NuxtLink></li>
+            <li><NuxtLink to="/" class="block hover:text-accent transition" @click="closeMenus">Home</NuxtLink></li>
             <li>
               <div class="block hover:text-accent transition" @click="isAboutPageOpen = !isAboutPageOpen">
                 <div class="flex items-center justify-between">
@@ -95,12 +95,12 @@
               </div>
               <!-- About Mobile dropdown -->
               <div v-if="isAboutPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
-                <NuxtLink to="/about/principals-message" class="block hover:text-accent transition">Principal's Message</NuxtLink>
-                <NuxtLink to="/about/school-overview" class="block hover:text-accent transition">School Overview</NuxtLink>
-                <NuxtLink to="/about/mission-vision" class="block hover:text-accent transition">Mission & Vision</NuxtLink>
-                <NuxtLink to="/about/infrastructure" class="block hover:text-accent transition">Infrastructure</NuxtLink>
-                <NuxtLink to="/about/faq" class="block hover:text-accent transition">FAQ</NuxtLink>
-                <NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition">Contact</NuxtLink>
+                <NuxtLink to="/about/principals-message" class="block hover:text-accent transition" @click="closeMenus">Principal's Message</NuxtLink>
+                <NuxtLink to="/about/school-overview" class="block hover:text-accent transition" @click="closeMenus">School Overview</NuxtLink>
+                <NuxtLink to="/about/mission-vision" class="block hover:text-accent transition" @click="closeMenus">Mission & Vision</NuxtLink>
+                <NuxtLink to="/about/infrastructure" class="block hover:text-accent transition" @click="closeMenus">Infrastructure</NuxtLink>
+                <NuxtLink to="/about/faq" class="block hover:text-accent transition" @click="closeMenus">FAQ</NuxtLink>
+                <NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink>
               </div>
             </li>
             <li>
@@ -115,13 +115,11 @@
               </div>
               <!-- Mobile dropdown -->
               <div v-if="isAdmissionsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
-                <NuxtLink to="/admissions/2024" class="block hover:text-accent transition">2024-25 Admissions</NuxtLink>
-                <NuxtLink to="/admissions/procedure" class="block hover:text-accent transition">Admission Procedure</NuxtLink>
-                <NuxtLink to="/admissions/fees" class="block hover:text-accent transition">Fee Structure</NuxtLink>
-                <NuxtLink to="/admissions/scholarships" class="block hover:text-accent transition">Scholarships</NuxtLink>
+                <NuxtLink to="/admissions/2024" class="block hover:text-accent transition" @click="closeMenus">2024-25 Admissions</NuxtLink>
+                <NuxtLink to="/admissions/form" class="block hover:text-accent transition" @click="closeMenus">Admission Form</NuxtLink>
               </div>
             </li>
-            <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition">Contact</NuxtLink></li>
+            <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink></li>
           </ul>
         </div>
       </div>
@@ -137,6 +135,13 @@
     const isScrolled = ref(false)
     const isAdmissionsPageOpen = ref(false) // Added for mobile dropdown
     const isAboutPageOpen = ref(false) // Added for about mobile dropdown
+
+    // Function to close all mobile menus
+    const closeMenus = () => {
+      isMobileMenuOpen.value = false
+      isAboutPageOpen.value = false
+      isAdmissionsPageOpen.value = false
+    }
 
     // Function to check if current route matches given path
     const isActiveRoute = (path) => {
