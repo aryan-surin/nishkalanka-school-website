@@ -1,4 +1,4 @@
-export default function useContactInfo() {
+export function useContactInfo() {
   const contactInfo = {
     phones: ['7001042366', '8016540051'],
     emails: ['School.nishka@gmail.com', 'nishkalankamataenglishschool@gmail.com'],
