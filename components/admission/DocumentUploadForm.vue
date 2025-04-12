@@ -34,18 +34,57 @@
 
         <!-- Preview Section -->
         <div v-if="uploads[doc.id]" class="mt-3">
-          <div class="flex items-center gap-2 text-sm text-gray-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>{{ uploads[doc.id].name }}</span>
-            <button 
-              @click="removeDocument(doc.id)"
-              class="ml-2 text-red-500 hover:text-red-700"
-            >
-              Remove
-            </button>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>{{ uploads[doc.id].name }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button 
+                @click="previewDocument(doc.id)"
+                class="text-blue-500 hover:text-blue-700 text-sm flex items-center gap-1"
+                v-if="canPreviewFile(uploads[doc.id])"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                Preview
+              </button>
+              <button 
+                @click="removeDocument(doc.id)"
+                class="text-red-500 hover:text-red-700 text-sm flex items-center gap-1"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Remove
+              </button>
+            </div>
           </div>
+          
+          <!-- Thumbnail Preview -->
+          <!-- <div v-if="isImageFile(uploads[doc.id])" class="mt-3 flex justify-center">
+            <div class="relative h-24 border border-gray-300 rounded overflow-hidden bg-gray-100">
+              <img 
+                :src="previewUrls[doc.id]" 
+                class="h-full object-contain mx-auto" 
+                alt="Document preview"
+              />
+            </div>
+          </div> -->
+          
+          <!-- PDF Icon if not image -->
+          <!-- <div v-else-if="isPdfFile(uploads[doc.id])" class="mt-3 flex justify-center">
+            <div class="flex flex-col items-center p-2 border border-gray-300 rounded bg-gray-100">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs text-gray-600 mt-1">PDF Document</span>
+            </div>
+          </div> -->
         </div>
         
         <p v-if="errors['documents.' + doc.id]" class="text-red-500 text-sm mt-1">
@@ -55,11 +94,48 @@
     </div>
     
     <p class="mt-4 text-sm text-gray-600">* Required documents</p>
+    
+    <!-- Document Preview Modal -->
+    <div v-if="showPreviewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+        <div class="p-4 border-b flex justify-between items-center">
+          <h3 class="font-medium text-lg">Document Preview</h3>
+          <button @click="showPreviewModal = false" class="text-gray-500 hover:text-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="p-4 flex-1 overflow-auto">
+          <!-- Image Preview -->
+          <div v-if="currentPreviewType === 'image'" class="flex justify-center">
+            <img :src="currentPreviewUrl" class="max-h-[70vh] object-contain" />
+          </div>
+          
+          <!-- PDF Preview -->
+          <div v-else-if="currentPreviewType === 'pdf'" class="flex flex-col items-center h-full">
+            <iframe 
+              :src="currentPreviewUrl" 
+              class="w-full h-[70vh]" 
+              type="application/pdf"
+            ></iframe>
+          </div>
+        </div>
+        <div class="p-4 border-t flex justify-end gap-2">
+          <button 
+            @click="showPreviewModal = false" 
+            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed, watch, onUnmounted } from 'vue';
 
 const props = defineProps({
   formData: {
@@ -72,10 +148,16 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['update-form']);
+const emit = defineEmits(['update-form', 'validation-status']);
 
 // Track uploaded documents
 const uploads = reactive({});
+const previewUrls = reactive({});
+
+// Preview modal state
+const showPreviewModal = ref(false);
+const currentPreviewUrl = ref('');
+const currentPreviewType = ref(null);
 
 // List of required documents
 const documents = [
@@ -123,6 +205,33 @@ const documents = [
   }
 ];
 
+// Compute validation status - checks if all required documents are uploaded
+const areRequiredDocumentsUploaded = computed(() => {
+  const requiredDocIds = documents.filter(doc => doc.required).map(doc => doc.id);
+  return requiredDocIds.every(docId => !!uploads[docId]);
+});
+
+// Watch for changes in validation status and emit to parent
+watch(areRequiredDocumentsUploaded, (isValid) => {
+  emit('validation-status', isValid);
+});
+
+// File type checking functions
+const isImageFile = (file) => {
+  if (!file) return false;
+  const imageTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+  return imageTypes.includes(file.type);
+};
+
+const isPdfFile = (file) => {
+  if (!file) return false;
+  return file.type === 'application/pdf';
+};
+
+const canPreviewFile = (file) => {
+  return isImageFile(file) || isPdfFile(file);
+};
+
 // Get appropriate button text based on upload status
 const getUploadButtonText = (docId) => {
   return uploads[docId] ? 'Change File' : 'Upload File';
@@ -133,20 +242,68 @@ const uploadDocument = (event, docId) => {
   const file = event.target.files[0];
   if (!file) return;
   
-  // In a real app, you might want to validate file type/size here
+  // Validate file type
+  if (!isImageFile(file) && !isPdfFile(file)) {
+    alert('Please upload a PDF, JPG, or PNG file');
+    return;
+  }
+  
+  // Validate file size (max 5MB)
+  if (file.size > 5 * 1024 * 1024) {
+    alert('File size should not exceed 5MB');
+    return;
+  }
   
   // Update local state
   uploads[docId] = file;
   
+  // Create URL for preview
+  if (previewUrls[docId]) {
+    URL.revokeObjectURL(previewUrls[docId]); // Clean up previous URL
+  }
+  previewUrls[docId] = URL.createObjectURL(file);
+  
   // Update parent form data
   emit('update-form', `documents.${docId}`, file);
+  
+  // Update validation status
+  emit('validation-status', areRequiredDocumentsUploaded.value);
+};
+
+// Preview document
+const previewDocument = (docId) => {
+  const file = uploads[docId];
+  if (!file) return;
+  
+  currentPreviewUrl.value = previewUrls[docId];
+  currentPreviewType.value = isImageFile(file) ? 'image' : 'pdf';
+  showPreviewModal.value = true;
 };
 
 // Remove document
 const removeDocument = (docId) => {
+  // Clean up URL
+  if (previewUrls[docId]) {
+    URL.revokeObjectURL(previewUrls[docId]);
+    delete previewUrls[docId];
+  }
+  
+  // Remove from uploads
   uploads[docId] = null;
+  
+  // Update parent form data
   emit('update-form', `documents.${docId}`, null);
+  
+  // Update validation status
+  emit('validation-status', areRequiredDocumentsUploaded.value);
 };
+
+// Clean up URLs when component is unmounted
+onUnmounted(() => {
+  Object.values(previewUrls).forEach(url => {
+    if (url) URL.revokeObjectURL(url);
+  });
+});
 
 // Sync with parent data on mount
 onMounted(() => {
@@ -154,8 +311,15 @@ onMounted(() => {
     Object.keys(props.formData.documents).forEach(key => {
       if (props.formData.documents[key]) {
         uploads[key] = props.formData.documents[key];
+        // For existing File objects, create preview URLs
+        if (props.formData.documents[key] instanceof File) {
+          previewUrls[key] = URL.createObjectURL(props.formData.documents[key]);
+        }
       }
     });
   }
+  
+  // Initial validation status
+  emit('validation-status', areRequiredDocumentsUploaded.value);
 });
 </script>

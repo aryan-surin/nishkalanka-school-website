@@ -33,6 +33,7 @@
         :errors="errors"
         :formData="formData"
         @update-form="updateFormData"
+        @validation-status="updateValidationStatus"
       />
     </div>
 
@@ -82,6 +83,9 @@ const isSubmitting = ref(false);
 const formSubmitted = ref(false);
 const referenceNumber = ref('');
 const errors = ref({});
+
+// Document validation state
+const documentsValid = ref(false);
 
 // Form data store
 const formData = reactive({
@@ -144,8 +148,8 @@ const isStepValid = computed(() => {
   }
   
   if (currentStep.value === 3) {
-    // Document upload validation - at least required documents
-    return formData.documents.markSheet && formData.documents.aadharCard;
+    // Document upload validation - use the validation state from the component
+    return documentsValid.value;
   }
   
   if (currentStep.value === 4) {
@@ -177,6 +181,14 @@ const updateFormData = (field, value) => {
     formData[object][key] = value;
   } else {
     formData[field] = value;
+  }
+};
+
+// Update validation status from children
+const updateValidationStatus = (isValid) => {
+  // This is specifically for the document upload component validation
+  if (currentStep.value === 3) {
+    documentsValid.value = isValid;
   }
 };
 
