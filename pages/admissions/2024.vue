@@ -148,7 +148,7 @@
           For any queries regarding the admission process, please contact our Admissions Office:
         </p>
         <p class="font-semibold text-primary">
-          Phone: 0353 255 0464 | Email: admissions@nishkalankamata.edu.np
+          Phone: {{ getPhonesFormatted() }} | Email: {{ formatEmailForDisplay() }}
         </p>
       </div>
     </div>
@@ -163,4 +163,6 @@ useHead({
     { name: 'description', content: 'Information about admissions for the 2024-25 academic year at Nishkalanka Mata English School' }
   ]
 })
+
+const { formatPhoneForDisplay, formatEmailForDisplay, getPhonesFormatted } = useContactInfo();
 </script>

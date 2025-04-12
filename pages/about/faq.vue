@@ -102,8 +102,8 @@
             <NuxtLink to="/contact" class="inline-block bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-md shadow transition">
               Contact Us
             </NuxtLink>
-            <a href="tel:03532550464" class="inline-block bg-white hover:bg-gray-100 text-primary px-6 py-3 rounded-md shadow border border-primary transition">
-              Call: 0353 255 0464
+            <a :href="`tel:${formatPhoneForDisplay()}`" class="inline-block bg-white hover:bg-gray-100 text-primary px-6 py-3 rounded-md shadow border border-primary transition">
+              Call: {{ formatPhoneForDisplay() }}
             </a>
           </div>
         </div>
@@ -258,4 +258,6 @@ const toggleFaq = (index) => {
     openFaq.value = index;
   }
 };
+
+const { formatPhoneForDisplay } = useContactInfo();
 </script>
