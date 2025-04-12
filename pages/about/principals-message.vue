@@ -21,8 +21,8 @@
             <div class="bg-primary/5 p-4 rounded-lg">
               <h3 class="font-bold text-primary mb-2">Fr. Columbus</h3>
               <p class="text-gray-700 text-sm">Principal, Nishkalanka Mata English School</p>
-              <p class="text-gray-700 text-sm mt-2">PhD in Education Leadership</p>
-              <p class="text-gray-700 text-sm">25+ years of educational experience</p>
+              <!-- <p class="text-gray-700 text-sm mt-2">PhD in Education Leadership</p> -->
+              <!-- <p class="text-gray-700 text-sm">25+ years of educational experience</p> -->
             </div>
           </div>
           
