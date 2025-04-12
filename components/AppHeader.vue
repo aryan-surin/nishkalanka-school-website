@@ -10,7 +10,7 @@
               <img src="/images/nshk_logo.png" alt="Nishkalanka Mata English School Logo" class="w-full h-full object-contain" />
             </div>
             <div>
-              <h1 class="text-xl font-bold transition-all duration-300" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
+              <h1 class="text-xl font-bold transition-all duration-300 text-accent" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
               <p class="text-sm opacity-80 transition-all duration-300" :class="{'text-xs': isScrolled}">Quality Education Since 2005</p>
             </div>
           </NuxtLink>
