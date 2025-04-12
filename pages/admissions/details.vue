@@ -61,13 +61,14 @@
           <div class="bg-white p-6 rounded-lg shadow-md">
             <h4 class="font-bold text-primary mb-4 border-b border-accent pb-2">Documents Required</h4>
             <ul class="list-disc pl-5 space-y-2">
-              <li class="text-gray-700">Completed application form</li>
-              <li class="text-gray-700">Birth certificate (original and photocopy)</li>
-              <li class="text-gray-700">Previous academic records (for grades 2 and above)</li>
-              <li class="text-gray-700">Four passport-sized photographs</li>
-              <li class="text-gray-700">Transfer Certificate from previous school (if applicable)</li>
-              <li class="text-gray-700">Proof of residence (utility bill/Aadhaar card)</li>
-              <li class="text-gray-700">Medical fitness certificate</li>
+              <li class="text-gray-700">Madhyamik Pass Certificate/Mark Sheet</li>
+              <li class="text-gray-700">Admit Card</li>
+              <li class="text-gray-700">Registration Certificate</li>
+              <li class="text-gray-700">Family Income Certificate</li>
+              <li class="text-gray-700">Caste Certificate (if applicable)</li>
+              <li class="text-gray-700">Aadhar Card</li>
+              <li class="text-gray-700">Bank Pass Book</li>
+              <li class="text-gray-700">Passport-size Photo</li>
             </ul>
           </div>
           
