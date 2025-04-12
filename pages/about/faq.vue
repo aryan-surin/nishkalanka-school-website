@@ -163,7 +163,7 @@ const categories = [
 const faqsData = [
   {
     question: "What is the admission process for new students?",
-    answer: "The admission process involves submitting an application form, entrance assessment, and an interview with both the student and parents. For detailed information, please visit our <a href='/admissions/2024' class='text-primary hover:underline'>Admissions</a> page.",
+    answer: "The admission process involves submitting an application form, entrance assessment, and an interview with both the student and parents. For detailed information, please visit our <a href='/admissions/details' class='text-primary hover:underline'>Admissions</a> page.",
     category: "Admissions"
   },
   {
