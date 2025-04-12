@@ -5,12 +5,12 @@
         <div class="flex items-center justify-between">
           <!-- Logo and School Name -->
           <NuxtLink to="/" class="flex items-center space-x-4 cursor-pointer">
-            <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary font-bold transition-all duration-300"
-                :class="{'w-10 h-10': isScrolled}">
-              NM
+            <div class="flex items-center justify-center transition-all duration-300 overflow-hidden"
+                :class="{'w-12 h-12': isScrolled, 'w-16 h-16': !isScrolled}">
+              <img src="/images/nshk_logo.png" alt="Nishkalanka Mata English School Logo" class="w-full h-full object-contain" />
             </div>
             <div>
-              <h1 class="text-xl font-bold transition-all duration-300" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
+              <h1 class="text-xl font-bold transition-all duration-300 text-accent" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>
               <p class="text-sm opacity-80 transition-all duration-300" :class="{'text-xs': isScrolled}">Quality Education Since 2005</p>
             </div>
           </NuxtLink>
@@ -41,7 +41,7 @@
                     <NuxtLink to="/about/faq" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/faq')}">
                       FAQ
                     </NuxtLink>
-                    <NuxtLink to="/contact" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/contact')}">
+                    <NuxtLink :to="{path: '/contact'}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/contact')}">
                       Contact
                     </NuxtLink>
                   </div>
@@ -66,7 +66,7 @@
                   </div>
                 </div>
               </li>
-              <li><NuxtLink to="/contact" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
+              <li><NuxtLink :to="{path: '/contact'}" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
             </ul>
           </nav>
   
@@ -96,7 +96,7 @@
                 <NuxtLink to="/about/mission-vision" class="block hover:text-accent transition">Mission & Vision</NuxtLink>
                 <NuxtLink to="/about/infrastructure" class="block hover:text-accent transition">Infrastructure</NuxtLink>
                 <NuxtLink to="/about/faq" class="block hover:text-accent transition">FAQ</NuxtLink>
-                <NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink>
+                <NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition">Contact</NuxtLink>
               </div>
             </li>
             <li>
@@ -117,7 +117,7 @@
                 <NuxtLink to="/admissions/scholarships" class="block hover:text-accent transition">Scholarships</NuxtLink>
               </div>
             </li>
-            <li><NuxtLink to="/contact" class="block hover:text-accent transition">Contact</NuxtLink></li>
+            <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition">Contact</NuxtLink></li>
           </ul>
         </div>
       </div>

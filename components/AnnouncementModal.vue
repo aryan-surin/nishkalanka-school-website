@@ -1,0 +1,276 @@
+<template>
+  <Transition name="modal-fade">
+    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
+      <div class="modal-container">
+        <div class="modal-image">
+          <img src="/images/NS4.jpg" alt="School Campus" />
+          <div class="modal-header">
+            <h2>Important Announcement</h2>
+            <button @click="closeModal" class="close-button" aria-label="Close">&times;</button>
+          </div>
+        </div>
+        <div class="modal-content">
+          <div class="animated-element">
+            <h3>11th Class Admission Open for 2025-26</h3>
+            <p class="highlight-text">We are pleased to announce that admissions for 11th Class for the academic session 2025-26 will commence from <strong>15th April 2025</strong>.</p>
+          </div>
+          
+          <div class="announcement-details animated-element delay-1">
+            <p><strong>Streams Available:</strong> Commerce, Arts</p>
+            <p><strong>Eligibility:</strong> Students who have passed or appearing for 10th grade examination</p>
+            <p><strong>Application Process:</strong> Visit our campus or apply online through our website</p>
+            <p><strong>Contact:</strong> For more information, please call at {{ getPhonesFormatted() }} or email at {{ getEmailsFormatted() }}</p>
+          </div>
+          
+          <div class="modal-cta animated-element delay-2">
+            <nuxt-link to="/admissions/form" class="btn-admission">
+              <span class="btn-text">Apply for Admission</span>
+              <span class="btn-icon">→</span>
+            </nuxt-link>
+            <button @click="closeModal" class="btn-secondary">Remind me later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Transition>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useContactInfo } from '~/composables/useContactInfo'
+
+const isModalOpen = ref(false)
+const { contactInfo, getPhonesFormatted, getEmailsFormatted } = useContactInfo()
+
+function closeModal() {
+  isModalOpen.value = false
+}
+
+onMounted(() => {
+  // Show modal automatically when component is mounted
+  setTimeout(() => {
+    isModalOpen.value = true
+  }, 500) // Short delay for better user experience
+})
+</script>
+
+<style scoped>
+/* Modal animations */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-from .modal-container,
+.modal-fade-leave-to .modal-container {
+  transform: scale(0.9);
+}
+
+/* Animation for content elements */
+.animated-element {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s forwards;
+}
+
+.delay-1 {
+  animation-delay: 0.2s;
+}
+
+.delay-2 {
+  animation-delay: 0.4s;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modal styling */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(3px);
+}
+
+.modal-container {
+  background-color: #f9fafb;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 700px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+
+.modal-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.modal-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.7);
+  transition: transform 10s ease;
+}
+
+.modal-container:hover .modal-image img {
+  transform: scale(1.1);
+}
+
+.modal-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: linear-gradient(to bottom, rgba(30, 58, 138, 0.85) 0%, rgba(30, 58, 138, 0) 100%);
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.8rem;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+}
+
+.close-button {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.close-button:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: rotate(90deg);
+}
+
+.modal-content {
+  padding: 25px;
+}
+
+.highlight-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #1f2937;
+}
+
+.announcement-details {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  border-left: 4px solid #1e3a8a;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.announcement-details p {
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.announcement-details strong {
+  color: #1e3a8a;
+}
+
+.modal-cta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+  gap: 15px;
+}
+
+.btn-admission {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1.5;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.btn-admission:hover {
+  background: #059669;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-admission:active {
+  transform: translateY(1px);
+}
+
+.btn-icon {
+  transition: transform 0.3s ease;
+}
+
+.btn-admission:hover .btn-icon {
+  transform: translateX(5px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  padding: 12px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 500;
+  flex: 1;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+h3 {
+  color: #1e3a8a;
+  margin-top: 0;
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+</style>

@@ -20,24 +20,24 @@
           
           <div class="mb-8">
             <h3 class="text-lg font-bold mb-2">Address</h3>
-            <p class="text-gray-700">P829+P7W, GH Hospital Road, near bihar More</p>
-            <p class="text-gray-700">Uttar Bagdogra, Bagdogra, West Bengal 734014</p>
+            <p class="text-gray-700">{{ contactInfo.address.line1 }}</p>
+            <p class="text-gray-700">{{ contactInfo.address.line2 }}</p>
           </div>
           
           <div class="mb-8">
             <h3 class="text-lg font-bold mb-2">Contact Information</h3>
             <p class="text-gray-700 mb-2">
-              <span class="font-semibold">Phone:</span> 0353 255 0464
+              <span class="font-semibold">Phone:</span> {{ getPhonesFormatted() }}
             </p>
             <p class="text-gray-700 mb-2">
-              <span class="font-semibold">Email:</span> info@nishkalankamata.edu.np
+              <span class="font-semibold">Email:</span> {{ getEmailsFormatted() }}
             </p>
           </div>
           
           <div class="mb-8">
             <h3 class="text-lg font-bold mb-2">School Hours</h3>
-            <p class="text-gray-700 mb-2">Monday - Friday: 8:00 AM - 3:00 PM</p>
-            <p class="text-gray-700">Saturday: 8:00 AM - 12:00 PM</p>
+            <p class="text-gray-700 mb-2">{{ contactInfo.schoolHours.weekdays }}</p>
+            <p class="text-gray-700">{{ contactInfo.schoolHours.saturday }}</p>
           </div>
           
           <!-- Interactive Map with Specific Location and Directions -->
@@ -150,6 +150,7 @@
 import { ref } from 'vue';
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
+import { useContactInfo } from '@/composables/useContactInfo';
 
 // Form submission state
 const formSubmitted = ref(false);
@@ -186,4 +187,6 @@ const submitForm = async (values, actions) => {
     console.error('Error submitting form:', error);
   }
 };
+
+const { contactInfo, formatPhoneForDisplay, formatEmailForDisplay, getPhonesFormatted, getEmailsFormatted } = useContactInfo();
 </script>

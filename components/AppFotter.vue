@@ -5,8 +5,8 @@
           <!-- School Info -->
           <div>
             <div class="flex items-center space-x-3 mb-4">
-              <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-primary font-bold">
-                NM
+              <div class="w-16 h-16 flex items-center justify-center overflow-hidden">
+                <img src="/images/nshk_logo.png" alt="Nishkalanka Mata English School Logo" class="w-full h-full object-contain" />
               </div>
               <h3 class="text-lg font-bold">Nishkalanka Mata English School</h3>
             </div>
@@ -34,10 +34,10 @@
           <div>
             <h3 class="text-lg font-bold mb-4 border-b border-accent pb-2">Contact Us</h3>
             <address class="not-italic">
-              <p class="mb-2">P829+P7W, GH Hospital Road, near bihar More</p>
-              <p class="mb-2">Uttar Bagdogra, Bagdogra, West Bengal 734014</p>
-              <p class="mb-2">Phone: 0353 255 0464</p>
-              <p class="mb-2">Email: info@nishkalankamata.edu.np</p>
+              <p class="mb-2">{{ contactInfo.address.line1 }}</p>
+              <p class="mb-2">{{ contactInfo.address.line2 }}</p>
+              <p class="mb-2">Phone: {{ getPhonesFormatted() }}</p>
+              <p class="mb-2">Email: {{ formatEmailForDisplay() }}</p>
             </address>
           </div>
         </div>
@@ -49,3 +49,8 @@
       </div>
     </footer>
   </template>
+
+<script setup>
+// Import the composable
+const { contactInfo, formatPhoneForDisplay, formatEmailForDisplay, getPhonesFormatted } = useContactInfo();
+</script>
