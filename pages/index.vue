@@ -1,5 +1,8 @@
 <template>
   <div>
+    <!-- Announcement Modal -->
+    <AnnouncementModal />
+    
     <!-- Hero Section -->
     <HeroSection />
     
@@ -39,6 +42,7 @@ import FacilitiesSection from '~/components/FacilitiesSection.vue';
 // import FacultySection from '~/components/FacultySection.vue';
 // import GallerySection from '~/components/GallerySection.vue';
 // import CtaSection from '~/components/CtaSection.vue';
+import AnnouncementModal from '~/components/AnnouncementModal.vue';
 
 // Set page metadata
 useHead({
