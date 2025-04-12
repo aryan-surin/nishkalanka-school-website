@@ -37,16 +37,18 @@
       />
     </div>
 
-    <!-- Navigation Buttons -->
-    <form-navigation
-      :current-step="currentStep"
-      :total-steps="steps.length"
-      :is-submitting="isSubmitting"
-      :is-valid="isStepValid"
-      @prev-step="prevStep"
-      @next-step="nextStep"
-      @submit-form="submitForm"
-    />
+    <!-- Navigation Buttons - Added responsive wrapper -->
+    <div class="navigation-wrapper">
+      <form-navigation
+        :current-step="currentStep"
+        :total-steps="steps.length"
+        :is-submitting="isSubmitting"
+        :is-valid="isStepValid"
+        @prev-step="prevStep"
+        @next-step="nextStep"
+        @submit-form="submitForm"
+      />
+    </div>
 
     <!-- Success Message -->
     <div v-if="formSubmitted" class="mt-6 p-4 bg-green-100 text-green-700 rounded-md text-center">
@@ -329,6 +331,27 @@ defineExpose({
   
   .step-connector {
     display: none;
+  }
+}
+
+/* Added responsive styles for navigation buttons wrapper */
+.navigation-wrapper {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+/* Additional responsive styles */
+@media (max-width: 640px) {
+  /* Adjust navigation buttons container on small screens */
+  .navigation-wrapper {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  /* Further adjust for very small screens */
+  .navigation-wrapper {
+    padding: 0 0.5rem;
   }
 }
 </style>
