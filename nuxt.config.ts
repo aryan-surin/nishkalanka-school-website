@@ -12,8 +12,10 @@ export default defineNuxtConfig({
     supabaseKey: process.env.SUPABASE_ANON_KEY,
     
     // Public keys that are exposed to the client
+    // Public keys that are exposed to the client
     public: {
-      // Add any variables you need on the client side here
+      supabaseUrl: process.env.SUPABASE_URL,
+      supabaseKey: process.env.SUPABASE_ANON_KEY
     }
   }
 })
