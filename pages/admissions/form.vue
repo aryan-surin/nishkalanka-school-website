@@ -14,15 +14,52 @@
       </div>
     </div>
 
-    <!-- Form Content -->
+    <!-- Email Verification and Form Content -->
     <div class="container mx-auto px-4 py-8 mb-12">
-      <form-container ref="formContainer" />
-      
-      <!-- Additional Info at bottom of page -->
-      <div class="max-w-4xl mx-auto mt-8 text-sm text-gray-500 border-t border-gray-200 pt-4">
-        <p>* Required fields</p>
-        <p class="mt-2">For any assistance with the application process, please contact our admissions office at 0353 255 0464.</p>
+      <!-- Email Verification Step -->
+      <div v-if="!emailVerified" class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold text-primary mb-4">Begin Your Application</h2>
+        <p class="text-gray-600 mb-6">Please enter your email address to start the application process.</p>
+        
+        <form @submit.prevent="verifyEmail">
+          <div class="mb-4">
+            <label for="email" class="block text-gray-700 font-medium mb-2">Email Address*</label>
+            <input 
+              type="email" 
+              id="email"
+              v-model="email"
+              placeholder="your.email@example.com"
+              required
+              class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary" 
+            />
+          </div>
+          
+          <button 
+            type="submit" 
+            class="w-full bg-primary hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-md transition duration-300"
+            :disabled="isSubmitting"
+          >
+            {{ isSubmitting ? 'Processing...' : 'Continue' }}
+          </button>
+          
+          <p v-if="error" class="mt-4 text-red-500 text-sm">{{ error }}</p>
+        </form>
+        
+        <p class="mt-6 text-sm text-gray-500">
+          Already submitted an application? <a href="/admissions/status" class="text-primary hover:underline">Check status</a>
+        </p>
       </div>
+      
+      <!-- Full Form after Email Verification -->
+      <template v-else>
+        <form-container ref="formContainer" :email="email" />
+        
+        <!-- Additional Info at bottom of page -->
+        <div class="max-w-4xl mx-auto mt-8 text-sm text-gray-500 border-t border-gray-200 pt-4">
+          <p>* Required fields</p>
+          <p class="mt-2">For any assistance with the application process, please contact our admissions office at 0353 255 0464.</p>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -30,6 +67,7 @@
 <script setup>
 import { ref } from 'vue';
 import FormContainer from '~/components/admission/FormContainer.vue';
+import { useRouter } from 'vue-router';
 
 // Set page metadata
 useHead({
@@ -39,6 +77,51 @@ useHead({
   ]
 });
 
+// Router for navigation
+const router = useRouter();
+
 // Reference to form container component
 const formContainer = ref(null);
+
+// Email verification
+const email = ref('');
+const emailVerified = ref(false);
+const isSubmitting = ref(false);
+const error = ref('');
+
+// Function to verify email and proceed to form
+const verifyEmail = async () => {
+  if (!email.value) {
+    error.value = 'Please enter your email address';
+    return;
+  }
+  
+  isSubmitting.value = true;
+  error.value = '';
+  
+  try {
+    // Call the API to check admission status
+    const res = await $fetch('/api/check-admission', {
+      method: 'POST',
+      body: { email: email.value }
+    });
+
+    // Handle the response based on status
+    if (res.status === 'submitted') {
+      // Redirect to a page showing application is already submitted
+      router.push(`/admissions/status?email=${encodeURIComponent(email.value)}`);
+    } else if (res.status === 'draft') {
+      // Allow continuing with the existing draft application
+      emailVerified.value = true;
+    } else {
+      // New application, proceed with the form
+      emailVerified.value = true;
+    }
+  } catch (err) {
+    console.error('Error verifying email:', err);
+    error.value = err.message || 'Something went wrong. Please try again.';
+  } finally {
+    isSubmitting.value = false;
+  }
+};
 </script>
