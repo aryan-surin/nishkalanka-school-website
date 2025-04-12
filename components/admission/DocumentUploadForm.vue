@@ -1,7 +1,7 @@
 <template>
   <div>
     <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-200">Document Upload</h2>
-    <p class="text-gray-700 mb-4">Please upload the following required documents (PDF, JPG, or PNG format only):</p>
+    <p class="text-gray-700 mb-4">Please upload the following required documents with specified file size limits:</p>
     
     <div class="space-y-6">
       <div 
@@ -13,6 +13,10 @@
           <div>
             <h3 class="font-medium text-gray-800">{{ doc.label }}{{ doc.required ? '*' : '' }}</h3>
             <p class="text-sm text-gray-600">{{ doc.description }}</p>
+            <p class="text-xs text-gray-500 mt-1">
+              <span class="font-medium">Format:</span> {{ doc.format }} | 
+              <span class="font-medium">Size limit:</span> {{ formatSizeLimit(doc.maxSize) }}
+            </p>
           </div>
           
           <div class="flex-shrink-0">
@@ -26,8 +30,8 @@
               :id="'doc-' + doc.id"
               type="file" 
               class="hidden"
-              accept=".pdf,.jpg,.jpeg,.png"
-              @change="uploadDocument($event, doc.id)"
+              :accept="doc.acceptTypes"
+              @change="uploadDocument($event, doc.id, doc.maxSize)"
             />
           </div>
         </div>
@@ -40,6 +44,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
               <span>{{ uploads[doc.id].name }}</span>
+              <span class="text-xs text-gray-500">({{ formatFileSize(uploads[doc.id].size) }})</span>
             </div>
             <div class="flex items-center gap-2">
               <button 
@@ -64,38 +69,16 @@
               </button>
             </div>
           </div>
-          
-          <!-- Thumbnail Preview -->
-          <!-- <div v-if="isImageFile(uploads[doc.id])" class="mt-3 flex justify-center">
-            <div class="relative h-24 border border-gray-300 rounded overflow-hidden bg-gray-100">
-              <img 
-                :src="previewUrls[doc.id]" 
-                class="h-full object-contain mx-auto" 
-                alt="Document preview"
-              />
-            </div>
-          </div> -->
-          
-          <!-- PDF Icon if not image -->
-          <!-- <div v-else-if="isPdfFile(uploads[doc.id])" class="mt-3 flex justify-center">
-            <div class="flex flex-col items-center p-2 border border-gray-300 rounded bg-gray-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span class="text-xs text-gray-600 mt-1">PDF Document</span>
-            </div>
-          </div> -->
         </div>
         
-        <p v-if="errors['documents.' + doc.id]" class="text-red-500 text-sm mt-1">
-          {{ errors['documents.' + doc.id] }}
+        <p v-if="uploadErrors[doc.id]" class="text-red-500 text-sm mt-1">
+          {{ uploadErrors[doc.id] }}
         </p>
       </div>
     </div>
     
     <p class="mt-4 text-sm text-gray-600">* Required documents</p>
     
-    <!-- Document Preview Modal -->
     <div v-if="showPreviewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
         <div class="p-4 border-b flex justify-between items-center">
@@ -107,12 +90,10 @@
           </button>
         </div>
         <div class="p-4 flex-1 overflow-auto">
-          <!-- Image Preview -->
           <div v-if="currentPreviewType === 'image'" class="flex justify-center">
             <img :src="currentPreviewUrl" class="max-h-[70vh] object-contain" />
           </div>
           
-          <!-- PDF Preview -->
           <div v-else-if="currentPreviewType === 'pdf'" class="flex flex-col items-center h-full">
             <iframe 
               :src="currentPreviewUrl" 
@@ -153,6 +134,7 @@ const emit = defineEmits(['update-form', 'validation-status']);
 // Track uploaded documents
 const uploads = reactive({});
 const previewUrls = reactive({});
+const uploadErrors = reactive({});
 
 // Preview modal state
 const showPreviewModal = ref(false);
@@ -165,50 +147,94 @@ const documents = [
     id: 'markSheet',
     label: 'Madhyamik Pass Certificate/Mark Sheet',
     description: 'Upload a clear scan or photo of your Madhyamik certificate',
-    required: true
+    required: true,
+    format: 'PDF',
+    acceptTypes: '.pdf',
+    maxSize: 2 * 1024 * 1024 // 2MB
   },
   {
     id: 'admitCard',
     label: 'Admit Card',
     description: 'Upload your Madhyamik exam admit card',
-    required: true
+    required: true,
+    format: 'PDF/JPEG',
+    acceptTypes: '.pdf,.jpg,.jpeg,.png',
+    maxSize: 2 * 1024 * 1024 // 2MB
   },
   {
     id: 'registrationCert',
     label: 'Registration Certificate',
     description: 'Upload your registration certificate',
-    required: true
+    required: true,
+    format: 'PDF',
+    acceptTypes: '.pdf',
+    maxSize: 2 * 1024 * 1024 // 2MB
   },
   {
     id: 'incomeCert',
     label: 'Family Income Certificate',
     description: 'Upload family income certificate issued by appropriate authority',
-    required: true
+    required: true,
+    format: 'PDF/JPEG',
+    acceptTypes: '.pdf,.jpg,.jpeg,.png',
+    maxSize: 2 * 1024 * 1024 // 2MB
   },
   {
     id: 'casteCert',
     label: 'Caste Certificate',
     description: 'Upload if applicable (SC/ST/OBC)',
-    required: false
+    required: false,
+    format: 'PDF/JPEG',
+    acceptTypes: '.pdf,.jpg,.jpeg,.png',
+    maxSize: 2 * 1024 * 1024 // 2MB
   },
   {
     id: 'aadharCard',
     label: 'Aadhar Card',
     description: 'Upload a clear copy of your Aadhar card',
-    required: true
+    required: true,
+    format: 'PDF/JPEG',
+    acceptTypes: '.pdf,.jpg,.jpeg,.png',
+    maxSize: 1 * 1024 * 1024 // 1MB
   },
   {
     id: 'bankPassbook',
     label: 'Bank Pass Book',
     description: 'Upload the first page of your bank passbook showing account details',
-    required: true
+    required: true,
+    format: 'PDF/JPEG',
+    acceptTypes: '.pdf,.jpg,.jpeg,.png',
+    maxSize: 2 * 1024 * 1024 // 2MB
+  },
+  {
+    id: 'photo',
+    label: 'Passport-size Photo',
+    description: 'Upload your recent passport-size photo with white background',
+    required: true,
+    format: 'JPEG/PNG',
+    acceptTypes: '.jpg,.jpeg,.png',
+    maxSize: 1 * 1024 * 1024 // 1MB
   }
 ];
 
-// Compute validation status - checks if all required documents are uploaded
+// Format file size for display
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return bytes + ' bytes';
+  else if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  else return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+};
+
+// Format size limit for display
+const formatSizeLimit = (bytes) => {
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+};
+
+// Compute validation status - checks if all required documents are uploaded with no errors
 const areRequiredDocumentsUploaded = computed(() => {
   const requiredDocIds = documents.filter(doc => doc.required).map(doc => doc.id);
-  return requiredDocIds.every(docId => !!uploads[docId]);
+  const allUploaded = requiredDocIds.every(docId => !!uploads[docId]);
+  const noErrors = Object.values(uploadErrors).every(error => !error);
+  return allUploaded && noErrors;
 });
 
 // Watch for changes in validation status and emit to parent
@@ -238,19 +264,22 @@ const getUploadButtonText = (docId) => {
 };
 
 // Handle document upload
-const uploadDocument = (event, docId) => {
+const uploadDocument = (event, docId, maxSize) => {
   const file = event.target.files[0];
   if (!file) return;
   
+  // Clear previous error
+  uploadErrors[docId] = null;
+  
   // Validate file type
   if (!isImageFile(file) && !isPdfFile(file)) {
-    alert('Please upload a PDF, JPG, or PNG file');
+    uploadErrors[docId] = 'Please upload a PDF, JPG, or PNG file';
     return;
   }
   
-  // Validate file size (max 5MB)
-  if (file.size > 5 * 1024 * 1024) {
-    alert('File size should not exceed 5MB');
+  // Validate file size
+  if (file.size > maxSize) {
+    uploadErrors[docId] = `File size exceeds limit of ${formatSizeLimit(maxSize)}`;
     return;
   }
   
@@ -290,6 +319,9 @@ const removeDocument = (docId) => {
   
   // Remove from uploads
   uploads[docId] = null;
+  
+  // Clear any errors
+  uploadErrors[docId] = null;
   
   // Update parent form data
   emit('update-form', `documents.${docId}`, null);
