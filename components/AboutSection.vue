@@ -72,7 +72,7 @@
             <div class="w-full h-full flex items-center justify-center p-4 text-center">
               <div>
                 <div class="font-bold text-primary text-xl">Est.</div>
-                <div class="font-bold text-primary text-3xl">2005</div>
+                <div class="font-bold text-primary text-3xl">1968</div>
               </div>
             </div>
           </div>

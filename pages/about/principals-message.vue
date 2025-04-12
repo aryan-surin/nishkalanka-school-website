@@ -31,7 +31,7 @@
             
             <p class="text-gray-700 mb-4">
               It is with great pleasure that I welcome you to Nishkalanka Mata English School. As Principal, I am honored to lead 
-              an institution that has been dedicated to excellence in education for nearly two decades.
+              an institution that has been dedicated to excellence in education since 1968.
             </p>
             
             <p class="text-gray-700 mb-4">
