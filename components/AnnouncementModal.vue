@@ -23,7 +23,7 @@
           </div>
           
           <div class="modal-cta animated-element delay-2">
-            <nuxt-link to="/admissions" class="btn-admission">
+            <nuxt-link to="/admissions/form" class="btn-admission">
               <span class="btn-text">Apply for Admission</span>
               <span class="btn-icon">→</span>
             </nuxt-link>
