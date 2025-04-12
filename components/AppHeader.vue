@@ -5,9 +5,9 @@
         <div class="flex items-center justify-between">
           <!-- Logo and School Name -->
           <NuxtLink to="/" class="flex items-center space-x-4 cursor-pointer">
-            <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary font-bold transition-all duration-300"
-                :class="{'w-10 h-10': isScrolled}">
-              NM
+            <div class="flex items-center justify-center transition-all duration-300 overflow-hidden"
+                :class="{'w-12 h-12': isScrolled, 'w-16 h-16': !isScrolled}">
+              <img src="/images/nshk_logo.png" alt="Nishkalanka Mata English School Logo" class="w-full h-full object-contain" />
             </div>
             <div>
               <h1 class="text-xl font-bold transition-all duration-300" :class="{'text-lg': isScrolled}">Nishkalanka Mata English School</h1>

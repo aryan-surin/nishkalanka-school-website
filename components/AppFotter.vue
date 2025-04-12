@@ -5,8 +5,8 @@
           <!-- School Info -->
           <div>
             <div class="flex items-center space-x-3 mb-4">
-              <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-primary font-bold">
-                NM
+              <div class="w-16 h-16 flex items-center justify-center overflow-hidden">
+                <img src="/images/nshk_logo.png" alt="Nishkalanka Mata English School Logo" class="w-full h-full object-contain" />
               </div>
               <h3 class="text-lg font-bold">Nishkalanka Mata English School</h3>
             </div>
