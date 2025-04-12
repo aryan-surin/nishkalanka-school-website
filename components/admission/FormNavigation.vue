@@ -10,16 +10,17 @@
       </p>
     </div>
     
-    <div class="flex justify-between">
+    <div class="flex flex-wrap justify-between items-center gap-4">
       <button 
         v-if="currentStep > 0"
         type="button"
         @click="$emit('prev-step')"
-        class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition duration-300"
+        class="responsive-button secondary-button"
       >
         Previous
       </button>
-      <div v-else></div>
+      
+      <div v-else class="responsive-button-placeholder"></div>
       
       <div>
         <button 
@@ -27,7 +28,7 @@
           type="button"
           @click="$emit('next-step')"
           :disabled="!isValid"
-          class="px-6 py-2 bg-primary hover:bg-blue-800 text-white font-medium rounded-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="responsive-button primary-button"
         >
           {{ nextButtonText }}
         </button>
@@ -37,7 +38,7 @@
           type="button"
           @click="$emit('submit-form')"
           :disabled="!isValid || isSubmitting"
-          class="px-8 py-3 bg-primary hover:bg-blue-800 text-white font-bold rounded-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="responsive-button primary-button submit-button"
         >
           {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}
         </button>
@@ -81,3 +82,92 @@ const nextButtonText = computed(() => {
   return 'Next';
 });
 </script>
+
+<style scoped>
+.responsive-button {
+  border-radius: 0.375rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primary-button {
+  background-color: var(--primary-color, #1e40af);
+  color: white;
+  padding: 0.5rem 1.5rem;
+  font-weight: 500;
+}
+
+.primary-button:hover:not(:disabled) {
+  background-color: var(--primary-hover-color, #1e3a8a);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  background-color: #e5e7eb;
+  color: #4b5563;
+  padding: 0.5rem 1.5rem;
+}
+
+.secondary-button:hover {
+  background-color: #d1d5db;
+}
+
+.submit-button {
+  padding: 0.625rem 1.75rem;
+  font-weight: 600;
+}
+
+.responsive-button-placeholder {
+  width: 88px;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .responsive-button {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  
+  .submit-button {
+    padding: 0.5rem 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .responsive-button {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+  
+  .responsive-button-placeholder {
+    width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .responsive-button {
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  
+  /* Make buttons full width and stack them on very small screens */
+  div.flex {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  /* Ensure consistent button heights */
+  button {
+    min-height: 42px;
+  }
+}
+</style>

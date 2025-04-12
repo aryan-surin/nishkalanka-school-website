@@ -20,6 +20,7 @@
         <li>Caste Certificate (if applicable)</li>
         <li>Aadhar Card</li>
         <li>Bank Pass Book</li>
+        <li>Passport-size Photo</li>
       </ul>
       
       <p class="text-sm text-gray-600 italic">Please ensure all documents are clear and legible before uploading.</p>

@@ -22,24 +22,20 @@
             id="declaration"
             v-model="localFormData.declaration"
             @change="updateField('declaration', $event.target.checked)"
-            class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" 
+            class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
             :class="{'border-red-500': errors.declaration}"
           />
         </div>
-        <div class="ml-3">
-          <label for="declaration" class="text-gray-700">
-            I hereby declare that the information provided is true and correct to the best of my knowledge and belief. 
-            I understand that any false statement may result in the denial of admission or subsequent dismissal.
-          </label>
-          <p v-if="errors.declaration" class="text-red-500 text-sm mt-1">{{ errors.declaration }}</p>
+        <div class="ml-3 text-sm">
+          <label for="declaration" class="font-medium text-gray-700">Declaration*</label>
+          <p class="text-gray-500">
+            I hereby declare that all the information provided by me in this application is true and correct to the best of my knowledge and belief.
+            I understand that any false or misleading information may result in the rejection of my application or subsequent termination.
+          </p>
         </div>
       </div>
+      <p v-if="errors.declaration" class="text-red-500 text-sm mt-1">{{ errors.declaration }}</p>
     </div>
-    
-    <p class="text-sm text-gray-600 italic mt-4">
-      By submitting this form, you agree that all the information provided is accurate and complete.
-      All documents uploaded are genuine and valid.
-    </p>
   </div>
 </template>
 
@@ -76,3 +72,33 @@ onMounted(() => {
   localFormData.declaration = props.formData.declaration || false;
 });
 </script>
+
+<style scoped>
+/* Add responsive checkbox styling */
+input[type="checkbox"] {
+  min-width: 1rem;
+  min-height: 1rem;
+}
+
+@media (max-width: 640px) {
+  .flex.items-start {
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .text-sm {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .flex.items-start {
+    flex-direction: column;
+  }
+  
+  .ml-3 {
+    margin-left: 0;
+    margin-top: 0.5rem;
+  }
+}
+</style>

@@ -4,7 +4,7 @@
     <div class="bg-primary py-16 mb-8 relative">
       <div class="absolute inset-0 bg-black opacity-20"></div>
       <div class="container mx-auto px-4 relative z-10">
-        <h1 class="text-4xl font-bold text-white text-center">2024-25 Admissions</h1>
+        <h1 class="text-4xl font-bold text-white text-center">Admissions Details</h1>
         <p class="text-xl text-white text-center mt-4">
           Join our community of learners for the upcoming academic year
         </p>
@@ -23,7 +23,7 @@
       </div>
 
       <!-- Important Dates -->
-      <div class="bg-secondary p-6 rounded-lg shadow-md mb-12">
+      <!-- <div class="bg-secondary p-6 rounded-lg shadow-md mb-12">
         <h3 class="text-xl font-bold text-primary mb-4 border-b border-primary pb-2">Important Dates</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white p-4 rounded-md shadow">
@@ -50,7 +50,7 @@
             <p class="text-gray-700">May 5, 2024 - May 20, 2024</p>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Admission Requirements -->
       <div class="mb-12">
@@ -61,13 +61,14 @@
           <div class="bg-white p-6 rounded-lg shadow-md">
             <h4 class="font-bold text-primary mb-4 border-b border-accent pb-2">Documents Required</h4>
             <ul class="list-disc pl-5 space-y-2">
-              <li class="text-gray-700">Completed application form</li>
-              <li class="text-gray-700">Birth certificate (original and photocopy)</li>
-              <li class="text-gray-700">Previous academic records (for grades 2 and above)</li>
-              <li class="text-gray-700">Four passport-sized photographs</li>
-              <li class="text-gray-700">Transfer Certificate from previous school (if applicable)</li>
-              <li class="text-gray-700">Proof of residence (utility bill/Aadhaar card)</li>
-              <li class="text-gray-700">Medical fitness certificate</li>
+              <li class="text-gray-700">Madhyamik Pass Certificate/Mark Sheet</li>
+              <li class="text-gray-700">Admit Card</li>
+              <li class="text-gray-700">Registration Certificate</li>
+              <li class="text-gray-700">Family Income Certificate</li>
+              <li class="text-gray-700">Caste Certificate (if applicable)</li>
+              <li class="text-gray-700">Aadhar Card</li>
+              <li class="text-gray-700">Bank Pass Book</li>
+              <li class="text-gray-700">Passport-size Photo</li>
             </ul>
           </div>
           
@@ -158,7 +159,7 @@
 <script setup>
 // Set page metadata
 useHead({
-  title: '2024-25 Admissions - Nishkalanka Mata English School',
+  title: 'Admissions Details - Nishkalanka Mata English School',
   meta: [
     { name: 'description', content: 'Information about admissions for the 2024-25 academic year at Nishkalanka Mata English School' }
   ]

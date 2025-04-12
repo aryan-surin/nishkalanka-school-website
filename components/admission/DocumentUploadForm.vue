@@ -22,7 +22,7 @@
           <div class="flex-shrink-0">
             <label 
               :for="'doc-' + doc.id" 
-              class="cursor-pointer inline-block px-4 py-2 bg-primary hover:bg-blue-700 text-white rounded-md transition"
+              class="cursor-pointer inline-block px-4 py-2 bg-primary hover:bg-blue-700 text-white rounded-md transition text-center responsive-upload-btn"
             >
               {{ getUploadButtonText(doc.id) }}
             </label>
@@ -38,18 +38,18 @@
 
         <!-- Preview Section -->
         <div v-if="uploads[doc.id]" class="mt-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-sm text-gray-700">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
-              <span>{{ uploads[doc.id].name }}</span>
+              <span class="file-name">{{ uploads[doc.id].name }}</span>
               <span class="text-xs text-gray-500">({{ formatFileSize(uploads[doc.id].size) }})</span>
             </div>
             <div class="flex items-center gap-2">
               <button 
                 @click="previewDocument(doc.id)"
-                class="text-blue-500 hover:text-blue-700 text-sm flex items-center gap-1"
+                class="text-blue-500 hover:text-blue-700 text-sm flex items-center gap-1 responsive-action-btn"
                 v-if="canPreviewFile(uploads[doc.id])"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -60,7 +60,7 @@
               </button>
               <button 
                 @click="removeDocument(doc.id)"
-                class="text-red-500 hover:text-red-700 text-sm flex items-center gap-1"
+                class="text-red-500 hover:text-red-700 text-sm flex items-center gap-1 responsive-action-btn"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -105,7 +105,7 @@
         <div class="p-4 border-t flex justify-end gap-2">
           <button 
             @click="showPreviewModal = false" 
-            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition"
+            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition responsive-modal-btn"
           >
             Close
           </button>
@@ -355,3 +355,71 @@ onMounted(() => {
   emit('validation-status', areRequiredDocumentsUploaded.value);
 });
 </script>
+
+<style scoped>
+/* Responsive button styles */
+.responsive-upload-btn {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+.responsive-action-btn {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+
+.responsive-modal-btn {
+  min-width: 80px;
+}
+
+.file-name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .responsive-upload-btn {
+    width: 100%;
+    display: block;
+  }
+  
+  .file-name {
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 640px) {
+  .responsive-action-btn {
+    padding: 0.25rem;
+  }
+  
+  .file-name {
+    max-width: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .responsive-action-btn {
+    font-size: 0.75rem;
+  }
+  
+  .file-name {
+    max-width: 80px;
+  }
+  
+  /* Stack buttons on small screens */
+  div.flex.items-center.gap-2 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .responsive-modal-btn {
+    width: 100%;
+  }
+}
+</style>

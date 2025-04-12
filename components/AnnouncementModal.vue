@@ -1,12 +1,16 @@
 <template>
   <Transition name="modal-fade">
     <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
+      <!-- External close button -->
+      <button @click="closeModal" class="external-close-button" aria-label="Close">
+        <span>&times;</span>
+      </button>
+      
       <div class="modal-container">
         <div class="modal-image">
           <img src="/images/NS4.jpg" alt="School Campus" />
           <div class="modal-header">
             <h2>Important Announcement</h2>
-            <button @click="closeModal" class="close-button" aria-label="Close">&times;</button>
           </div>
         </div>
         <div class="modal-content">
@@ -106,6 +110,7 @@ onMounted(() => {
   align-items: center;
   z-index: 100;
   backdrop-filter: blur(3px);
+  padding: 16px; /* Add padding to ensure modal doesn't touch screen edges */
 }
 
 .modal-container {
@@ -113,11 +118,13 @@ onMounted(() => {
   border-radius: 12px;
   width: 90%;
   max-width: 700px;
+  max-height: 90vh; /* Prevent modal from being taller than viewport */
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease;
+  overflow-y: auto; /* Allow scrolling within the modal */
 }
 
 .modal-image {
@@ -155,26 +162,6 @@ onMounted(() => {
   color: white;
   font-size: 1.8rem;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
-}
-
-.close-button {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  font-size: 24px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: white;
-  transition: all 0.2s ease;
-}
-
-.close-button:hover {
-  background: rgba(255, 255, 255, 0.4);
-  transform: rotate(90deg);
 }
 
 .modal-content {
@@ -272,5 +259,117 @@ h3 {
   font-size: 1.8rem;
   margin-bottom: 15px;
   font-weight: 700;
+}
+
+/* External close button styling */
+.external-close-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(30, 58, 138, 0.8);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 110;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.external-close-button:hover {
+  background: rgba(30, 58, 138, 1);
+  transform: rotate(90deg);
+}
+
+.external-close-button span {
+  line-height: 1;
+  display: block;
+  margin-top: -2px;
+}
+
+/* Responsive styles for mobile */
+@media (max-width: 640px) {
+  .modal-container {
+    width: 95%;
+    max-height: 85vh;
+    margin: 0 auto;
+  }
+  
+  .modal-image {
+    height: 150px;
+  }
+  
+  .modal-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .modal-content {
+    padding: 16px;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+  }
+  
+  .highlight-text {
+    font-size: 1rem;
+  }
+  
+  .announcement-details {
+    padding: 15px;
+    margin: 15px 0;
+  }
+  
+  .modal-cta {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .btn-admission, .btn-secondary {
+    width: 100%;
+    padding: 12px 16px;
+  }
+  
+  .external-close-button {
+    top: 15px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+  }
+  
+  .close-button {
+    display: none;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 380px) {
+  .modal-image {
+    height: 120px;
+  }
+  
+  .modal-header h2 {
+    font-size: 1.3rem;
+  }
+  
+  h3 {
+    font-size: 1.3rem;
+  }
+  
+  .external-close-button {
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
 }
 </style>
