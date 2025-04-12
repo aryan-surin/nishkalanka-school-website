@@ -32,6 +32,9 @@
                     <NuxtLink to="/about/principals-message" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/principals-message')}">
                       Principal's Message
                     </NuxtLink>
+                    <NuxtLink to="/about/school-overview" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/school-overview')}">
+                      School Overview
+                    </NuxtLink>
                     <NuxtLink to="/about/mission-vision" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/about/mission-vision')}">
                       Mission & Vision
                     </NuxtLink>
@@ -93,6 +96,7 @@
               <!-- About Mobile dropdown -->
               <div v-if="isAboutPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
                 <NuxtLink to="/about/principals-message" class="block hover:text-accent transition">Principal's Message</NuxtLink>
+                <NuxtLink to="/about/school-overview" class="block hover:text-accent transition">School Overview</NuxtLink>
                 <NuxtLink to="/about/mission-vision" class="block hover:text-accent transition">Mission & Vision</NuxtLink>
                 <NuxtLink to="/about/infrastructure" class="block hover:text-accent transition">Infrastructure</NuxtLink>
                 <NuxtLink to="/about/faq" class="block hover:text-accent transition">FAQ</NuxtLink>
