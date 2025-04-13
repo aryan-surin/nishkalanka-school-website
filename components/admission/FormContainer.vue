@@ -60,13 +60,28 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive } from 'vue';
+import { ref, computed, reactive, watch, onMounted } from 'vue';
 import FormNavigation from './FormNavigation.vue';
 import FormConfirmation from './FormConfirmation.vue';
 import StudentInfoForm from './StudentInfoForm.vue';
 import ParentInfoForm from './ParentInfoForm.vue';
 import DocumentUploadForm from './DocumentUploadForm.vue';
 import AdditionalInfoForm from './AdditionalInfoForm.vue';
+
+// Accept email and draft data props
+const props = defineProps({
+  email: {
+    type: String,
+    default: ''
+  },
+  draftData: {
+    type: Object,
+    default: null
+  }
+});
+
+// Define events
+const emit = defineEmits(['form-updated', 'saving-status']);
 
 // Form steps configuration
 const steps = [
@@ -89,6 +104,10 @@ const errors = ref({});
 // Document validation state
 const documentsValid = ref(false);
 
+// Autosave state
+const autosaveTimeout = ref(null);
+const lastSaveTime = ref(null);
+
 // Form data store
 const formData = reactive({
   // Student info
@@ -110,7 +129,7 @@ const formData = reactive({
   motherOccupation: '',
   annualIncome: '',
   parentMobile: '',
-  email: '',
+  email: props.email || '',
   address: '',
   
   // Document uploads
@@ -134,9 +153,8 @@ const currentStepComponent = computed(() => {
   return steps[currentStep.value].component;
 });
 
-// Form validation logic (simplified - would use validation library in production)
+// Form validation logic
 const isStepValid = computed(() => {
-  // Basic validation logic - would be more robust in real implementation
   if (currentStep.value === 0) return true; // Confirmation step
   
   if (currentStep.value === 1) {
@@ -166,12 +184,14 @@ const isStepValid = computed(() => {
 const nextStep = () => {
   if (currentStep.value < steps.length - 1) {
     currentStep.value++;
+    triggerAutosave();
   }
 };
 
 const prevStep = () => {
   if (currentStep.value > 0) {
     currentStep.value--;
+    triggerAutosave();
   }
 };
 
@@ -184,11 +204,13 @@ const updateFormData = (field, value) => {
   } else {
     formData[field] = value;
   }
+  
+  // Trigger autosave when data changes
+  triggerAutosave();
 };
 
 // Update validation status from children
 const updateValidationStatus = (isValid) => {
-  // This is specifically for the document upload component validation
   if (currentStep.value === 3) {
     documentsValid.value = isValid;
   }
@@ -206,10 +228,14 @@ const submitForm = async () => {
   try {
     isSubmitting.value = true;
     
-    // Simulate API call with timeout
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    console.log('Application submitted with values:', formData);
+    // Save as submitted
+    await $fetch('/api/application-submit', {
+      method: 'POST',
+      body: {
+        email: formData.email || props.email,
+        formData
+      }
+    });
     
     // Generate a reference number
     referenceNumber.value = generateReferenceNumber();
@@ -231,6 +257,61 @@ const submitForm = async () => {
     isSubmitting.value = false;
   }
 };
+
+// Autosave functionality
+const triggerAutosave = () => {
+  // Cancel any existing timeout
+  if (autosaveTimeout.value) {
+    clearTimeout(autosaveTimeout.value);
+  }
+  
+  // Set new timeout (delay autosave by 2 seconds after last change)
+  autosaveTimeout.value = setTimeout(() => {
+    saveFormData();
+  }, 2000);
+};
+
+// Save form data
+const saveFormData = async () => {
+  try {
+    // Get current time
+    lastSaveTime.value = new Date();
+    
+    // Emit form data for parent to handle saving
+    emit('form-updated', formData);
+  } catch (error) {
+    console.error('Error in autosave:', error);
+    emit('saving-status', 'Error saving your progress', true);
+  }
+};
+
+// Load draft data on mount if available
+onMounted(() => {
+  // Initialize with email
+  formData.email = props.email;
+  
+  // If draft data is provided, populate the form
+  if (props.draftData) {
+    // Merge draft data into form data
+    Object.keys(props.draftData).forEach(key => {
+      if (formData[key] !== undefined) {
+        if (key === 'documents') {
+          // Don't overwrite document objects, they need to be uploaded again
+          // Just indicate which were previously uploaded
+        } else {
+          formData[key] = props.draftData[key];
+        }
+      }
+    });
+  }
+});
+
+// Watch for prop changes
+watch(() => props.email, (newEmail) => {
+  if (newEmail) {
+    formData.email = newEmail;
+  }
+});
 
 // Expose component methods for parent component
 defineExpose({

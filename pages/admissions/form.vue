@@ -52,7 +52,28 @@
       
       <!-- Full Form after Email Verification -->
       <template v-else>
-        <form-container ref="formContainer" :email="email" />
+        <div v-if="isDraftLoaded" class="max-w-4xl mx-auto mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-700">
+          <p class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            We've loaded your draft application. You can continue where you left off.
+          </p>
+        </div>
+        
+        <form-container 
+          ref="formContainer" 
+          :email="email" 
+          :draft-data="draftData"
+          @form-updated="handleFormUpdate"
+          @saving-status="updateSavingStatus"
+        />
+        
+        <transition name="fade">
+          <div v-if="saveStatus" class="fixed bottom-4 right-4 bg-green-50 text-green-800 px-4 py-2 rounded-md shadow-md border border-green-200">
+            {{ saveStatus }}
+          </div>
+        </transition>
         
         <!-- Additional Info at bottom of page -->
         <div class="max-w-4xl mx-auto mt-8 text-sm text-gray-500 border-t border-gray-200 pt-4">
@@ -65,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import FormContainer from '~/components/admission/FormContainer.vue';
 import { useRouter } from 'vue-router';
 
@@ -89,6 +110,12 @@ const emailVerified = ref(false);
 const isSubmitting = ref(false);
 const error = ref('');
 
+// Draft handling
+const draftData = ref(null);
+const isDraftLoaded = ref(false);
+const saveStatus = ref('');
+const saveStatusTimeout = ref(null);
+
 // Function to verify email and proceed to form
 const verifyEmail = async () => {
   if (!email.value) {
@@ -111,7 +138,8 @@ const verifyEmail = async () => {
       // Redirect to a page showing application is already submitted
       router.push(`/admissions/status?email=${encodeURIComponent(email.value)}`);
     } else if (res.status === 'draft') {
-      // Allow continuing with the existing draft application
+      // Load the draft data
+      await loadDraftData();
       emailVerified.value = true;
     } else {
       // New application, proceed with the form
@@ -124,4 +152,66 @@ const verifyEmail = async () => {
     isSubmitting.value = false;
   }
 };
+
+// Load draft data from Supabase
+const loadDraftData = async () => {
+  try {
+    const response = await $fetch('/api/application-draft', {
+      method: 'POST',
+      body: { email: email.value, action: 'load' }
+    });
+    
+    if (response.data) {
+      draftData.value = response.data;
+      isDraftLoaded.value = true;
+      
+      // Show "Draft Loaded" status
+      updateSavingStatus('Draft loaded successfully');
+    }
+  } catch (err) {
+    console.error('Error loading draft:', err);
+    error.value = 'Unable to load your draft application. Please try again.';
+  }
+};
+
+// Handle form updates for autosaving
+const handleFormUpdate = async (formData) => {
+  try {
+    await $fetch('/api/application-draft', {
+      method: 'POST',
+      body: {
+        email: email.value,
+        action: 'save',
+        formData
+      }
+    });
+    
+    updateSavingStatus('Draft saved');
+  } catch (err) {
+    console.error('Error saving draft:', err);
+    updateSavingStatus('Error saving draft', true);
+  }
+};
+
+// Update saving status with auto-dismiss
+const updateSavingStatus = (message, isError = false) => {
+  saveStatus.value = message;
+  
+  if (saveStatusTimeout.value) {
+    clearTimeout(saveStatusTimeout.value);
+  }
+  
+  saveStatusTimeout.value = setTimeout(() => {
+    saveStatus.value = '';
+  }, 3000);
+};
 </script>
+
+<style scoped>
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.5s;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+</style>
