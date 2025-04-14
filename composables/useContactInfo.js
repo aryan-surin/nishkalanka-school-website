@@ -1,5 +1,9 @@
 export function useContactInfo() {
   const contactInfo = {
+    principal: {
+      name: 'Rev. Columbar Toppo',
+      title: 'Principal'
+    },
     phones: ['7001042366', '8016540051'],
     emails: ['School.nishka@gmail.com', 'nishkalankamataenglishschool@gmail.com'],
     address: {
@@ -29,12 +33,23 @@ export function useContactInfo() {
     return contactInfo.emails.join(', ');
   };
 
+  // Principal information helper
+  const getPrincipalWithTitle = () => {
+    return `${contactInfo.principal.title}- ${contactInfo.principal.name}`;
+  };
+
+  const getPrincipalName = () => {
+    return contactInfo.principal.name;
+  };
+
   // Return all the data and helper functions
   return {
     contactInfo,
     formatPhoneForDisplay,
     formatEmailForDisplay,
     getPhonesFormatted,
-    getEmailsFormatted
+    getEmailsFormatted,
+    getPrincipalWithTitle,
+    getPrincipalName
   };
 }

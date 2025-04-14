@@ -19,8 +19,8 @@
             <img src="/images/principal.jpg" alt="School Principal" class="rounded-lg shadow-lg w-full h-auto object-cover mb-4" 
                  onerror="this.src='/images/NS1.jpg'; this.onerror=null;" />
             <div class="bg-primary/5 p-4 rounded-lg">
-              <h3 class="font-bold text-primary mb-2">Fr. Columbus</h3>
-              <p class="text-gray-700 text-sm">Principal, Nishkalanka Mata English School</p>
+              <h3 class="font-bold text-primary mb-2">{{ contactInfo.principal.name }}</h3>
+              <p class="text-gray-700 text-sm">{{ contactInfo.principal.title }}, Nishkalanka Mata English School</p>
               <!-- <p class="text-gray-700 text-sm mt-2">PhD in Education Leadership</p> -->
               <!-- <p class="text-gray-700 text-sm">25+ years of educational experience</p> -->
             </div>
@@ -64,8 +64,8 @@
             
             <div>
               <p class="text-gray-800 font-semibold">Warm regards,</p>
-              <p class="text-primary font-bold mt-2">Fr. Columbus</p>
-              <p class="text-gray-700">Principal</p>
+              <p class="text-primary font-bold mt-2">{{ contactInfo.principal.name }}</p>
+              <p class="text-gray-700">{{ contactInfo.principal.title }}</p>
             </div>
           </div>
         </div>
@@ -92,11 +92,16 @@
 </template>
 
 <script setup>
+import { useContactInfo } from '~/composables/useContactInfo';
+
+// Get contact info including principal's name
+const { contactInfo } = useContactInfo();
+
 // Set page metadata
 useHead({
   title: "Principal's Message - Nishkalanka Mata English School",
   meta: [
-    { name: 'description', content: 'A welcome message from the Principal of Nishkalanka Mata English School, sharing our educational philosophy and vision.' }
+    { name: 'description', content: `A welcome message from ${contactInfo.principal.name}, ${contactInfo.principal.title} of Nishkalanka Mata English School, sharing our educational philosophy and vision.` }
   ]
 })
 </script>
