@@ -7,21 +7,25 @@
       <p class="text-gray-600 mb-4 line-clamp-3">
         {{ content }}
       </p>
-      <a 
-        :href="link" 
+      <NuxtLink 
+        :to="`/news/${id}`" 
         class="text-primary font-bold hover:underline inline-flex items-center"
       >
         {{ linkText }}
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
-      </a>
+      </NuxtLink>
     </div>
   </div>
 </template>
 
 <script setup>
 defineProps({
+  id: {
+    type: String,
+    required: true
+  },
   image: {
     type: String,
     required: true
@@ -49,6 +53,14 @@ defineProps({
   linkText: {
     type: String,
     default: 'Read More'
+  },
+  images: {
+    type: Array,
+    default: () => []
+  },
+  fullContent: {
+    type: String,
+    default: ''
   }
 })
 </script>
