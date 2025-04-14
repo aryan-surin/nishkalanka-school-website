@@ -36,36 +36,10 @@
 
 <script setup>
 import NewsCard from '~/components/news/NewsCard.vue';
+import { useNewsStore } from '~/composables/useNewsStore';
 
-// In a real app, this would likely come from an API or store
-// Using the same mock data structure as in [id].vue
-const newsItems = [
-  {
-    id: '1',
-    title: 'Annual Day Celebration',
-    date: 'May 15, 2024',
-    content: 'Our school\'s Annual Day celebration was a grand success with outstanding performances by students across all grades. The chief guest, Fr. Columbus, praised the students\' talents and dedication.',
-    image: '/images/NS1.jpg',
-    images: [
-      { src: '/images/NS1.jpg', alt: 'Students performing on stage' },
-      { src: '/images/NS2.jpg', alt: 'Award ceremony' },
-      { src: '/images/NS3.jpg', alt: 'Group photo of participants' }
-    ]
-  },
-  {
-    id: '2',
-    title: 'Inter-School Science Exhibition',
-    date: 'April 28, 2024',
-    content: 'Our students showcased their scientific talents at the Inter-School Science Exhibition and won the first prize for their innovative project on sustainable energy solutions.',
-    image: '/images/NS3.jpg',
-    images: [
-      { src: '/images/NS3.jpg', alt: 'Science project display' },
-      { src: '/images/NS4.jpg', alt: 'Students explaining their project' },
-      { src: '/images/NS2.jpg', alt: 'Award ceremony' }
-    ]
-  },
-  // Add more news items as needed
-];
+// Get news items from the global store
+const { newsItems } = useNewsStore();
 
 // Set page metadata
 useHead({
