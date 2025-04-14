@@ -24,19 +24,21 @@
           </div>
         </div>
         
-        <!-- Image Gallery (if multiple images) -->
-        <div v-if="hasMultipleImages" class="mb-12">
+        <!-- Image Gallery -->
+        <div class="mb-12">
           <h2 class="text-2xl font-bold text-primary mb-6">Event Gallery</h2>
+          
+          <!-- Primary Gallery Grid -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div 
-              v-for="(img, index) in newsItem.images" 
+              v-for="(img, index) in displayImages" 
               :key="index" 
               class="cursor-pointer"
               @click="openLightbox(index)"
             >
               <img 
                 :src="img.src" 
-                :alt="img.alt || `Image ${index + 1}`" 
+                :alt="img.alt || `Sports Day Image ${index + 1}`" 
                 class="w-full h-64 object-cover rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
               />
             </div>
@@ -58,12 +60,17 @@
             </svg>
           </button>
           
-          <img 
-            :src="currentLightboxImage.src" 
-            :alt="currentLightboxImage.alt" 
-            class="max-h-[80vh] max-w-[90vw] object-contain"
-            @click.stop 
-          />
+          <div class="relative">
+            <img 
+              :src="currentLightboxImage.src" 
+              :alt="currentLightboxImage.alt" 
+              class="max-h-[80vh] max-w-[90vw] object-contain"
+              @click.stop 
+            />
+            <div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-2 text-center">
+              {{ currentLightboxImage.alt || `Image ${currentImageIndex + 1} of ${displayImages.length}` }}
+            </div>
+          </div>
           
           <button 
             @click.stop="nextImage" 
@@ -99,7 +106,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useNewsStore } from '~/composables/useNewsStore';
 
@@ -116,9 +123,20 @@ const newsItem = computed(() => {
     title: 'News Not Found',
     date: '',
     content: 'Sorry, the requested news article could not be found.',
-    image: '/images/NS1.jpg',
+    image: '/images/sports/sports1.jpg',
     images: []
   };
+});
+
+// Create computed property for displaying images
+const displayImages = computed(() => {
+  if (newsItem.value.title.includes('Sports Day')) {
+    // For sports news, ensure we're using all images from the sports folder
+    return newsItem.value.images;
+  } else {
+    // For other news, use the images as defined in the news item
+    return newsItem.value.images;
+  }
 });
 
 // Set page metadata
@@ -131,7 +149,7 @@ useHead({
 
 // Check if there are multiple images for gallery
 const hasMultipleImages = computed(() => {
-  return newsItem.value.images && newsItem.value.images.length > 1;
+  return displayImages.value && displayImages.value.length > 1;
 });
 
 // Lightbox functionality
@@ -139,10 +157,10 @@ const isLightboxOpen = ref(false);
 const currentImageIndex = ref(0);
 
 const currentLightboxImage = computed(() => {
-  if (!newsItem.value.images || newsItem.value.images.length === 0) {
+  if (!displayImages.value || displayImages.value.length === 0) {
     return { src: newsItem.value.image, alt: newsItem.value.title };
   }
-  return newsItem.value.images[currentImageIndex.value];
+  return displayImages.value[currentImageIndex.value];
 });
 
 function openLightbox(index) {
@@ -159,13 +177,13 @@ function closeLightbox() {
 }
 
 function nextImage() {
-  if (!newsItem.value.images || newsItem.value.images.length <= 1) return;
-  currentImageIndex.value = (currentImageIndex.value + 1) % newsItem.value.images.length;
+  if (!displayImages.value || displayImages.value.length <= 1) return;
+  currentImageIndex.value = (currentImageIndex.value + 1) % displayImages.value.length;
 }
 
 function prevImage() {
-  if (!newsItem.value.images || newsItem.value.images.length <= 1) return;
-  currentImageIndex.value = (currentImageIndex.value - 1 + newsItem.value.images.length) % newsItem.value.images.length;
+  if (!displayImages.value || displayImages.value.length <= 1) return;
+  currentImageIndex.value = (currentImageIndex.value - 1 + displayImages.value.length) % displayImages.value.length;
 }
 </script>
 
