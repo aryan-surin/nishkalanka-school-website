@@ -1,5 +1,12 @@
 <template>
   <div>
+    <!-- Debugging info (remove this in production) -->
+    <div v-if="debugMode" class="bg-yellow-100 p-4 text-sm border-l-4 border-yellow-500">
+      <p><strong>Debug Info:</strong></p>
+      <p>Route ID: {{ route.params.id }}</p>
+      <p>Announcement Found: {{ announcement ? 'Yes' : 'No' }}</p>
+    </div>
+
     <!-- Hero Section -->
     <div class="bg-primary py-16 mb-8 relative" v-if="announcement">
       <div class="absolute inset-0 bg-black opacity-40"></div>
@@ -64,14 +71,28 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore';
 
 const route = useRoute();
 const { getAnnouncementById } = useAnnouncementsStore();
+const debugMode = ref(true); // Set to false in production
 
 // Get the announcement by ID from the route params
-const announcement = getAnnouncementById(route.params.id);
+const announcement = ref(null);
+
+onMounted(() => {
+  // Use try-catch to handle any errors during data fetching
+  try {
+    console.log('Route params ID:', route.params.id);
+    const result = getAnnouncementById(route.params.id);
+    console.log('Found announcement:', result);
+    announcement.value = result;
+  } catch (error) {
+    console.error('Error fetching announcement:', error);
+  }
+});
 
 // Get status from dates
 const getStatus = (announcement) => {
@@ -103,14 +124,14 @@ const getStatusClass = (announcement) => {
 
 // Set page metadata
 useHead({
-  title: announcement 
-    ? `${announcement.title} - Nishkalanka Mata English School`
+  title: announcement.value 
+    ? `${announcement.value.title} - Nishkalanka Mata English School`
     : 'Announcement Not Found - Nishkalanka Mata English School',
   meta: [
     { 
       name: 'description', 
-      content: announcement 
-        ? announcement.content.slice(0, 160)
+      content: announcement.value 
+        ? announcement.value.content.slice(0, 160)
         : 'The requested announcement was not found.'
     }
   ]

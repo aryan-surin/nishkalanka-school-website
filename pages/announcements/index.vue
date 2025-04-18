@@ -57,6 +57,11 @@
           </div>
         </div>
         
+        <!-- Debug info - remove in production -->
+        <div class="bg-yellow-100 p-4 mb-6 rounded-md text-sm" v-if="announcements.length === 0">
+          <p><strong>No announcements found!</strong> Please check that the useAnnouncementsStore.js file is correctly implemented.</p>
+        </div>
+        
         <!-- Announcements Table -->
         <div class="bg-white rounded-lg shadow-md overflow-hidden">
           <div class="overflow-x-auto">
@@ -118,21 +123,31 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore';
 
 const router = useRouter();
 const { getAllAnnouncements } = useAnnouncementsStore();
-const announcements = getAllAnnouncements();
+const announcements = ref([]);
 
 // Search and filter
 const searchQuery = ref('');
 const activeFilter = ref('all');
 
+onMounted(() => {
+  // Fetch announcements on mount
+  try {
+    announcements.value = getAllAnnouncements();
+    console.log('Loaded announcements:', announcements.value);
+  } catch (error) {
+    console.error('Error loading announcements:', error);
+  }
+});
+
 // Filter announcements based on search query and active filter
 const filteredAnnouncements = computed(() => {
-  let filtered = announcements;
+  let filtered = announcements.value;
   
   // Apply search filter if query exists
   if (searchQuery.value.trim()) {
@@ -197,6 +212,7 @@ const getStatusClass = (announcement) => {
 
 // Navigate to announcement detail
 const navigateToAnnouncement = (id) => {
+  console.log('Navigating to announcement:', id);
   router.push(`/announcements/${id}`);
 };
 

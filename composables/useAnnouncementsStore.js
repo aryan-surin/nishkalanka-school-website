@@ -41,22 +41,6 @@ const announcements = ref([
     publishDate: '2024-03-20',
     endDate: '2024-04-05',
     isHighlight: false
-  },
-  {
-    id: '6',
-    title: 'Science Exhibition',
-    content: 'Students are invited to participate in the annual science exhibition. Register with your class teacher.',
-    publishDate: '2024-03-15',
-    endDate: '2024-03-30',
-    isHighlight: false
-  },
-  {
-    id: '7',
-    title: 'School Field Trip',
-    content: 'Permission forms for the upcoming field trip must be submitted by parents before the deadline.',
-    publishDate: '2024-02-20',
-    endDate: '2024-03-10',
-    isHighlight: false
   }
 ]);
 

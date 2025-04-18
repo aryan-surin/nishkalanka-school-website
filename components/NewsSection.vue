@@ -114,6 +114,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import NewsCard from './news/NewsCard.vue';
 import AnnouncementsCard from './news/AnnouncementsCard.vue';
 import { useNewsStore } from '~/composables/useNewsStore';
+// Import the announcements store
 import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore';
 
 // Get news items from the global store
