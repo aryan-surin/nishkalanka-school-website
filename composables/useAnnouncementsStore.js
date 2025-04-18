@@ -4,43 +4,11 @@ import { ref, readonly } from 'vue';
 const announcements = ref([
   {
     id: '1',
-    title: 'Summer Vacation',
-    content: 'Summer vacation begins. School reopens on July 15, 2024.',
-    publishDate: '2024-06-01',
-    endDate: '2024-07-15',
+    title: 'ADMISSION FORM FOR CLASS XI (WBCHSE -H.S. CODE-207182) ARTS & COMMERCE STREAM',
+    content: 'Applications are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2025-2026. Admissions started on April 15th and are currently active. For more queries, please contact or visit our school office. The online application portal will be open shortly.',
+    publishDate: '2025-04-15',
+    endDate: '2025-08-31', // Setting end date to future since it's currently active
     isHighlight: true
-  },
-  {
-    id: '2',
-    title: 'Final Examination Results',
-    content: 'Final examination results to be declared on our website.',
-    publishDate: '2024-05-20',
-    endDate: '2024-05-30',
-    isHighlight: true
-  },
-  {
-    id: '3',
-    title: 'Parent-Teacher Meeting',
-    content: 'Parent-teacher meeting for all classes.',
-    publishDate: '2024-05-15',
-    endDate: '2024-05-20',
-    isHighlight: true
-  },
-  {
-    id: '4',
-    title: 'Annual Day Celebration',
-    content: 'Join us for our Annual Day Celebration featuring performances by our talented students.',
-    publishDate: '2024-04-10',
-    endDate: '2024-04-15',
-    isHighlight: false
-  },
-  {
-    id: '5',
-    title: 'Sports Day Registration',
-    content: 'Registration for annual sports day events is now open for all students.',
-    publishDate: '2024-03-20',
-    endDate: '2024-04-05',
-    isHighlight: false
   }
 ]);
 
