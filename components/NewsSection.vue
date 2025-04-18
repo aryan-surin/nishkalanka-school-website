@@ -91,7 +91,7 @@
           
           <!-- Announcements Card -->
           <div class="w-full md:w-1/3">
-            <AnnouncementsCard :announcements="announcements" />
+            <AnnouncementsCard :viewAllLink="'/announcements'" />
           </div>
         </div>
       </div>
@@ -114,25 +114,10 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import NewsCard from './news/NewsCard.vue';
 import AnnouncementsCard from './news/AnnouncementsCard.vue';
 import { useNewsStore } from '~/composables/useNewsStore';
+import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore';
 
 // Get news items from the global store
 const { newsItems } = useNewsStore();
-
-// Announcements data
-const announcements = [
-  {
-    date: 'June 15, 2024',
-    content: 'Summer vacation begins. School reopens on July 15, 2024.'
-  },
-  {
-    date: 'May 25, 2024',
-    content: 'Final examination results to be declared on our website.'
-  },
-  {
-    date: 'May 20, 2024',
-    content: 'Parent-teacher meeting for all classes.'
-  }
-];
 
 // Auto-scrolling functionality
 const scrollContainer = ref(null);
