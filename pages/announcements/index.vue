@@ -94,9 +94,9 @@
                   class="hover:bg-gray-50 cursor-pointer transition-colors"
                   @click="navigateToAnnouncement(announcement.id)"
                 >
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-medium text-primary">{{ announcement.title }}</div>
-                    <div class="text-sm text-gray-500 line-clamp-1">{{ announcement.content }}</div>
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-medium text-primary max-w-xs truncate">{{ announcement.title }}</div>
+                    <div class="text-sm text-gray-500 max-w-xs line-clamp-1">{{ announcement.content }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ announcement.publishDateFormatted }}

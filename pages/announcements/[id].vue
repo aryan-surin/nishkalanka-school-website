@@ -1,11 +1,11 @@
 <template>
   <div>
     <!-- Debugging info (remove this in production) -->
-    <div v-if="debugMode" class="bg-yellow-100 p-4 text-sm border-l-4 border-yellow-500">
+    <!-- <div v-if="debugMode" class="bg-yellow-100 p-4 text-sm border-l-4 border-yellow-500">
       <p><strong>Debug Info:</strong></p>
       <p>Route ID: {{ route.params.id }}</p>
       <p>Announcement Found: {{ announcement ? 'Yes' : 'No' }}</p>
-    </div>
+    </div> -->
 
     <!-- Hero Section -->
     <div class="bg-primary py-16 mb-8 relative" v-if="announcement">
