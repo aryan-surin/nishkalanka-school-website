@@ -10,7 +10,7 @@
               </div>
               <h3 class="text-lg font-bold">Nishkalanka Mata English School</h3>
             </div>
-            <p class="mb-4">Providing quality education since 2005.</p>
+            <p class="mb-4">Providing quality education since 1968.</p>
             <div class="flex space-x-4">
               <a href="#" class="text-accent hover:opacity-80 text-xl"><i class="fab fa-facebook"></i></a>
               <a href="#" class="text-accent hover:opacity-80 text-xl"><i class="fab fa-twitter"></i></a>
@@ -25,6 +25,7 @@
               <li><NuxtLink to="/" class="hover:text-accent transition">Home</NuxtLink></li>
               <li><NuxtLink to="/about" class="hover:text-accent transition">About Us</NuxtLink></li>
               <li><NuxtLink to="/academics" class="hover:text-accent transition">Academic Calendar</NuxtLink></li>
+              <li><NuxtLink to="/gallery" class="hover:text-accent transition">Gallery</NuxtLink></li>
               <li><NuxtLink to="/news" class="hover:text-accent transition">School News</NuxtLink></li>
               <li><NuxtLink to="/contact" class="hover:text-accent transition">Contact Us</NuxtLink></li>
             </ul>

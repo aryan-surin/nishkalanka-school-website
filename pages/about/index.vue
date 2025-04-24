@@ -6,7 +6,7 @@
       <div class="container mx-auto px-4 relative z-10">
         <h1 class="text-4xl font-bold text-white text-center">About Our School</h1>
         <p class="text-xl text-white text-center mt-4">
-          Excellence in education since 2005
+          Excellence in education since 1968
         </p>
       </div>
     </div>
@@ -16,7 +16,7 @@
       <div class="max-w-4xl mx-auto">
         <h2 class="text-3xl font-bold text-primary mb-6 text-center">Welcome to Nishkalanka Mata English School</h2>
         <p class="text-gray-700 mb-6 text-lg">
-          Founded in 2005, Nishkalanka Mata English School has established itself as a leading educational institution
+          Founded in 1968, Nishkalanka Mata English School has established itself as a leading educational institution
           committed to academic excellence and holistic development. Our school provides a nurturing environment where
           students can grow intellectually, emotionally, and socially.
         </p>

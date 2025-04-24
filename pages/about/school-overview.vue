@@ -68,7 +68,7 @@
                   <li>Established in 1968</li>
                   <li>Secondary recognition granted in 1975</li>
                   <li>Higher Secondary recognition in 1990</li>
-                  <li>New campus inaugurated in 2005</li>
+                  <li>New campus inaugurated in 1968</li>
                   <li>Digital classrooms introduced in 2015</li>
                 </ul>
               </div>

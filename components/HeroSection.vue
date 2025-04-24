@@ -111,10 +111,11 @@ import { ref, onMounted, onBeforeUnmount, reactive } from 'vue';
 
 // Slide data
 const slides = [
-  { image: '/images/NS1.jpg', alt: 'School Image 1' },
+  { image: '/images/annual-meet/annual1.jpg', alt: 'guests image' },
+  { image: '/images/sports/sports2.jpg', alt: 'student image' },
+  { image: '/images/sports/sports16.jpg', alt: 'School Image 1' },
   { image: '/images/NS2.jpg', alt: 'School Image 2' },
   { image: '/images/NS3.jpg', alt: 'School Image 3' },
-  { image: '/images/NS4.jpg', alt: 'School Image 4' },
 ];
 
 // Current slide tracking
@@ -161,7 +162,7 @@ const navigateToSlide = () => {
 const startAutoplay = () => {
   autoplayInterval = setInterval(() => {
     nextSlide();
-  }, 5000);
+  }, 3000); // Changed from 5000ms to 3000ms (3 seconds) for faster slides
 };
 
 const resetAutoplay = () => {

@@ -4,7 +4,7 @@
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-primary mb-2">About Our School</h2>
         <div class="w-24 h-1 bg-accent mx-auto mb-4"></div>
-        <p class="text-gray-600 max-w-2xl mx-auto">Providing quality education since 2005</p>
+        <p class="text-gray-600 max-w-2xl mx-auto">Providing quality education since 1968</p>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -68,11 +68,16 @@
         
         <div class="relative">
           <img src="/images/NS4.jpg" alt="School Building" class="rounded-lg shadow-xl w-full h-auto object-cover" />
-          <div class="absolute -bottom-6 -left-6 w-32 h-32 bg-accent rounded-lg">
-            <div class="w-full h-full flex items-center justify-center p-4 text-center">
+          <div class="absolute 
+            -bottom-2 sm:-bottom-3 md:-bottom-6 
+            -left-2 sm:-left-3 md:-left-6 
+            w-16 sm:w-20 md:w-32 
+            h-16 sm:h-20 md:h-32 
+            bg-accent rounded-lg shadow-lg">
+            <div class="w-full h-full flex items-center justify-center p-1 sm:p-2 md:p-4 text-center">
               <div>
-                <div class="font-bold text-primary text-xl">Est.</div>
-                <div class="font-bold text-primary text-3xl">1968</div>
+                <div class="font-bold text-primary text-xs sm:text-sm md:text-xl">Est.</div>
+                <div class="font-bold text-primary text-lg sm:text-xl md:text-3xl">1968</div>
               </div>
             </div>
           </div>

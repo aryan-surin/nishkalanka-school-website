@@ -18,14 +18,14 @@
     <!-- School Facilities -->
     <FacilitiesSection />
     
+    <!-- Gallery Section -->
+    <GallerySection />
+    
     <!-- Testimonials Section -->
     <!-- <TestimonialsSection /> -->
     
     <!-- Faculty Spotlight -->
     <!-- <FacultySection /> -->
-    
-    <!-- Gallery/Campus Life -->
-    <!-- <GallerySection /> -->
     
     <!-- Call to Action -->
     <!-- <CtaSection /> -->
@@ -38,9 +38,9 @@ import AboutSection from '~/components/AboutSection.vue';
 import NewsSection from '~/components/NewsSection.vue';
 // import AcademicsSection from '~/components/AcademicsSection.vue';
 import FacilitiesSection from '~/components/FacilitiesSection.vue';
+import GallerySection from '~/components/GallerySection.vue';
 // import TestimonialsSection from '~/components/TestimonialsSection.vue';
 // import FacultySection from '~/components/FacultySection.vue';
-// import GallerySection from '~/components/GallerySection.vue';
 // import CtaSection from '~/components/CtaSection.vue';
 import AnnouncementModal from '~/components/AnnouncementModal.vue';
 
@@ -48,7 +48,7 @@ import AnnouncementModal from '~/components/AnnouncementModal.vue';
 useHead({
   title: 'Nishkalanka Mata English School - Home',
   meta: [
-    { name: 'description', content: 'Welcome to Nishkalanka Mata English School, providing quality education since 2005. Join our community of learners and discover excellence in education.' }
+    { name: 'description', content: 'Welcome to Nishkalanka Mata English School, providing quality education since 1968. Join our community of learners and discover excellence in education.' }
   ]
 })
 </script>
