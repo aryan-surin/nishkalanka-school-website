@@ -114,8 +114,7 @@ const slides = [
   { image: '/images/annual-meet/annual1.jpg', alt: 'guests image' },
   { image: '/images/sports/sports2.jpg', alt: 'student image' },
   { image: '/images/sports/sports16.jpg', alt: 'School Image 1' },
-  { image: '/images/NS2.jpg', alt: 'School Image 2' },
-  { image: '/images/NS3.jpg', alt: 'School Image 3' },
+  { image: '/images/sports/sports17.jpg', alt: 'School Image 2' },
 ];
 
 // Current slide tracking

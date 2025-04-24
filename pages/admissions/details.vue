@@ -17,7 +17,7 @@
       <div class="max-w-3xl mx-auto mb-12 text-center">
         <h2 class="text-2xl font-bold text-primary mb-4">Welcome to Nishkalanka Mata English School</h2>
         <p class="text-gray-700">
-          We are now accepting applications for the 2024-25 academic year. Our admission process is designed to be 
+          We are now accepting applications for 11th grade for the 2025-2026 academic year. Our admission process is designed to be 
           transparent and straightforward. Please review the requirements and important dates below.
         </p>
       </div>
@@ -31,7 +31,7 @@
               <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-3">1</div>
               <h4 class="font-semibold text-primary">Application Period</h4>
             </div>
-            <p class="text-gray-700">March 1, 2024 - April 15, 2024</p>
+            <p class="text-gray-700">March 1, 2025 - April 15, 2025</p>
           </div>
           
           <div class="bg-white p-4 rounded-md shadow">
@@ -39,7 +39,7 @@
               <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-3">2</div>
               <h4 class="font-semibold text-primary">Entrance Tests</h4>
             </div>
-            <p class="text-gray-700">April 20, 2024 - April 25, 2024</p>
+            <p class="text-gray-700">April 20, 2025 - April 25, 2025</p>
           </div>
           
           <div class="bg-white p-4 rounded-md shadow">
@@ -47,7 +47,7 @@
               <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-3">3</div>
               <h4 class="font-semibold text-primary">Results & Enrollment</h4>
             </div>
-            <p class="text-gray-700">May 5, 2024 - May 20, 2024</p>
+            <p class="text-gray-700">May 5, 2025 - May 20, 2025</p>
           </div>
         </div>
       </div> -->
@@ -64,11 +64,11 @@
               <li class="text-gray-700">Madhyamik Pass Certificate/Mark Sheet</li>
               <li class="text-gray-700">Admit Card</li>
               <li class="text-gray-700">Registration Certificate</li>
-              <li class="text-gray-700">Family Income Certificate</li>
-              <li class="text-gray-700">Caste Certificate (if applicable)</li>
               <li class="text-gray-700">Aadhar Card</li>
               <li class="text-gray-700">Bank Pass Book</li>
               <li class="text-gray-700">Passport-size Photo</li>
+              <li class="text-gray-700">Family Income Certificate</li>
+              <li class="text-gray-700">Caste Certificate (if applicable)</li>
             </ul>
           </div>
           
@@ -85,15 +85,15 @@
               <tbody>
                 <tr class="border-b">
                   <td class="py-2 px-3">Pre-Primary</td>
-                  <td class="py-2 px-3">3+ years as of March 31, 2024</td>
+                  <td class="py-2 px-3">3+ years as of March 31, 2025</td>
                 </tr>
                 <tr class="border-b">
                   <td class="py-2 px-3">Class 1</td>
-                  <td class="py-2 px-3">5+ years as of March 31, 2024</td>
+                  <td class="py-2 px-3">5+ years as of March 31, 2025</td>
                 </tr>
                 <tr class="border-b">
                   <td class="py-2 px-3">Class 2</td>
-                  <td class="py-2 px-3">6+ years as of March 31, 2024</td>
+                  <td class="py-2 px-3">6+ years as of March 31, 2025</td>
                 </tr>
                 <tr class="border-b">
                   <td class="py-2 px-3">Higher Classes</td>
@@ -161,7 +161,7 @@
 useHead({
   title: 'Admissions Details - Nishkalanka Mata English School',
   meta: [
-    { name: 'description', content: 'Information about admissions for the 2024-25 academic year at Nishkalanka Mata English School' }
+    { name: 'description', content: 'Information about admissions for the 2025-25 academic year at Nishkalanka Mata English School' }
   ]
 })
 

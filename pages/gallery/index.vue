@@ -120,55 +120,28 @@ const activeCategory = ref('all');
 
 // Gallery images data
 const galleryImages = ref([
+  // ADD Principal image
+  { 
+    id: 'principal', 
+    src: '/images/principal.jpg', 
+    alt: 'Principal of Nishkalanka Mata English School',
+    title: 'Principal',
+    description: 'Our Principal, dedicated to excellence in education.',
+    category: 'campus'
+  },
+{ 
+    id: 'annual-meet-1', 
+    src: '/images/annual-meet/annual1.jpg', 
+    alt: 'Opening ceremony of Annual Meet',
+    category: 'events'
+  },
   // Campus Views
-  { 
-    id: 1, 
-    src: '/images/NS1.jpg', 
-    alt: 'School Building Front View',
-    title: 'School Main Building', 
-    description: 'The main building of Nishkalanka Mata English School',
-    category: 'campus'
-  },
-  { 
-    id: 2, 
-    src: '/images/NS2.jpg', 
-    alt: 'School Campus',
-    title: 'Campus Overview', 
-    description: 'Aerial view of our beautiful campus',
-    category: 'campus'
-  },
-  { 
-    id: 3, 
-    src: '/images/NS3.jpg', 
-    alt: 'School Entrance',
-    title: 'School Entrance', 
-    description: 'The welcoming entrance to our institution',
-    category: 'campus'
-  },
-  { 
-    id: 4, 
-    src: '/images/NS4.jpg', 
-    alt: 'Administrative Block',
-    title: 'Administrative Block', 
-    description: 'Where our administrative operations take place',
-    category: 'campus'
-  },
-  
-  // Academic Facilities
   { 
     id: 5, 
     src: '/images/classroom.jpg', 
     alt: 'Modern Classroom',
     title: 'Smart Classroom', 
     description: 'Equipped with the latest teaching technology',
-    category: 'academic'
-  },
-  { 
-    id: 6, 
-    src: '/images/science-lab.jpg', 
-    alt: 'Science Laboratory',
-    title: 'Science Laboratory', 
-    description: 'Where students perform hands-on experiments',
     category: 'academic'
   },
   { 
@@ -191,45 +164,11 @@ const galleryImages = ref([
   // Sports & Recreation
   { 
     id: 9, 
-    src: '/images/sports.jpg', 
+    src: '/images/sports/sports10.jpg', 
     alt: 'Sports Ground',
     title: 'Sports Complex', 
     description: 'Multi-purpose sports facility for various activities',
     category: 'sports'
-  },
-  { 
-    id: 10, 
-    src: '/images/NS2.jpg', 
-    alt: 'Outdoor Play Area',
-    title: 'Playground', 
-    description: 'Outdoor recreation area for students',
-    category: 'sports'
-  },
-  
-  // Events & Activities (using existing images as placeholders)
-  { 
-    id: 11, 
-    src: '/images/NS1.jpg', 
-    alt: 'Annual Day Celebration',
-    title: 'Annual Day Function', 
-    description: 'Students performing at our annual day celebration',
-    category: 'events'
-  },
-  { 
-    id: 12, 
-    src: '/images/NS3.jpg', 
-    alt: 'Science Exhibition',
-    title: 'Science Exhibition', 
-    description: 'Students showcasing their scientific projects',
-    category: 'events'
-  },
-  { 
-    id: 13, 
-    src: '/images/NS4.jpg', 
-    alt: 'Cultural Program',
-    title: 'Cultural Program', 
-    description: 'Celebrating diversity through cultural performances',
-    category: 'events'
   },
   
   // Events and Activity - Annual Meet Images

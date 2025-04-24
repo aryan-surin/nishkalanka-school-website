@@ -33,8 +33,8 @@ const newsItems = ref([
   },
   {
     id: '2',
-    title: 'Annual Meet Celebration',
-    date: 'December 15, 2024',
+    title: 'Parents day Celebration',
+    date: 'February 22, 2025',
     content: 'Our school hosted its Annual Meet Celebration with great joy and participation. Students showcased their talents through various cultural performances and educational displays. The event was attended by parents, alumni, and distinguished guests who appreciated the students\' efforts and achievements.',
     image: '/images/annual-meet/annual1.jpg',
     images: [

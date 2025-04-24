@@ -24,7 +24,7 @@
         </div>
         
         <!-- Science Lab -->
-        <div class="group relative overflow-hidden rounded-lg shadow-md">
+        <!-- <div class="group relative overflow-hidden rounded-lg shadow-md">
           <img src="/images/science-lab.jpg" alt="Science Lab" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
           <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div class="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -33,7 +33,7 @@
               Fully equipped science laboratory with modern equipment for practical experiments and scientific research.
             </p>
           </div>
-        </div>
+        </div> -->
         
         <!-- Library -->
         <div class="group relative overflow-hidden rounded-lg shadow-md">
@@ -49,7 +49,7 @@
         
         <!-- Sports Complex -->
         <div class="group relative overflow-hidden rounded-lg shadow-md">
-          <img src="/images/sports.jpg" alt="Sports Complex" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
+          <img src="/images/sports/sports3.jpg" alt="Sports Complex" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
           <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div class="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
             <h3 class="font-bold text-xl mb-2">Sports Complex</h3>

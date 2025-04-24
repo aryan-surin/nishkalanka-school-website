@@ -67,7 +67,7 @@
         </div>
         
         <div class="relative">
-          <img src="/images/NS4.jpg" alt="School Building" class="rounded-lg shadow-xl w-full h-auto object-cover" />
+          <img src="/images/sports/sports15.jpg" alt="School Building" class="rounded-lg shadow-xl w-full h-auto object-cover" />
           <div class="absolute 
             -bottom-2 sm:-bottom-3 md:-bottom-6 
             -left-2 sm:-left-3 md:-left-6 

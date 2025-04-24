@@ -5,14 +5,14 @@ export function useContactInfo() {
       title: 'Principal'
     },
     phones: ['7001042366', '8016540051'],
-    emails: ['School.nishka@gmail.com', 'nishkalankamataenglishschool@gmail.com'],
+    emails: ['school.nishka@gmail.com'],
     address: {
       line1: 'P829+P7W, GH Hospital Road, near bihar More',
       line2: 'Uttar Bagdogra, Bagdogra, West Bengal 734014'
     },
     schoolHours: {
       weekdays: 'Monday to Friday- 8:40 AM to 2:50 PM',
-      saturday: 'Saturday- 8:40 AM to 11:45 AM'
+      saturday: 'Saturday- 8:30 AM to 10:30 AM'
     }
   };
 

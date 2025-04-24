@@ -168,7 +168,7 @@ const faqsData = [
   },
   {
     question: "What are the school hours?",
-    answer: "Our school operates from Monday to Friday, 8:00 AM to 3:00 PM. On Saturdays, we run from 8:00 AM to 12:00 PM for selected activities and special classes.",
+    answer: "Our school operates from Monday to Friday, 8:40 AM to 2:50 PM. On Saturdays, we run from 8:30 AM to 10:30 AM for selected activities and special classes.",
     category: "School Life"
   },
   {

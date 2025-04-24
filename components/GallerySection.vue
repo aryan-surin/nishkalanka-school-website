@@ -37,12 +37,6 @@
 // Featured images for homepage preview
 const featuredImages = [
   {
-    src: '/images/NS1.jpg',
-    alt: 'School Building',
-    title: 'Campus View',
-    description: 'Our main building with modern architecture'
-  },
-  {
     src: '/images/classroom.jpg',
     alt: 'Modern Classroom',
     title: 'Smart Classrooms',
@@ -55,7 +49,7 @@ const featuredImages = [
     description: 'Extensive collection of books and resources'
   },
   {
-    src: '/images/sports.jpg',
+    src: '/images/sprots/sports6.jpg',
     alt: 'Sports Ground',
     title: 'Sports Facilities',
     description: 'Promoting physical fitness and team spirit'
