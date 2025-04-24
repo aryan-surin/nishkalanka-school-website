@@ -36,7 +36,7 @@
             <!-- Classrooms -->
             <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/classroom.jpg" alt="Modern Classrooms" class="w-full h-48 object-cover" 
-                   onerror="this.src='/images/NS2.jpg'; this.onerror=null;" />
+                   onerror="this.src='/images/annual-meet/annual3.jpg'; this.onerror=null;" />
               <div class="p-6">
                 <h4 class="text-xl font-bold text-primary mb-3">Modern Classrooms</h4>
                 <ul class="list-disc pl-5 space-y-2 text-gray-700">
@@ -49,7 +49,7 @@
             </div>
             
             <!-- Labs -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/science-lab.jpg" alt="Science Laboratories" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS3.jpg'; this.onerror=null;" />
               <div class="p-6">
@@ -61,7 +61,7 @@
                   <li>Robotics and STEM learning center</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
             
             <!-- Library -->
             <div class="bg-white rounded-lg shadow-lg overflow-hidden">
@@ -99,8 +99,8 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             <!-- Sports Facilities -->
             <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-              <img src="/images/sports.jpg" alt="Sports Facilities" class="w-full h-48 object-cover" 
-                   onerror="this.src='/images/NS2.jpg'; this.onerror=null;" />
+              <img src="/images/sports/sports8.jpg" alt="Sports Facilities" class="w-full h-48 object-cover" 
+                   onerror="this.src='/images/sports/sports12.jpg'; this.onerror=null;" />
               <div class="p-6">
                 <h4 class="text-xl font-bold text-primary mb-3">Sports Facilities</h4>
                 <ul class="list-disc pl-5 space-y-2 text-gray-700">
@@ -114,7 +114,7 @@
             
             <!-- Auditorium -->
             <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-              <img src="/images/NS2.jpg" alt="Auditorium" class="w-full h-48 object-cover" 
+              <img src="/images/annual-meet/annual12.jpg" alt="Auditorium" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS3.jpg'; this.onerror=null;" />
               <div class="p-6">
                 <h4 class="text-xl font-bold text-primary mb-3">Auditorium & Performance Area</h4>

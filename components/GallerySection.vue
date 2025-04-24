@@ -55,7 +55,7 @@ const featuredImages = [
     description: 'Extensive collection of books and resources'
   },
   {
-    src: '/images/sports.jpg',
+    src: '/images/sprots/sports6.jpg',
     alt: 'Sports Ground',
     title: 'Sports Facilities',
     description: 'Promoting physical fitness and team spirit'
