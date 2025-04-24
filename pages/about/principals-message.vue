@@ -27,7 +27,7 @@
           </div>
           
           <div class="md:w-2/3">
-            <h2 class="text-3xl font-bold text-primary mb-6">Dear Parents and Students,</h2>
+            <h2 class="text-3xl font-bold text-primary mb-6">Dear Parents, Teachers & Students,</h2>
             
             <p class="text-gray-700 mb-4">
               It is with great pleasure that I welcome you to Nishkalanka Mata English School. As Principal, I am honored to lead 
@@ -35,35 +35,43 @@
             </p>
             
             <p class="text-gray-700 mb-4">
-              At Nishkalanka Mata English School, we believe that education is a collaborative journey between students, parents, 
-              and educators. Our mission is to provide a supportive and challenging learning environment where every student can 
-              discover their potential and develop the knowledge, skills, and character needed to succeed in the 21st century.
+              Welcome to the new academic year! Our goal is to provide a holistic education that nurtures academic excellence, 
+              creativity, and personal growth.
             </p>
             
             <p class="text-gray-700 mb-4">
-              Our dedicated faculty members are committed to academic excellence while nurturing the unique talents and abilities 
-              of each student. We emphasize not only academic achievement but also the development of critical thinking, creativity, 
-              resilience, empathy, and social responsibility.
+              We prioritize building strong values, character, and social skills, and we're committed to supporting students with diverse 
+              needs. Our approach to technology integration focuses on digital responsibility and citizenship.
             </p>
             
             <p class="text-gray-700 mb-4">
-              The world our children will inherit is rapidly changing, presenting both unprecedented challenges and opportunities. 
-              Our educational approach aims to equip students with the adaptability, curiosity, and ethical foundation they need 
-              to navigate this dynamic future confidently and contribute meaningfully to society.
+              We're excited to offer various extracurricular activities, sports, and community service opportunities. We encourage 
+              parents and students to participate in these programs to develop new skills and give back to the community.
             </p>
             
             <p class="text-gray-700 mb-4">
-              I encourage you to explore our website to learn more about our programs, facilities, and community. Better yet, 
-              I invite you to visit our campus to experience firsthand the vibrant learning environment we have created at 
-              Nishkalanka Mata English School.
+              Regular communication is key. We'll host parent-teacher conferences and provide regular updates on student progress. 
+              Your feedback and suggestions are invaluable in helping us improve.
             </p>
+            
+            <p class="text-gray-700 mb-4">
+              We're committed to:
+            </p>
+            
+            <ul class="list-disc pl-8 text-gray-700 mb-4">
+              <li>Providing a safe and inclusive environment</li>
+              <li>Fostering a growth mind-set and love for learning</li>
+              <li>Encouraging creativity, innovation, and critical thinking</li>
+              <li>Supporting students' physical and mental well-being</li>
+              <li>Building strong relationships between students, teachers, and parents</li>
+            </ul>
             
             <p class="text-gray-700 mb-8">
-              Thank you for your interest in our school. I look forward to welcoming you to our community.
+              Let's work together to make this year outstanding for our students.
             </p>
             
             <div>
-              <p class="text-gray-800 font-semibold">Warm regards,</p>
+              <p class="text-gray-800 font-semibold">Sincerely,</p>
               <p class="text-primary font-bold mt-2">{{ contactInfo.principal.name }}</p>
               <p class="text-gray-700">{{ contactInfo.principal.title }}</p>
             </div>

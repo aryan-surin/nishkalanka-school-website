@@ -1,7 +1,7 @@
 export function useContactInfo() {
   const contactInfo = {
     principal: {
-      name: 'Rev. Columbar Toppo',
+      name: 'Fr. Columbus Toppo',
       title: 'Principal'
     },
     phones: ['7001042366', '8016540051'],
