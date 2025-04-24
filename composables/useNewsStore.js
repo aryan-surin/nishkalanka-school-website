@@ -30,6 +30,43 @@ const newsItems = ref([
       
       <p>The day concluded with the presentation of trophies and medals to the winners by our esteemed chief guest, followed by the vote of thanks. The Annual Sports Day 2025 will be remembered as a celebration of the physical prowess, competitive spirit, and sportsmanship of our students.</p>
     `
+  },
+  {
+    id: '2',
+    title: 'Annual Meet Celebration',
+    date: 'December 15, 2024',
+    content: 'Our school hosted its Annual Meet Celebration with great joy and participation. Students showcased their talents through various cultural performances and educational displays. The event was attended by parents, alumni, and distinguished guests who appreciated the students\' efforts and achievements.',
+    image: '/images/annual-meet/annual1.jpg',
+    images: [
+      { src: '/images/annual-meet/annual1.jpg', alt: 'Opening ceremony of Annual Meet' },
+      { src: '/images/annual-meet/annual2.jpg', alt: 'Cultural performance by students' },
+      { src: '/images/annual-meet/annual3.jpg', alt: 'Educational exhibitions' },
+      { src: '/images/annual-meet/annual4.jpg', alt: 'Parents and guests at the Annual Meet' },
+      { src: '/images/annual-meet/annual5.jpg', alt: 'Award ceremony during Annual Meet' },
+      { src: '/images/annual-meet/annual6.jpg', alt: 'Alumni sharing their experiences' },
+      { src: '/images/annual-meet/annual7.jpg', alt: 'Students performing a dance' },
+      
+      { src: '/images/annual-meet/annual8.jpg', alt: 'Drama performance by students' },
+      { src: '/images/annual-meet/annual9.jpg', alt: 'Art exhibition at Annual Meet' },
+      { src: '/images/annual-meet/annual10.jpg', alt: 'Closing ceremony of Annual Meet' },
+      { src: '/images/annual-meet/annual11.jpg', alt: 'Group photo of students and teachers' },
+      { src: '/images/annual-meet/annual12.jpg', alt: 'Guests enjoying the performances' }
+    ],
+    fullContent: `
+      <p class="mb-4">The Annual Meet Celebration held on December 15, 2024, was a grand event showcasing the diverse talents and achievements of our students. The school campus was beautifully decorated for the occasion, creating a festive atmosphere that welcomed parents, alumni, and distinguished guests.</p>
+      
+      <p class="mb-4">The event began with a solemn inauguration ceremony, where the school principal delivered a welcome address highlighting the school's vision and accomplishments over the past year. This was followed by the lighting of the ceremonial lamp by the chief guest, symbolizing the spread of knowledge and wisdom.</p>
+      
+      <p class="mb-4">The cultural program was a vibrant display of our students' artistic abilities. The choir enchanted the audience with melodious songs, while the dance troupes performed traditional and contemporary dances that reflected India's rich cultural heritage. The drama club staged a thought-provoking play on environmental conservation, which received tremendous applause.</p>
+      
+      <p class="mb-4">A major highlight of the Annual Meet was the educational exhibition, where students from various grades displayed their innovative science projects, art creations, and literary works. The exhibition demonstrated the school's commitment to project-based learning and interdisciplinary education.</p>
+      
+      <p class="mb-4">The Annual Meet also served as a platform to recognize and reward outstanding students for their academic excellence, sports achievements, and contributions to community service. The proud parents beamed with joy as their children received medals and certificates from the chief guest.</p>
+      
+      <p class="mb-4">The Alumni Association took this opportunity to announce several new initiatives, including scholarships for deserving students and mentorship programs to guide current students in their career choices.</p>
+      
+      <p>The day concluded with a vote of thanks, expressing gratitude to everyone who contributed to making the Annual Meet a resounding success. As the school band played the farewell tune, attendees departed with fond memories of a day filled with celebration, recognition, and community spirit.</p>
+    `
   }
 ]);
 
