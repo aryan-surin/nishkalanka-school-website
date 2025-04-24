@@ -230,6 +230,144 @@ const galleryImages = ref([
     title: 'Cultural Program', 
     description: 'Celebrating diversity through cultural performances',
     category: 'events'
+  },
+  
+  // Events and Activity - Annual Meet Images
+  { 
+    id: 'annual-meet-1', 
+    src: '/images/annual-meet/annual1.jpg', 
+    alt: 'Opening ceremony of Annual Meet',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-2', 
+    src: '/images/annual-meet/annual2.jpg', 
+    alt: 'Cultural performance by students',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-3', 
+    src: '/images/annual-meet/annual3.jpg', 
+    alt: 'Educational exhibitions',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-4', 
+    src: '/images/annual-meet/annual4.jpg', 
+    alt: 'Parents and guests at the Annual Meet',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-5', 
+    src: '/images/annual-meet/annual5.jpg', 
+    alt: 'Award ceremony during Annual Meet',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-6', 
+    src: '/images/annual-meet/annual6.jpg', 
+    alt: 'Alumni sharing their experiences',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-7', 
+    src: '/images/annual-meet/annual7.jpg', 
+    alt: 'Students performing a dance',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-8', 
+    src: '/images/annual-meet/annual8.jpg', 
+    alt: 'Drama performance by students',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-9', 
+    src: '/images/annual-meet/annual9.jpg', 
+    alt: 'Art exhibition at Annual Meet',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-10', 
+    src: '/images/annual-meet/annual10.jpg', 
+    alt: 'Closing ceremony of Annual Meet',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-11', 
+    src: '/images/annual-meet/annual11.jpg', 
+    alt: 'Group photo of students and teachers',
+    category: 'events'
+  },
+  { 
+    id: 'annual-meet-12', 
+    src: '/images/annual-meet/annual12.jpg', 
+    alt: 'Guests enjoying the performances',
+    category: 'events'
+  },
+  
+  // Events and Activity - Sports Images
+  { 
+    id: 'sports-1', 
+    src: '/images/sports/sports1.jpg', 
+    alt: 'Students participating in races',
+    category: 'events'
+  },
+  { 
+    id: 'sports-2', 
+    src: '/images/sports/sports2.jpg', 
+    alt: 'Medal ceremony at Sports Day',
+    category: 'events'
+  },
+  { 
+    id: 'sports-3', 
+    src: '/images/sports/sports3.jpg', 
+    alt: 'Sports Day march past',
+    category: 'events'
+  },
+  { 
+    id: 'sports-4', 
+    src: '/images/sports/sports4.jpg', 
+    alt: 'Students showing their medals',
+    category: 'events'
+  },
+  { 
+    id: 'sports-5', 
+    src: '/images/sports/sports5.jpg', 
+    alt: 'Chief Guest addressing the students',
+    category: 'events'
+  },
+  
+  // Sports Category - Sports Images
+  { 
+    id: 'sports-cat-1', 
+    src: '/images/sports/sports1.jpg', 
+    alt: 'Students participating in races',
+    category: 'sports'
+  },
+  { 
+    id: 'sports-cat-2', 
+    src: '/images/sports/sports2.jpg', 
+    alt: 'Medal ceremony at Sports Day',
+    category: 'sports'
+  },
+  { 
+    id: 'sports-cat-3', 
+    src: '/images/sports/sports3.jpg', 
+    alt: 'Sports Day march past',
+    category: 'sports'
+  },
+  { 
+    id: 'sports-cat-4', 
+    src: '/images/sports/sports4.jpg', 
+    alt: 'Students showing their medals',
+    category: 'sports'
+  },
+  { 
+    id: 'sports-cat-5', 
+    src: '/images/sports/sports5.jpg', 
+    alt: 'Chief Guest addressing the students',
+    category: 'sports'
   }
 ]);
 
