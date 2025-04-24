@@ -48,7 +48,7 @@ import AnnouncementModal from '~/components/AnnouncementModal.vue';
 useHead({
   title: 'Nishkalanka Mata English School - Home',
   meta: [
-    { name: 'description', content: 'Welcome to Nishkalanka Mata English School, providing quality education since 2005. Join our community of learners and discover excellence in education.' }
+    { name: 'description', content: 'Welcome to Nishkalanka Mata English School, providing quality education since 1968. Join our community of learners and discover excellence in education.' }
   ]
 })
 </script>

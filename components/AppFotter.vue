@@ -10,7 +10,7 @@
               </div>
               <h3 class="text-lg font-bold">Nishkalanka Mata English School</h3>
             </div>
-            <p class="mb-4">Providing quality education since 2005.</p>
+            <p class="mb-4">Providing quality education since 1968.</p>
             <div class="flex space-x-4">
               <a href="#" class="text-accent hover:opacity-80 text-xl"><i class="fab fa-facebook"></i></a>
               <a href="#" class="text-accent hover:opacity-80 text-xl"><i class="fab fa-twitter"></i></a>

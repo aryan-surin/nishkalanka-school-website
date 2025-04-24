@@ -4,7 +4,7 @@
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-primary mb-2">About Our School</h2>
         <div class="w-24 h-1 bg-accent mx-auto mb-4"></div>
-        <p class="text-gray-600 max-w-2xl mx-auto">Providing quality education since 2005</p>
+        <p class="text-gray-600 max-w-2xl mx-auto">Providing quality education since 1968</p>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
