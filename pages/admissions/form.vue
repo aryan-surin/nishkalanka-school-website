@@ -48,7 +48,7 @@
               </svg>
               <div>
                 <p class="font-semibold">Phone:</p>
-                <p>0353 255 0464</p>
+                <p>7001042366, 8016540051</p>
               </div>
             </div>
             
