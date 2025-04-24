@@ -5,7 +5,7 @@ export function useContactInfo() {
       title: 'Principal'
     },
     phones: ['7001042366', '8016540051'],
-    emails: ['School.nishka@gmail.com', 'nishkalankamataenglishschool@gmail.com'],
+    emails: ['school.nishka@gmail.com'],
     address: {
       line1: 'P829+P7W, GH Hospital Road, near bihar More',
       line2: 'Uttar Bagdogra, Bagdogra, West Bengal 734014'
