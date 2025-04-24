@@ -69,6 +69,7 @@
                   </div>
                 </div>
               </li>
+              <li><NuxtLink to="/gallery" class="hover:text-accent transition" :class="{'text-accent font-bold': isGalleryRoute()}">Gallery</NuxtLink></li>
               <li><NuxtLink :to="{path: '/contact'}" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
             </ul>
           </nav>
@@ -119,6 +120,7 @@
                 <NuxtLink to="/admissions/form" class="block hover:text-accent transition" @click="closeMenus">Admission Form</NuxtLink>
               </div>
             </li>
+            <li><NuxtLink to="/gallery" class="block hover:text-accent transition" @click="closeMenus">Gallery</NuxtLink></li>
             <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink></li>
           </ul>
         </div>
@@ -156,6 +158,11 @@
     // Function to check if current route is an about page
     const isAboutRoute = () => {
       return route.path.startsWith('/about')
+    }
+
+    // Function to check if current route is a gallery page
+    const isGalleryRoute = () => {
+      return route.path.startsWith('/gallery')
     }
 
     // Handle scroll event to determine if header should be minimized

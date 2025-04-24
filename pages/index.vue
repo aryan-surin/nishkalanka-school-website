@@ -18,14 +18,14 @@
     <!-- School Facilities -->
     <FacilitiesSection />
     
+    <!-- Gallery Section -->
+    <GallerySection />
+    
     <!-- Testimonials Section -->
     <!-- <TestimonialsSection /> -->
     
     <!-- Faculty Spotlight -->
     <!-- <FacultySection /> -->
-    
-    <!-- Gallery/Campus Life -->
-    <!-- <GallerySection /> -->
     
     <!-- Call to Action -->
     <!-- <CtaSection /> -->
@@ -38,9 +38,9 @@ import AboutSection from '~/components/AboutSection.vue';
 import NewsSection from '~/components/NewsSection.vue';
 // import AcademicsSection from '~/components/AcademicsSection.vue';
 import FacilitiesSection from '~/components/FacilitiesSection.vue';
+import GallerySection from '~/components/GallerySection.vue';
 // import TestimonialsSection from '~/components/TestimonialsSection.vue';
 // import FacultySection from '~/components/FacultySection.vue';
-// import GallerySection from '~/components/GallerySection.vue';
 // import CtaSection from '~/components/CtaSection.vue';
 import AnnouncementModal from '~/components/AnnouncementModal.vue';
 

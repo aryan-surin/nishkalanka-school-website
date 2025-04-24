@@ -25,6 +25,7 @@
               <li><NuxtLink to="/" class="hover:text-accent transition">Home</NuxtLink></li>
               <li><NuxtLink to="/about" class="hover:text-accent transition">About Us</NuxtLink></li>
               <li><NuxtLink to="/academics" class="hover:text-accent transition">Academic Calendar</NuxtLink></li>
+              <li><NuxtLink to="/gallery" class="hover:text-accent transition">Gallery</NuxtLink></li>
               <li><NuxtLink to="/news" class="hover:text-accent transition">School News</NuxtLink></li>
               <li><NuxtLink to="/contact" class="hover:text-accent transition">Contact Us</NuxtLink></li>
             </ul>
