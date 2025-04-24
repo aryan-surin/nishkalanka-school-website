@@ -12,7 +12,7 @@ export function useContactInfo() {
     },
     schoolHours: {
       weekdays: 'Monday to Friday- 8:40 AM to 2:50 PM',
-      saturday: 'Saturday- 8:40 AM to 11:45 AM'
+      saturday: 'Saturday- 8:30 AM to 10:30 AM'
     }
   };
 

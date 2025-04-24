@@ -61,7 +61,7 @@
                 <p class="font-semibold">Visit Us:</p>
                 <p>Administrative Office, Nishkalanka Mata English School</p>
                 <p>Monday to Friday: 9:00 AM - 2:00 PM</p>
-                <p>Saturday: 9:00 AM - 12:00 PM</p>
+                <p>Saturday: 8:30 AM - 10:30 AM</p>
               </div>
             </div>
           </div>
