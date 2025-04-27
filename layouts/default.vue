@@ -12,4 +12,9 @@
   
   <script setup>
   // This automatically applies to all pages unless they specify another layout
+  useHead({
+    link: [
+      { rel: 'icon', type: 'image/png', href: '/images/nshk_logo.png' }
+    ]
+  })
   </script>
