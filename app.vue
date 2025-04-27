@@ -7,7 +7,7 @@ useHead({
     { name: 'description', content: 'Nishkalanka Mata English School offers quality education in Bagdogra, focusing on holistic development, academic excellence, and values-based learning since 1968.' },
     { name: 'format-detection', content: 'telephone=no' },
     { name: 'robots', content: 'index, follow' },
-    { name: 'google-site-verification', content: 'your-verification-code' }, // Replace with your Google verification code
+    { name: 'google-site-verification', content: 'YOUR-ACTUAL-VERIFICATION-CODE' }, // Replace with your actual Google verification code
     
     // Open Graph / Facebook
     { property: 'og:type', content: 'website' },
