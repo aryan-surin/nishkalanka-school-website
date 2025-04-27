@@ -5,13 +5,20 @@ export default defineNuxtConfig({
   modules: ["@nuxtjs/tailwindcss"],
   css: ["~/assets/css/tailwind.css"],
   
+  app: {
+    head: {
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/images/nshk_logo.png' }
+      ]
+    }
+  },
+  
   // Add runtime config for Supabase
   runtimeConfig: {
     // Server-side environment variables
     supabaseUrl: process.env.SUPABASE_URL,
     supabaseKey: process.env.SUPABASE_ANON_KEY,
     
-    // Public keys that are exposed to the client
     // Public keys that are exposed to the client
     public: {
       supabaseUrl: process.env.SUPABASE_URL,
