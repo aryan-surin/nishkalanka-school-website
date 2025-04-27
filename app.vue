@@ -24,7 +24,7 @@ useHead({
     { name: 'twitter:image', content: '/images/nshk_logo.png' },
     
     // Keywords
-    { name: 'keywords', content: 'Nishkalanka Mata English School, school in Bagdogra, best school, quality education, primary education, secondary education, Bagdogra school, CBSE school' }
+    { name: 'keywords', content: 'Nishkalanka Mata, English school, Bagdogra, West Bengal, quality education, CBSE school, primary education, secondary education' }
   ],
   link: [
     { rel: 'icon', type: 'image/png', href: '/images/nshk_logo.png' },
