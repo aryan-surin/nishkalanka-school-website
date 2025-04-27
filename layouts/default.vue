@@ -7,6 +7,7 @@
       </main>
       
       <AppFotter />
+      <JsonLdSchool />
     </div>
   </template>
   
