@@ -31,8 +31,8 @@ const jsonLdData = computed(() => {
     "foundingDate": "1968",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "GH Hospital Road, near bihar More",
-      "addressLocality": "Uttar Bagdogra",
+      "streetAddress": "P829+P7W, GH Hospital Road, near bihar More",
+      "addressLocality": "Uttar Bagdogra, Bagdogra",
       "addressRegion": "West Bengal",
       "postalCode": "734014",
       "addressCountry": "IN"
@@ -48,7 +48,8 @@ const jsonLdData = computed(() => {
     "alumni": {
       "@type": "Person",
       "name": "Alumni of Nishkalanka Mata English School"
-    }
+    },
+    "keywords": "Nishkalanka Mata, English school, Bagdogra, quality education"
   })
 })
 </script>
