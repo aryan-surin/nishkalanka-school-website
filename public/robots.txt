@@ -1,1 +1,8 @@
+User-agent: *
+Allow: /
+
+# Disallow admin or private areas if needed
+# Disallow: /admin/
+
+Sitemap: https://nishkalankamataenglish.school/sitemap.xml
 
