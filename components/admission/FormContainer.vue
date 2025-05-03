@@ -1,66 +1,54 @@
 <template>
-  <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8">
-    <!-- Form Steps Indicator -->
-    <div class="mb-8">
-      <div class="form-steps-container">
-        <template v-for="(step, index) in steps" :key="index">
-          <div 
-            class="step-item"
-            :class="{'opacity-50': currentStep < index}"
-          >
-            <div 
-              class="step-circle"
-              :class="currentStep >= index ? 'bg-primary' : 'bg-gray-300'"
-            >
-              {{ index + 1 }}
-            </div>
-            <span class="step-label">{{ step.label }}</span>
-          </div>
-          
-          <div 
-            v-if="index < steps.length - 1" 
-            class="step-connector"
-            :class="currentStep > index ? 'bg-primary' : 'bg-gray-300'"
-          ></div>
-        </template>
+  <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
+    <!-- Form Steps -->
+    <div class="form-steps-container mb-8">
+      <div class="form-step" 
+        v-for="(step, index) in steps" 
+        :key="index" 
+        :class="{ 
+          'active': index === formStore.currentStep, 
+          'complete': index < formStore.currentStep 
+        }"
+      >
+        <div class="step-number">{{ index + 1 }}</div>
+        <div class="step-label">{{ step.label }}</div>
       </div>
     </div>
-
-    <!-- Current Step Content -->
+    
+    <!-- Current Step Component -->
     <div>
       <component 
         :is="currentStepComponent" 
         :errors="errors"
-        :formData="formData"
-        @update-form="updateFormData"
         @validation-status="updateValidationStatus"
       />
     </div>
 
-    <!-- Navigation Buttons - Added responsive wrapper -->
+    <!-- Navigation Buttons -->
     <div class="navigation-wrapper">
       <form-navigation
-        :current-step="currentStep"
+        :current-step="formStore.currentStep"
         :total-steps="steps.length"
-        :is-submitting="isSubmitting"
+        :is-submitting="formStore.isSubmitting"
         :is-valid="isStepValid"
-        @prev-step="prevStep"
-        @next-step="nextStep"
+        @prev-step="formStore.prevStep"
+        @next-step="formStore.nextStep"
         @submit-form="submitForm"
       />
     </div>
 
     <!-- Success Message -->
-    <div v-if="formSubmitted" class="mt-6 p-4 bg-green-100 text-green-700 rounded-md text-center">
+    <div v-if="formStore.formSubmitted" class="mt-6 p-4 bg-green-100 text-green-700 rounded-md text-center">
       <p class="font-bold">Application Submitted Successfully!</p>
       <p class="mt-2">Your application has been received. We will contact you shortly with further instructions.</p>
-      <p class="mt-2">Reference Number: #{{ referenceNumber }}</p>
+      <p class="mt-2">Reference Number: #{{ formStore.referenceNumber }}</p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, reactive, watch, onMounted } from 'vue';
+import { ref, computed, reactive, watch } from 'vue';
+import { useAdmissionFormStore } from '~/stores/admissionForm';
 import FormNavigation from './FormNavigation.vue';
 import FormConfirmation from './FormConfirmation.vue';
 import StudentInfoForm from './StudentInfoForm.vue';
@@ -68,20 +56,8 @@ import ParentInfoForm from './ParentInfoForm.vue';
 import DocumentUploadForm from './DocumentUploadForm.vue';
 import AdditionalInfoForm from './AdditionalInfoForm.vue';
 
-// Accept email and draft data props
-const props = defineProps({
-  email: {
-    type: String,
-    default: ''
-  },
-  draftData: {
-    type: Object,
-    default: null
-  }
-});
-
-// Define events
-const emit = defineEmits(['form-updated', 'saving-status']);
+// Use the form store
+const formStore = useAdmissionFormStore();
 
 // Form steps configuration
 const steps = [
@@ -92,233 +68,41 @@ const steps = [
   { label: 'Additional Info', component: AdditionalInfoForm }
 ];
 
-// Track current form step
-const currentStep = ref(0);
-
-// Form submission state
-const isSubmitting = ref(false);
-const formSubmitted = ref(false);
-const referenceNumber = ref('');
-const errors = ref({});
-
-// Document validation state
-const documentsValid = ref(false);
-
-// Autosave state
-const autosaveTimeout = ref(null);
-const lastSaveTime = ref(null);
-
-// Form data store
-const formData = reactive({
-  // Student info
-  fullName: '',
-  dob: '',
-  gender: '',
-  category: '',
-  religion: '',
-  aadharNo: '',
-  studentMobile: '',
-  academicQualification: '',
-  passingYear: '',
-  prevSchool: '',
-  
-  // Parent info
-  fatherName: '',
-  fatherOccupation: '',
-  motherName: '',
-  motherOccupation: '',
-  annualIncome: '',
-  parentMobile: '',
-  email: props.email || '',
-  address: '',
-  
-  // Document uploads
-  documents: {
-    markSheet: null,
-    admitCard: null,
-    registrationCert: null,
-    incomeCert: null,
-    casteCert: null,
-    aadharCard: null,
-    bankPassbook: null
-  },
-  
-  // Additional info
-  comments: '',
-  declaration: false
-});
-
 // Get current step component
 const currentStepComponent = computed(() => {
-  return steps[currentStep.value].component;
+  return steps[formStore.currentStep].component;
 });
 
-// Form validation logic
+// Form validation state
+const errors = reactive({});
+const documentsValid = ref(false);
+
+// Determine if current step is valid
 const isStepValid = computed(() => {
-  if (currentStep.value === 0) return true; // Confirmation step
-  
-  if (currentStep.value === 1) {
-    // Student info validation
-    return formData.fullName && formData.dob && formData.gender;
-  }
-  
-  if (currentStep.value === 2) {
-    // Parent info validation
-    return formData.fatherName && formData.motherName && formData.address;
-  }
-  
-  if (currentStep.value === 3) {
-    // Document upload validation - use the validation state from the component
+  if (formStore.currentStep === 3) {
+    // Document upload validation
     return documentsValid.value;
   }
   
-  if (currentStep.value === 4) {
-    // Additional info - check declaration
-    return formData.declaration;
-  }
-  
-  return false;
+  return formStore.isStepValid;
 });
 
-// Navigation functions
-const nextStep = () => {
-  if (currentStep.value < steps.length - 1) {
-    currentStep.value++;
-    triggerAutosave();
-  }
-};
-
-const prevStep = () => {
-  if (currentStep.value > 0) {
-    currentStep.value--;
-    triggerAutosave();
-  }
-};
-
-// Update form data
-const updateFormData = (field, value) => {
-  if (field.includes('.')) {
-    // Handle nested objects like documents.markSheet
-    const [object, key] = field.split('.');
-    formData[object][key] = value;
-  } else {
-    formData[field] = value;
-  }
-  
-  // Trigger autosave when data changes
-  triggerAutosave();
-};
-
-// Update validation status from children
+// Update validation status from document upload component
 const updateValidationStatus = (isValid) => {
-  if (currentStep.value === 3) {
+  if (formStore.currentStep === 3) {
     documentsValid.value = isValid;
   }
 };
 
-// Generate reference number
-const generateReferenceNumber = () => {
-  const year = new Date().getFullYear();
-  const random = Math.floor(10000 + Math.random() * 90000);
-  return `${year}-${random}`;
-};
-
 // Submit form
 const submitForm = async () => {
-  try {
-    isSubmitting.value = true;
-    
-    // Save as submitted
-    await $fetch('/api/application-submit', {
-      method: 'POST',
-      body: {
-        email: formData.email || props.email,
-        formData
-      }
-    });
-    
-    // Generate a reference number
-    referenceNumber.value = generateReferenceNumber();
-    
-    // Show success message
-    formSubmitted.value = true;
-    isSubmitting.value = false;
-    
-    // Scroll to success message
-    setTimeout(() => {
-      window.scrollTo({
-        top: document.body.scrollHeight,
-        behavior: 'smooth'
-      });
-    }, 100);
-    
-  } catch (error) {
-    console.error('Error submitting application:', error);
-    isSubmitting.value = false;
-  }
-};
-
-// Autosave functionality
-const triggerAutosave = () => {
-  // Cancel any existing timeout
-  if (autosaveTimeout.value) {
-    clearTimeout(autosaveTimeout.value);
-  }
+  const success = await formStore.submitForm();
   
-  // Set new timeout (delay autosave by 2 seconds after last change)
-  autosaveTimeout.value = setTimeout(() => {
-    saveFormData();
-  }, 2000);
-};
-
-// Save form data
-const saveFormData = async () => {
-  try {
-    // Get current time
-    lastSaveTime.value = new Date();
-    
-    // Emit form data for parent to handle saving
-    emit('form-updated', formData);
-  } catch (error) {
-    console.error('Error in autosave:', error);
-    emit('saving-status', 'Error saving your progress', true);
+  if (success) {
+    // Payment redirection happens in the store
+    formStore.nextStep(); // Move to payment step
   }
 };
-
-// Load draft data on mount if available
-onMounted(() => {
-  // Initialize with email
-  formData.email = props.email;
-  
-  // If draft data is provided, populate the form
-  if (props.draftData) {
-    // Merge draft data into form data
-    Object.keys(props.draftData).forEach(key => {
-      if (formData[key] !== undefined) {
-        if (key === 'documents') {
-          // Don't overwrite document objects, they need to be uploaded again
-          // Just indicate which were previously uploaded
-        } else {
-          formData[key] = props.draftData[key];
-        }
-      }
-    });
-  }
-});
-
-// Watch for prop changes
-watch(() => props.email, (newEmail) => {
-  if (newEmail) {
-    formData.email = newEmail;
-  }
-});
-
-// Expose component methods for parent component
-defineExpose({
-  nextStep,
-  prevStep,
-  submitForm
-});
 </script>
 
 <style scoped>
@@ -327,112 +111,85 @@ defineExpose({
   align-items: center;
   justify-content: space-between;
   position: relative;
-  flex-wrap: wrap;
+  margin: 0 auto 2rem;
 }
 
-.step-item {
+.form-steps-container::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #e2e8f0;
+  z-index: 1;
+}
+
+.form-step {
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 1;
-  margin: 0 4px;
+  position: relative;
+  z-index: 2;
+  width: 20%;
 }
 
-.step-circle {
-  width: 2.5rem;
-  height: 2.5rem;
+.step-number {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
+  background-color: white;
+  border: 2px solid #cbd5e0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: 600;
-  font-size: 0.875rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  transition: all 0.3s ease;
 }
 
 .step-label {
-  font-size: 0.75rem;
-  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #718096;
+  transition: all 0.3s ease;
   text-align: center;
 }
 
-.step-connector {
-  flex: 1;
-  height: 0.25rem;
-  margin: 0 0.5rem;
-  min-width: 1rem;
+.form-step.active .step-number {
+  background-color: #4A6CF7;
+  color: white;
+  border-color: #4A6CF7;
 }
 
-/* Responsive styles */
+.form-step.active .step-label {
+  color: #4A6CF7;
+  font-weight: 600;
+}
+
+.form-step.complete .step-number {
+  background-color: #48BB78;
+  color: white;
+  border-color: #48BB78;
+}
+
+.navigation-wrapper {
+  margin-top: 2rem;
+}
+
 @media (max-width: 640px) {
   .form-steps-container {
-    padding: 0 8px;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    justify-content: flex-start;
   }
   
-  .step-item {
-    margin: 0 2px;
-  }
-  
-  .step-circle {
-    width: 2rem;
-    height: 2rem;
-    font-size: 0.75rem;
+  .form-step {
+    min-width: 100px;
+    margin-right: 10px;
   }
   
   .step-label {
-    font-size: 0.65rem;
-    max-width: 60px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .step-connector {
-    height: 0.125rem;
-    margin: 0 0.25rem;
-    min-width: 0.5rem;
-  }
-}
-
-@media (max-width: 380px) {
-  .form-steps-container {
-    justify-content: center;
-    gap: 8px 16px;
-  }
-  
-  .step-item {
-    flex-basis: 30%;
-    margin-bottom: 12px;
-  }
-  
-  .step-circle {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-  
-  .step-connector {
-    display: none;
-  }
-}
-
-/* Added responsive styles for navigation buttons wrapper */
-.navigation-wrapper {
-  width: 100%;
-  margin-top: 1.5rem;
-}
-
-/* Additional responsive styles */
-@media (max-width: 640px) {
-  /* Adjust navigation buttons container on small screens */
-  .navigation-wrapper {
-    margin-top: 1rem;
-  }
-}
-
-@media (max-width: 380px) {
-  /* Further adjust for very small screens */
-  .navigation-wrapper {
-    padding: 0 0.5rem;
+    font-size: 0.75rem;
   }
 }
 </style>
