@@ -395,37 +395,41 @@ const uploadDocument = async (event, docId, maxSize) => {
   }
 };
 
-// Preview document - Modified to handle both local files and remote URLs
+// Preview document - Enhanced to handle URL errors more gracefully
 const previewDocument = (docId) => {
   const file = uploads[docId];
   if (!file) return;
   
   console.log('Attempting to preview document:', file);
   
+  // Add fallback URL from storagePath if url is missing
+  if (!file.url && file.storagePath) {
+    const projectUrl = 'https://trrlwmmwyteewrqvkcud.supabase.co';
+    file.url = `${projectUrl}/storage/v1/object/public/application-documents/${file.storagePath}`;
+    console.log('Generated URL from storagePath:', file.url);
+  }
+  
   if (file.url) {
-    // For files from Supabase Storage, use the stored URL
     console.log('Using remote URL for preview:', file.url);
     
-    // First verify the URL is accessible
-    fetch(file.url, { method: 'HEAD' })
-      .then(response => {
-        if (response.ok) {
-          // URL is valid, show preview
-          currentPreviewUrl.value = file.url;
-          currentPreviewType.value = file.type && file.type.includes('image') ? 'image' : 'pdf';
-          console.log(`Opening preview for ${file.name || 'document'}, type: ${currentPreviewType.value}`);
-          showPreviewModal.value = true;
-        } else {
-          // URL is not valid
-          console.error(`Cannot preview document: URL returned status ${response.status}`);
-          alert('Document preview is unavailable. The file may have been moved or deleted.');
-          uploadErrors[docId] = 'Document link is broken. Please upload again.';
-        }
-      })
-      .catch(error => {
-        console.error('Error checking document URL:', error);
-        alert('Cannot preview document due to a network error.');
-      });
+    // Set content type based on file extension if not set already
+    if (!file.type || file.type === 'application/octet-stream') {
+      if (file.url.toLowerCase().endsWith('.pdf')) {
+        file.type = 'application/pdf';
+      } else if (file.url.toLowerCase().match(/\.(jpe?g)$/i)) {
+        file.type = 'image/jpeg';
+      } else if (file.url.toLowerCase().endsWith('.png')) {
+        file.type = 'image/png';
+      }
+    }
+    
+    // For URLs, directly set the preview type and show the modal
+    // Skipping HEAD request which can sometimes fail due to CORS
+    currentPreviewUrl.value = file.url;
+    currentPreviewType.value = file.type && file.type.includes('image') ? 'image' : 'pdf';
+    console.log(`Opening preview for ${file.name || 'document'}, type: ${currentPreviewType.value}`);
+    showPreviewModal.value = true;
+    
   } else if (previewUrls[docId]) {
     // For newly uploaded files, use the local object URL
     console.log('Using local object URL for preview');
@@ -467,7 +471,7 @@ onUnmounted(() => {
   });
 });
 
-// Sync with parent data on mount with proper document loading
+// Sync with parent data on mount with enhanced document loading
 onMounted(() => {
   console.log('DocumentUploadForm mounted, checking for existing documents...');
   
@@ -492,32 +496,29 @@ onMounted(() => {
           // This is a previously uploaded document with storage reference
           uploads[key] = {
             name: docData.name || docData.originalName || 'Document',
-            size: docData.size || 0,
+            size: parseInt(docData.size) || 0,
             type: docData.type || 'application/octet-stream',
-            url: docData.url,
-            storagePath: docData.storagePath || docData.fileName
+            url: docData.url || '',
+            storagePath: docData.storagePath || docData.fileName || ''
           };
           
+          // Generate URL from storagePath if URL is missing
+          if (!uploads[key].url && uploads[key].storagePath) {
+            const projectUrl = 'https://trrlwmmwyteewrqvkcud.supabase.co';
+            uploads[key].url = `${projectUrl}/storage/v1/object/public/application-documents/${uploads[key].storagePath}`;
+            console.log('Generated URL from storagePath:', uploads[key].url);
+          }
+          
           // Important: For PDF files, use application/pdf content type
-          if (docData.url && docData.url.toLowerCase().endsWith('.pdf')) {
+          if (uploads[key].url && uploads[key].url.toLowerCase().endsWith('.pdf')) {
             uploads[key].type = 'application/pdf';
           } 
           // For image files, use appropriate image type
-          else if (docData.url && /\.(jpe?g|png)$/i.test(docData.url)) {
-            uploads[key].type = docData.url.toLowerCase().endsWith('png') ? 'image/png' : 'image/jpeg';
+          else if (uploads[key].url && /\.(jpe?g|png)$/i.test(uploads[key].url)) {
+            uploads[key].type = uploads[key].url.toLowerCase().endsWith('png') ? 'image/png' : 'image/jpeg';
           }
           
-          console.log(`Set up previously uploaded document: ${key} with URL: ${docData.url}`);
-          
-          // Test the URL validity by creating an image or iframe element
-          if (docData.url) {
-            if (uploads[key].type.includes('image')) {
-              const img = new Image();
-              img.onload = () => console.log(`✅ Image URL for ${key} is valid`);
-              img.onerror = () => console.error(`❌ Image URL for ${key} is invalid:`, docData.url);
-              img.src = docData.url;
-            }
-          }
+          console.log(`Set up previously uploaded document: ${key} with URL: ${uploads[key].url}`);
         }
       }
     });

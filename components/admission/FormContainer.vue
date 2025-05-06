@@ -317,15 +317,17 @@ const populateFormFromDraft = (draftData) => {
         
         // Copy each document reference while preserving URL and metadata
         Object.keys(sourceData.documents).forEach(docType => {
-          if (sourceData.documents[docType]) {
+          if (sourceData.documents[docType] && 
+              (sourceData.documents[docType].url || sourceData.documents[docType].storagePath)) {
             formData.documents[docType] = {
               ...sourceData.documents[docType],
-              // Ensure these critical fields are present
+              // Ensure these critical fields are present with proper types
               name: sourceData.documents[docType].name || sourceData.documents[docType].originalName || 'Document',
               url: sourceData.documents[docType].url,
               storagePath: sourceData.documents[docType].storagePath || sourceData.documents[docType].fileName,
-              size: sourceData.documents[docType].size || 0,
-              type: sourceData.documents[docType].type || 'application/octet-stream'
+              size: parseInt(sourceData.documents[docType].size) || 0,
+              type: sourceData.documents[docType].type || determineContentType(sourceData.documents[docType].url),
+              uploadedAt: sourceData.documents[docType].uploadedAt || new Date().toISOString()
             };
             console.log(`Restored document reference for ${docType}:`, formData.documents[docType]);
           }
@@ -336,6 +338,21 @@ const populateFormFromDraft = (draftData) => {
       }
     }
   });
+};
+
+// Helper function to determine content type from URL
+const determineContentType = (url) => {
+  if (!url) return 'application/octet-stream';
+  
+  if (url.toLowerCase().endsWith('.pdf')) {
+    return 'application/pdf';
+  } else if (url.toLowerCase().match(/\.(jpe?g)$/i)) {
+    return 'image/jpeg';
+  } else if (url.toLowerCase().endsWith('.png')) {
+    return 'image/png';
+  }
+  
+  return 'application/octet-stream';
 };
 
 // Watch for prop changes - add watcher for draftData
