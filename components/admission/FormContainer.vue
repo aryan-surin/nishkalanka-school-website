@@ -292,26 +292,46 @@ onMounted(() => {
   
   // If draft data is provided, populate the form
   if (props.draftData) {
-    // Merge draft data into form data
-    Object.keys(props.draftData).forEach(key => {
-      if (formData[key] !== undefined) {
-        if (key === 'documents') {
-          // Don't overwrite document objects, they need to be uploaded again
-          // Just indicate which were previously uploaded
-        } else {
-          formData[key] = props.draftData[key];
-        }
-      }
-    });
+    populateFormFromDraft(props.draftData);
   }
 });
 
-// Watch for prop changes
+// Extract form data from draft and populate the form
+const populateFormFromDraft = (draftData) => {
+  console.log('Populating form from draft data:', draftData);
+  
+  // The actual form data might be nested in the form_data property
+  const sourceData = draftData.form_data || draftData;
+  
+  // Merge draft data into form data
+  Object.keys(sourceData).forEach(key => {
+    if (key in formData) {
+      if (key === 'documents') {
+        // Just indicate which documents were previously uploaded
+        // Don't overwrite document objects, they need to be uploaded again
+        console.log('Documents found in draft:', sourceData.documents);
+      } else {
+        formData[key] = sourceData[key];
+        console.log(`Set ${key} to ${sourceData[key]}`);
+      }
+    }
+  });
+};
+
+// Watch for prop changes - add watcher for draftData
 watch(() => props.email, (newEmail) => {
   if (newEmail) {
     formData.email = newEmail;
   }
 });
+
+// Watch for draft data changes
+watch(() => props.draftData, (newDraftData) => {
+  if (newDraftData) {
+    console.log('Draft data changed, updating form');
+    populateFormFromDraft(newDraftData);
+  }
+}, { deep: true });
 
 // Expose component methods for parent component
 defineExpose({

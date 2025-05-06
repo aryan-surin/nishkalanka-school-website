@@ -256,6 +256,11 @@ const checkApplicationStatus = async () => {
         // Handle success response
         if (response.success && response.data && !response.data.is_submitted) {
           console.log('Loaded specific draft by ID');
+          // Make sure form_data is properly extracted and stored
+          const formDataContent = response.data.form_data || {};
+          console.log('Extracted form data:', formDataContent);
+          
+          // Store the whole draft object including metadata like ID
           draftData.value = response.data;
           savingStatus.value = 'Draft loaded successfully';
           setTimeout(() => { savingStatus.value = ''; }, 3000);
@@ -310,8 +315,9 @@ const checkApplicationStatus = async () => {
           console.log('Draft load response:', draftResponse);
           
           if (draftResponse.success && draftResponse.data) {
+            // Make sure we store the whole draft object
             draftData.value = draftResponse.data;
-            console.log('Draft data loaded successfully');
+            console.log('Draft data loaded successfully, form_data content:', draftResponse.data.form_data);
           } else {
             console.warn('Draft status reported but no data returned:', draftResponse.message || 'Unknown issue');
           }
