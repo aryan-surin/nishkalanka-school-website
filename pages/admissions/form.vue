@@ -217,145 +217,42 @@ const handleLogout = async () => {
 
 // Check application status when authenticated
 const checkApplicationStatus = async () => {
-  if (!userEmail.value) {
-    console.error('Cannot check application status: No user email available');
-    return;
-  }
-  
   try {
-    console.log('CHECKING APPLICATION STATUS FOR:', userEmail.value);
-    savingStatus.value = 'Checking your application status...';
+    isCheckingStatus.value = true;
     
-    // Check for draft ID in URL params - with proper error handling
-    let draftId = null;
-    try {
-      const route = useRoute();
-      if (route && route.query) {
-        draftId = route.query.draft;
-      }
-    } catch (routeError) {
-      console.warn('Unable to access route information:', routeError);
-      // Continue without draft ID
-    }
+    console.log('Checking application status for email:', userEmail.value);
     
-    // If we have a specific draft ID, try to load it first
-    if (draftId) {
-      console.log('Draft ID found in URL:', draftId);
-      try {
-        const response = await $fetch('/api/application-draft', {
-          method: 'POST',
-          body: {
-            email: userEmail.value,
-            action: 'load',
-            draftId: draftId
-          }
-        });
-        
-        console.log('Draft load response:', response);
-        
-        // Handle success response
-        if (response.success && response.data && !response.data.is_submitted) {
-          console.log('Loaded specific draft by ID');
-          // Make sure form_data is properly extracted and stored
-          const formDataContent = response.data.form_data || {};
-          console.log('Extracted form data:', formDataContent);
-          
-          // Store the whole draft object including metadata like ID
-          draftData.value = response.data;
-          savingStatus.value = 'Draft loaded successfully';
-          setTimeout(() => { savingStatus.value = ''; }, 3000);
-          return;
-        } 
-        // Handle submitted application
-        else if (response.data?.is_submitted) {
-          console.log('Found submitted application - cannot edit');
-          savingStatus.value = 'Your application has already been submitted';
-          return;
-        }
-        // Handle no draft found
-        else if (!response.data) {
-          console.warn('No draft found with ID:', draftId);
-          // Continue to general status check
-        }
-      } catch (err) {
-        console.error('Error loading draft by ID (API):', err);
-        // Don't set error status yet, try general check first
-      }
-    }
+    const response = await $fetch('/api/check-admission', {
+      method: 'POST',
+      body: { email: userEmail.value }
+    });
     
-    // If no draft ID in URL or draft not found, check general status
-    console.log('Checking general application status for:', userEmail.value);
-    try {
-      const statusResponse = await $fetch('/api/check-admission', {
+    console.log('Application status response:', response);
+    
+    if (response.status === 'draft') {
+      // Get draft data from the API
+      const { data } = await $fetch('/api/application-draft', {
         method: 'POST',
-        body: { email: userEmail.value }
+        body: {
+          email: userEmail.value,
+          action: 'get'
+        }
       });
       
-      console.log('Application status response:', statusResponse);
+      console.log('Retrieved draft data:', data);
       
-      // Check if response has the expected structure
-      if (!statusResponse || typeof statusResponse !== 'object') {
-        throw new Error('Invalid response from check-admission API');
+      if (data && data.form_data) {
+        // Debug document data specifically
+        console.log('Document data in draft:', data.form_data.documents || 'No documents found');
+        
+        // Store draft data for the form
+        draftData.value = data.form_data;
       }
-      
-      const { status, message } = statusResponse;
-      
-      if (status === 'draft') {
-        // Load draft data
-        console.log('Loading draft data for:', userEmail.value);
-        try {
-          const draftResponse = await $fetch('/api/application-draft', {
-            method: 'POST',
-            body: {
-              email: userEmail.value,
-              action: 'load'
-            }
-          });
-          
-          console.log('Draft load response:', draftResponse);
-          
-          if (draftResponse.success && draftResponse.data) {
-            // Make sure we store the whole draft object
-            draftData.value = draftResponse.data;
-            console.log('Draft data loaded successfully, form_data content:', draftResponse.data.form_data);
-          } else {
-            console.warn('Draft status reported but no data returned:', draftResponse.message || 'Unknown issue');
-          }
-        } catch (draftErr) {
-          console.error('Error loading draft data:', draftErr);
-          throw new Error('Failed to load draft data');
-        }
-      } else if (status === 'submitted') {
-        savingStatus.value = 'Your application has already been submitted';
-        setTimeout(() => { savingStatus.value = ''; }, 5000);
-      } else if (status === 'new') {
-        // New application
-        console.log('No existing application found - starting new');
-      } else if (status === 'error') {
-        throw new Error(message || 'Unknown error checking application status');
-      }
-      
-      // Clear status if everything worked
-      setTimeout(() => { savingStatus.value = ''; }, 1000);
-      
-    } catch (statusErr) {
-      console.error('Error checking application status:', statusErr);
-      throw statusErr; // Re-throw to be caught by the outer try/catch
     }
   } catch (error) {
-    console.error('Error in checkApplicationStatus:', error);
-    
-    // Show more details for debugging
-    if (error.response) {
-      console.error('API response error:', error.response?._data || error.response);
-    }
-    
-    savingStatus.value = 'Error checking your application status';
-    savingError.value = true;
-    setTimeout(() => { 
-      savingStatus.value = ''; 
-      savingError.value = false;
-    }, 5000);
+    console.error('Error checking application status:', error);
+  } finally {
+    isCheckingStatus.value = false;
   }
 };
 

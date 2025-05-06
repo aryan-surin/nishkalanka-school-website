@@ -284,10 +284,12 @@ const getUploadButtonText = (docId) => {
   return uploads[docId] ? 'Change File' : 'Upload File';
 };
 
-// Handle document upload
+// Handle document upload with improved error handling and logging
 const uploadDocument = async (event, docId, maxSize) => {
   const file = event.target.files[0];
   if (!file) return;
+  
+  console.log(`Starting upload for document type: ${docId}, file: ${file.name}`);
   
   // Clear previous error
   uploadErrors[docId] = null;
@@ -328,8 +330,10 @@ const uploadDocument = async (event, docId, maxSize) => {
     const base64File = await readFileAsBase64;
     uploadStatusMessage.value = 'Storing document securely...';
     
+    console.log(`Sending document ${file.name} to server for storage...`);
+    
     // Upload file to Supabase Storage via API
-    const { success, url, fileName, originalName } = await $fetch('/api/upload-document', {
+    const response = await $fetch('/api/upload-document', {
       method: 'POST',
       body: {
         file: base64File,
@@ -338,18 +342,22 @@ const uploadDocument = async (event, docId, maxSize) => {
       }
     });
     
+    console.log('Upload response:', response);
+    
     // Clear the safety timeout since upload completed
     clearTimeout(safetyTimeout);
     
-    if (success) {
+    if (response.success) {
       // Update local state with file info and storage URL
       uploads[docId] = {
-        name: originalName || file.name,
+        name: response.originalName || file.name,
         size: file.size,
         type: file.type,
-        url: url,
-        storageFileName: fileName
+        url: response.url,
+        storagePath: response.fileName
       };
+      
+      console.log(`Document stored successfully with URL: ${response.url}`);
       
       // Create URL for preview
       if (previewUrls[docId]) {
@@ -357,13 +365,14 @@ const uploadDocument = async (event, docId, maxSize) => {
       }
       previewUrls[docId] = URL.createObjectURL(file);
       
-      // Update parent form data with both file metadata and storage URL
+      // Update parent form data with both file metadata and storage URL - Important!
       emit('update-form', `documents.${docId}`, {
         name: file.name,
         size: file.size,
         type: file.type,
-        url: url,
-        storageFileName: fileName
+        url: response.url,
+        storagePath: response.fileName,
+        uploadedAt: new Date().toISOString()
       });
       
       // Update validation status
@@ -375,7 +384,8 @@ const uploadDocument = async (event, docId, maxSize) => {
         isUploading.value = false;
       }, 1500);
     } else {
-      uploadErrors[docId] = 'Failed to upload file. Please try again.';
+      console.error('Upload failed:', response.message, response.details);
+      uploadErrors[docId] = `Failed to upload file: ${response.message || 'Unknown error'}`;
       isUploading.value = false;
     }
   } catch (error) {
@@ -390,17 +400,43 @@ const previewDocument = (docId) => {
   const file = uploads[docId];
   if (!file) return;
   
+  console.log('Attempting to preview document:', file);
+  
   if (file.url) {
     // For files from Supabase Storage, use the stored URL
-    currentPreviewUrl.value = file.url;
-    currentPreviewType.value = file.type.includes('image') ? 'image' : 'pdf';
+    console.log('Using remote URL for preview:', file.url);
+    
+    // First verify the URL is accessible
+    fetch(file.url, { method: 'HEAD' })
+      .then(response => {
+        if (response.ok) {
+          // URL is valid, show preview
+          currentPreviewUrl.value = file.url;
+          currentPreviewType.value = file.type && file.type.includes('image') ? 'image' : 'pdf';
+          console.log(`Opening preview for ${file.name || 'document'}, type: ${currentPreviewType.value}`);
+          showPreviewModal.value = true;
+        } else {
+          // URL is not valid
+          console.error(`Cannot preview document: URL returned status ${response.status}`);
+          alert('Document preview is unavailable. The file may have been moved or deleted.');
+          uploadErrors[docId] = 'Document link is broken. Please upload again.';
+        }
+      })
+      .catch(error => {
+        console.error('Error checking document URL:', error);
+        alert('Cannot preview document due to a network error.');
+      });
   } else if (previewUrls[docId]) {
     // For newly uploaded files, use the local object URL
+    console.log('Using local object URL for preview');
     currentPreviewUrl.value = previewUrls[docId];
     currentPreviewType.value = isImageFile(file) ? 'image' : 'pdf';
+    showPreviewModal.value = true;
+  } else {
+    console.error('No preview URL available for document');
+    alert('No preview available for this document.');
+    return;
   }
-  
-  showPreviewModal.value = true;
 };
 
 // Remove document
@@ -431,29 +467,95 @@ onUnmounted(() => {
   });
 });
 
-// Sync with parent data on mount
+// Sync with parent data on mount with proper document loading
 onMounted(() => {
+  console.log('DocumentUploadForm mounted, checking for existing documents...');
+  
+  // Debug the entire formData to see what's coming in
+  console.log('Full form data received:', props.formData);
+  
   if (props.formData.documents) {
+    console.log('Found documents object in formData:', props.formData.documents);
+    
     Object.keys(props.formData.documents).forEach(key => {
-      if (props.formData.documents[key]) {
-        const doc = props.formData.documents[key];
+      const docData = props.formData.documents[key];
+      
+      if (docData) {
+        console.log(`Found document data for ${key}:`, docData);
         
-        // Handle both File objects and stored document metadata
-        if (doc instanceof File) {
-          uploads[key] = doc;
-          previewUrls[key] = URL.createObjectURL(doc);
-        } else if (doc.url) {
-          // This is a previously uploaded document with storage URL
-          uploads[key] = doc;
-          // Don't need to create preview URL as we'll use doc.url directly
+        // Handle both newly uploaded File objects and stored document metadata from database
+        if (docData instanceof File) {
+          uploads[key] = docData;
+          previewUrls[key] = URL.createObjectURL(docData);
+          console.log(`Created preview URL for File object: ${key}`);
+        } else if (docData.url || docData.storagePath) {
+          // This is a previously uploaded document with storage reference
+          uploads[key] = {
+            name: docData.name || docData.originalName || 'Document',
+            size: docData.size || 0,
+            type: docData.type || 'application/octet-stream',
+            url: docData.url,
+            storagePath: docData.storagePath || docData.fileName
+          };
+          
+          // Important: For PDF files, use application/pdf content type
+          if (docData.url && docData.url.toLowerCase().endsWith('.pdf')) {
+            uploads[key].type = 'application/pdf';
+          } 
+          // For image files, use appropriate image type
+          else if (docData.url && /\.(jpe?g|png)$/i.test(docData.url)) {
+            uploads[key].type = docData.url.toLowerCase().endsWith('png') ? 'image/png' : 'image/jpeg';
+          }
+          
+          console.log(`Set up previously uploaded document: ${key} with URL: ${docData.url}`);
+          
+          // Test the URL validity by creating an image or iframe element
+          if (docData.url) {
+            if (uploads[key].type.includes('image')) {
+              const img = new Image();
+              img.onload = () => console.log(`✅ Image URL for ${key} is valid`);
+              img.onerror = () => console.error(`❌ Image URL for ${key} is invalid:`, docData.url);
+              img.src = docData.url;
+            }
+          }
         }
       }
     });
+  } else {
+    console.log('No existing documents found in formData');
   }
   
   // Initial validation status
   emit('validation-status', areRequiredDocumentsUploaded.value);
+  
+  // Wait a bit to ensure all document data is loaded
+  setTimeout(verifyDocumentURLs, 1000);
 });
+
+// Add this new method to check document URLs
+const verifyDocumentURLs = () => {
+  console.log('Verifying document URLs...');
+  Object.keys(uploads).forEach(docId => {
+    const doc = uploads[docId];
+    if (doc && doc.url) {
+      // Create a fetch request to check if the URL is accessible
+      fetch(doc.url, { method: 'HEAD' })
+        .then(response => {
+          if (response.ok) {
+            console.log(`✅ URL for ${docId} is valid:`, doc.url);
+          } else {
+            console.error(`❌ URL for ${docId} returned status ${response.status}:`, doc.url);
+            // Set an error for this document
+            uploadErrors[docId] = `Document link is broken. Please upload again.`;
+          }
+        })
+        .catch(error => {
+          console.error(`❌ Error checking URL for ${docId}:`, error);
+          uploadErrors[docId] = `Document link error. Please upload again.`;
+        });
+    }
+  });
+};
 </script>
 
 <style scoped>

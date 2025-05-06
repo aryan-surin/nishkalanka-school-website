@@ -307,9 +307,29 @@ const populateFormFromDraft = (draftData) => {
   Object.keys(sourceData).forEach(key => {
     if (key in formData) {
       if (key === 'documents') {
-        // Just indicate which documents were previously uploaded
-        // Don't overwrite document objects, they need to be uploaded again
-        console.log('Documents found in draft:', sourceData.documents);
+        // Special handling for documents to ensure URLs are properly maintained
+        console.log('Found document references in draft:', sourceData.documents);
+        
+        // Initialize documents object if it doesn't exist
+        if (!formData.documents) {
+          formData.documents = {};
+        }
+        
+        // Copy each document reference while preserving URL and metadata
+        Object.keys(sourceData.documents).forEach(docType => {
+          if (sourceData.documents[docType]) {
+            formData.documents[docType] = {
+              ...sourceData.documents[docType],
+              // Ensure these critical fields are present
+              name: sourceData.documents[docType].name || sourceData.documents[docType].originalName || 'Document',
+              url: sourceData.documents[docType].url,
+              storagePath: sourceData.documents[docType].storagePath || sourceData.documents[docType].fileName,
+              size: sourceData.documents[docType].size || 0,
+              type: sourceData.documents[docType].type || 'application/octet-stream'
+            };
+            console.log(`Restored document reference for ${docType}:`, formData.documents[docType]);
+          }
+        });
       } else {
         formData[key] = sourceData[key];
         console.log(`Set ${key} to ${sourceData[key]}`);
