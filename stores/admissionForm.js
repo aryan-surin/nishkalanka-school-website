@@ -246,20 +246,27 @@ export const useAdmissionFormStore = defineStore('admissionForm', {
     // Check application status
     async checkApplicationStatus() {
       try {
-        if (!this.isAuthenticated) return null
+        if (!this.isAuthenticated) {
+          console.log('[STORE] Not authenticated, returning null status');
+          return null;
+        }
         
-        const { status, message } = await $fetch('/api/check-admission', {
+        console.log('[STORE] Checking application status for', this.userEmail);
+        
+        const response = await $fetch('/api/check-admission', {
           method: 'POST',
           body: {
             email: this.userEmail
           }
-        })
+        });
         
-        return status
+        console.log('[STORE] Status check response:', response);
+        
+        return response.status;
       } catch (err) {
-        console.error('Error checking application status:', err)
-        this.error = 'Failed to check application status'
-        return null
+        console.error('[STORE] Error checking application status:', err);
+        this.error = 'Failed to check application status';
+        return null;
       }
     }
   }

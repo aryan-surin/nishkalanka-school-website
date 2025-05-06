@@ -24,7 +24,7 @@ export function useAuth() {
   }
   
   // Login with Google
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (options = {}) => {
     try {
       loading.value = true
       error.value = null
@@ -38,7 +38,8 @@ export function useAuth() {
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`
+          redirectTo: `${window.location.origin}/auth/callback`,
+          ...options  // Pass any additional options like prompt: 'select_account'
         }
       })
       
