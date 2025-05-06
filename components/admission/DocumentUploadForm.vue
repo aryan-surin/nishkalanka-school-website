@@ -3,6 +3,21 @@
     <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-200">Document Upload</h2>
     <p class="text-gray-700 mb-4">Please upload the following required documents with specified file size limits:</p>
     
+    <!-- Add upload progress indicator -->
+    <div v-if="isUploading" class="bg-blue-50 border border-blue-200 rounded-md p-3 mb-4">
+      <div class="flex items-center">
+        <svg class="animate-spin h-5 w-5 text-blue-600 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-blue-700 font-medium">Uploading documents to secure storage...</span>
+      </div>
+      <div class="mt-2 w-full bg-blue-100 rounded-full h-2.5">
+        <div class="bg-blue-600 h-2.5 rounded-full" :style="{ width: uploadProgress + '%' }"></div>
+      </div>
+      <div class="text-right text-xs text-blue-700 mt-1">{{ uploadProgress }}%</div>
+    </div>
+
     <div class="space-y-6">
       <div 
         v-for="(doc, index) in documents" 
@@ -45,6 +60,19 @@
               </svg>
               <span class="file-name">{{ uploads[doc.id].name }}</span>
               <span class="text-xs text-gray-500">({{ formatFileSize(uploads[doc.id].size) }})</span>
+              <span v-if="uploads[doc.id].url" class="ml-2 text-green-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Stored
+              </span>
+              <span v-else-if="uploads[doc.id].loading" class="ml-2 text-blue-600">
+                <svg class="animate-spin h-4 w-4 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Uploading...
+              </span>
             </div>
             <div class="flex items-center gap-2">
               <button 
@@ -140,6 +168,10 @@ const uploadErrors = reactive({});
 const showPreviewModal = ref(false);
 const currentPreviewUrl = ref('');
 const currentPreviewType = ref(null);
+
+// Upload progress state
+const isUploading = ref(false);
+const uploadProgress = ref(0);
 
 // List of required documents
 const documents = [
@@ -264,7 +296,7 @@ const getUploadButtonText = (docId) => {
 };
 
 // Handle document upload
-const uploadDocument = (event, docId, maxSize) => {
+const uploadDocument = async (event, docId, maxSize) => {
   const file = event.target.files[0];
   if (!file) return;
   
@@ -283,29 +315,101 @@ const uploadDocument = (event, docId, maxSize) => {
     return;
   }
   
-  // Update local state
-  uploads[docId] = file;
-  
-  // Create URL for preview
-  if (previewUrls[docId]) {
-    URL.revokeObjectURL(previewUrls[docId]); // Clean up previous URL
+  try {
+    // Show loading state
+    uploads[docId] = { name: file.name, size: file.size, type: file.type, loading: true };
+    isUploading.value = true;
+    uploadProgress.value = 10; // Start progress indicator
+    
+    // Convert file to base64 for sending to API
+    const fileReader = new FileReader();
+    fileReader.readAsDataURL(file);
+    
+    fileReader.onload = async () => {
+      const base64File = fileReader.result;
+      uploadProgress.value = 30; // Update progress
+      
+      // Upload file to Supabase Storage via API
+      const { success, url, fileName, originalName } = await $fetch('/api/upload-document', {
+        method: 'POST',
+        body: {
+          file: base64File,
+          email: props.formData.email,
+          documentType: docId
+        }
+      });
+      
+      uploadProgress.value = 90; // Almost complete
+      
+      if (success) {
+        // Update local state with file info and storage URL
+        uploads[docId] = {
+          name: originalName || file.name,
+          size: file.size,
+          type: file.type,
+          url: url,
+          storageFileName: fileName
+        };
+        
+        // Create URL for preview
+        if (previewUrls[docId]) {
+          URL.revokeObjectURL(previewUrls[docId]); // Clean up previous URL
+        }
+        previewUrls[docId] = URL.createObjectURL(file);
+        
+        // Update parent form data with both file metadata and storage URL
+        emit('update-form', `documents.${docId}`, {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          url: url,
+          storageFileName: fileName
+        });
+        
+        // Update validation status
+        emit('validation-status', areRequiredDocumentsUploaded.value);
+        
+        // Complete progress
+        uploadProgress.value = 100;
+        setTimeout(() => {
+          isUploading.value = false;
+        }, 500);
+      } else {
+        uploadErrors[docId] = 'Failed to upload file. Please try again.';
+        uploads[docId] = null;
+        isUploading.value = false;
+      }
+    };
+    
+    fileReader.onerror = (error) => {
+      console.error('Error reading file:', error);
+      uploadErrors[docId] = 'Error reading file. Please try again.';
+      uploads[docId] = null;
+      isUploading.value = false;
+    };
+  } catch (error) {
+    console.error('Error uploading document:', error);
+    uploadErrors[docId] = 'Upload failed. Please try again.';
+    uploads[docId] = null;
+    isUploading.value = false;
   }
-  previewUrls[docId] = URL.createObjectURL(file);
-  
-  // Update parent form data
-  emit('update-form', `documents.${docId}`, file);
-  
-  // Update validation status
-  emit('validation-status', areRequiredDocumentsUploaded.value);
 };
 
-// Preview document
+// Preview document - Modified to handle both local files and remote URLs
 const previewDocument = (docId) => {
   const file = uploads[docId];
   if (!file) return;
   
-  currentPreviewUrl.value = previewUrls[docId];
-  currentPreviewType.value = isImageFile(file) ? 'image' : 'pdf';
+  if (file.url) {
+    // For files from Supabase Storage, use the stored URL
+    currentPreviewUrl.value = file.url;
+    currentPreviewType.value = file.type.includes('image') ? 'image' : 'pdf';
+  } else if (previewUrls[docId]) {
+    // For newly uploaded files, use the local object URL
+    currentPreviewUrl.value = previewUrls[docId];
+    currentPreviewType.value = isImageFile(file) ? 'image' : 'pdf';
+  }
+  
   showPreviewModal.value = true;
 };
 
@@ -342,10 +446,16 @@ onMounted(() => {
   if (props.formData.documents) {
     Object.keys(props.formData.documents).forEach(key => {
       if (props.formData.documents[key]) {
-        uploads[key] = props.formData.documents[key];
-        // For existing File objects, create preview URLs
-        if (props.formData.documents[key] instanceof File) {
-          previewUrls[key] = URL.createObjectURL(props.formData.documents[key]);
+        const doc = props.formData.documents[key];
+        
+        // Handle both File objects and stored document metadata
+        if (doc instanceof File) {
+          uploads[key] = doc;
+          previewUrls[key] = URL.createObjectURL(doc);
+        } else if (doc.url) {
+          // This is a previously uploaded document with storage URL
+          uploads[key] = doc;
+          // Don't need to create preview URL as we'll use doc.url directly
         }
       }
     });
