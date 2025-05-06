@@ -14,83 +14,134 @@
       </div>
     </div>
 
-    <!-- Admission Notice Content -->
+    <!-- Form Container Section -->
     <div class="container mx-auto px-4 py-8 mb-12">
-      <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
-        <!-- Notice Icon -->
+      <!-- Auto-save Status -->
+      <div v-if="savingStatus" class="max-w-4xl mx-auto mb-4">
+        <div :class="['px-4 py-2 rounded-md flex items-center gap-2', savingError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700']">
+          <svg v-if="!savingError" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>{{ savingStatus }}</span>
+        </div>
+      </div>
+      
+      <!-- Form Container - Directly displayed for testing -->
+      <form-container 
+        v-if="!formSubmitted"
+        ref="formContainer"
+        :email="testEmail"
+        :draft-data="draftData"
+        @form-updated="handleFormUpdate"
+        @saving-status="updateSavingStatus"
+      />
+      
+      <!-- Success Message (if needed outside of form container) -->
+      <div v-if="formSubmitted" class="max-w-lg mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 text-center">
         <div class="flex justify-center mb-6">
-          <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
           </div>
         </div>
         
-        <h2 class="text-2xl font-bold text-primary mb-4 text-center">Online Admission Process Temporarily Unavailable</h2>
-        
-        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
-          <p class="text-blue-700">
-            Our online admission application system is currently under maintenance. We apologize for any inconvenience this may cause.
-          </p>
-        </div>
-        
+        <h2 class="text-2xl font-bold text-primary mb-4">Application Submitted Successfully!</h2>
         <p class="text-gray-700 mb-6">
-          To apply for admission to Class XI (Arts & Commerce) for the academic year 2025-2026, please visit or contact our school office directly. Our administrative staff will assist you with the application process and provide all necessary information.
+          Thank you for applying to Nishkalanka Mata English School. We have received your application and will contact you soon with further instructions.
+        </p>
+        <p class="text-gray-700 mb-6">
+          Your reference number: <span class="font-bold">#{{ referenceNumber }}</span>
         </p>
         
-        <div class="bg-gray-50 p-6 rounded-lg mb-6">
-          <h3 class="text-lg font-bold text-primary mb-3">Contact Information:</h3>
-          
-          <div class="space-y-3">
-            <div class="flex items-start">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary mt-0.5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <div>
-                <p class="font-semibold">Phone:</p>
-                <p>7001042366, 8016540051</p>
-              </div>
-            </div>
-            
-            <div class="flex items-start">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary mt-0.5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <div>
-                <p class="font-semibold">Visit Us:</p>
-                <p>Administrative Office, Nishkalanka Mata English School</p>
-                <p>Monday to Friday: 9:00 AM - 2:00 PM</p>
-                <p>Saturday: 8:30 AM - 10:30 AM</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex flex-wrap justify-center gap-4">
-          <NuxtLink to="/admissions/details" class="px-5 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-md transition">
-            View Admission Details
-          </NuxtLink>
-          
-          <NuxtLink to="/contact" class="px-5 py-2 bg-accent hover:bg-accent/90 text-primary font-medium rounded-md transition">
-            Contact Us
-          </NuxtLink>
-        </div>
-        
-        <p class="mt-6 text-sm text-gray-500 text-center">
-          Thank you for your interest in Nishkalanka Mata English School. We look forward to welcoming you to our institution.
-        </p>
+        <NuxtLink to="/" class="px-6 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-md transition">
+          Return to Home
+        </NuxtLink>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref, reactive } from 'vue';
+import FormContainer from '~/components/admission/FormContainer.vue';
+
 // Set page metadata
 useHead({
   title: 'Class XI Admissions - Nishkalanka Mata English School',
   meta: [
-    { name: 'description', content: 'Information about admission to Class XI (Arts & Commerce) at Nishkalanka Mata English School for the 2025-26 academic year' }
+    { name: 'description', content: 'Apply online for admission to Class XI (Arts & Commerce) at Nishkalanka Mata English School for the 2025-26 academic year' }
   ]
 });
+
+// Testing environment - use a placeholder email
+const testEmail = 'test@example.com';
+
+// State management
+const savingStatus = ref('');
+const savingError = ref(false);
+const formSubmitted = ref(false);
+const referenceNumber = ref('');
+const draftData = ref(null);
+const formContainer = ref(null);
+
+// Save timeout
+let saveTimeout = null;
+
+// Handle form updates for autosave
+const handleFormUpdate = (formData) => {
+  // Clear any existing timeout
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+  }
+  
+  // Set a new timeout to save after 1 second of inactivity
+  saveTimeout = setTimeout(async () => {
+    try {
+      savingStatus.value = 'Saving your progress...';
+      savingError.value = false;
+      
+      // In test mode, just simulate saving
+      // In production, you'd uncomment this:
+      /*
+      await $fetch('/api/save-application-draft', {
+        method: 'POST',
+        body: {
+          email: testEmail,
+          formData
+        }
+      });
+      */
+      
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Update status message
+      savingStatus.value = 'Progress saved';
+      setTimeout(() => { savingStatus.value = ''; }, 3000);
+      
+    } catch (error) {
+      console.error('Error saving form:', error);
+      savingStatus.value = 'Failed to save progress';
+      savingError.value = true;
+    }
+  }, 1000);
+};
+
+// Update saving status based on child component events
+const updateSavingStatus = (message, isError = false) => {
+  savingStatus.value = message;
+  savingError.value = isError;
+  
+  if (!isError) {
+    setTimeout(() => { savingStatus.value = ''; }, 3000);
+  }
+};
 </script>
+
+<style scoped>
+/* Add any page-specific styles here */
+</style>
