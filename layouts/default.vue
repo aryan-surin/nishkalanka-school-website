@@ -12,6 +12,16 @@
   </template>
   
   <script setup>
+  import { onMounted } from 'vue';
+  import { useAuth } from '~/composables/useAuth';
+
+  const { checkUser } = useAuth();
+
+  // Ensure authentication state is checked on layout mount
+  onMounted(async () => {
+    await checkUser();
+  });
+
   // This automatically applies to all pages unless they specify another layout
   useHead({
     link: [

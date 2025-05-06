@@ -1,68 +1,102 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Initialize Supabase client
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
-
 export default defineEventHandler(async (event) => {
   try {
-    // Get request body
     const body = await readBody(event);
     
-    // Validate input
+    // Validate required parameters
     if (!body || !body.email || !body.action) {
-      return createError({
-        statusCode: 400,
-        statusMessage: 'Email and action are required'
-      });
+      console.error('Missing required parameters in application-draft request');
+      return {
+        success: false,
+        message: 'Email and action are required'
+      };
     }
     
-    const { email, action, formData } = body;
+    const { email, action, formData, draftId } = body;
     
-    // Initialize Supabase client
+    // Initialize Supabase
+    const config = useRuntimeConfig();
+    const supabaseUrl = config.supabaseUrl || process.env.SUPABASE_URL;
+    const supabaseKey = config.supabaseKey || process.env.SUPABASE_ANON_KEY;
+    
     if (!supabaseUrl || !supabaseKey) {
-      return createError({
-        statusCode: 500,
-        statusMessage: 'Server configuration error: Supabase credentials missing'
-      });
+      console.error('Missing Supabase credentials');
+      return {
+        success: false,
+        message: 'Server configuration error'
+      };
     }
     
     const supabase = createClient(supabaseUrl, supabaseKey);
+    console.log(`API: ${action} request for email: ${email}${draftId ? ', draft ID: ' + draftId : ''}`);
     
-    // Handle action based on request
+    // Handle different actions
     if (action === 'save') {
-      return await saveDraft(supabase, email, formData);
-    } else if (action === 'load') {
-      return await loadDraft(supabase, email);
-    } else {
-      return createError({
-        statusCode: 400,
-        statusMessage: 'Invalid action. Must be "save" or "load"'
-      });
+      // Save draft logic
+      const saveResult = await saveDraft(supabase, email, formData);
+      return {
+        success: !saveResult.error,
+        message: saveResult.error ? saveResult.error.message : 'Draft saved successfully',
+        data: saveResult.data || null
+      };
+    } 
+    else if (action === 'load') {
+      // Load draft logic
+      let query = supabase.from('admissions').select('*');
+      
+      // If specific draft ID provided, filter by that
+      if (draftId) {
+        query = query.eq('id', draftId);
+      } else {
+        // Otherwise filter by email
+        query = query.eq('email', email);
+      }
+      
+      // For now, let's get all drafts regardless of submission status
+      // and handle that in our response
+      const { data, error } = await query.maybeSingle();
+      
+      if (error) {
+        console.error('Error loading draft:', error);
+        return {
+          success: false,
+          message: `Error loading draft: ${error.message}`
+        };
+      }
+      
+      return {
+        success: true,
+        data: data || null,
+        message: data ? 'Draft loaded successfully' : 'No draft found'
+      };
+    }
+    else {
+      return {
+        success: false,
+        message: `Unknown action: ${action}`
+      };
     }
   } catch (error) {
-    console.error('Error handling application draft:', error);
-    return createError({
-      statusCode: 500,
-      statusMessage: 'Internal server error'
-    });
+    console.error('Application draft API error:', error);
+    return {
+      success: false,
+      message: `Server error: ${error.message}`
+    };
   }
 });
 
 // Function to save draft
 async function saveDraft(supabase, email, formData) {
   try {
-    // Create a deep copy to avoid modifying the original
+    // Create a deep copy and sanitize form data
     const sanitizedFormData = JSON.parse(JSON.stringify(formData || {}));
     
-    // Remove file objects from documents, store only metadata
+    // Handle file objects and other special cases
     if (sanitizedFormData.documents) {
       const documents = sanitizedFormData.documents;
-      
       Object.keys(documents).forEach(key => {
-        // Check if it's an object with file-like properties
         if (documents[key] && typeof documents[key] === 'object' && documents[key].name) {
-          // Keep just file name and size for reference
           documents[key] = {
             name: documents[key].name,
             size: documents[key].size || 0,
@@ -72,28 +106,30 @@ async function saveDraft(supabase, email, formData) {
       });
     }
     
-    // Use current timestamp in ISO format
     const now = new Date().toISOString();
     
-    // First check if entry exists
+    // Check if entry exists
     const { data: existingData, error: fetchError } = await supabase
       .from('admissions')
-      .select('id, created_at')
+      .select('id, is_submitted')
       .eq('email', email)
       .single();
     
     if (fetchError && fetchError.code !== 'PGRST116') {
-      console.error('Supabase error checking existing draft:', fetchError);
-      return createError({
-        statusCode: 500,
-        statusMessage: `Database error: ${fetchError.message}`
-      });
+      return { error: fetchError };
     }
     
     let result;
     
-    // Update or insert based on if entry exists
     if (existingData) {
+      // Don't update if already submitted
+      if (existingData.is_submitted) {
+        return { 
+          error: { message: 'Cannot update submitted application' },
+          data: existingData
+        };
+      }
+      
       // Update existing draft
       result = await supabase
         .from('admissions')
@@ -101,7 +137,8 @@ async function saveDraft(supabase, email, formData) {
           form_data: sanitizedFormData,
           updated_at: now
         })
-        .eq('id', existingData.id);
+        .eq('id', existingData.id)
+        .select();
     } else {
       // Insert new draft
       result = await supabase
@@ -112,81 +149,13 @@ async function saveDraft(supabase, email, formData) {
           is_submitted: false,
           created_at: now,
           updated_at: now
-        }]);
+        }])
+        .select();
     }
     
-    if (result.error) {
-      console.error('Supabase error saving draft:', result.error);
-      return createError({
-        statusCode: 500,
-        statusMessage: `Error saving draft: ${result.error.message}`
-      });
-    }
-    
-    return {
-      success: true,
-      message: 'Draft saved successfully',
-      timestamp: now
-    };
+    return result;
   } catch (error) {
-    console.error('Exception in saveDraft:', error);
-    return createError({
-      statusCode: 500,
-      statusMessage: `Exception saving draft: ${error.message}`
-    });
-  }
-}
-
-// Function to load draft
-async function loadDraft(supabase, email) {
-  try {
-    const { data, error } = await supabase
-      .from('admissions')
-      .select('form_data, created_at, updated_at')
-      .eq('email', email)
-      .single();
-    
-    if (error) {
-      console.error('Supabase error loading draft:', error);
-      return createError({
-        statusCode: 500,
-        statusMessage: `Error loading draft: ${error.message}`
-      });
-    }
-    
-    if (!data) {
-      return {
-        success: false,
-        message: 'No draft found'
-      };
-    }
-    
-    // Format last updated time for display
-    let lastUpdated = 'Unknown';
-    if (data.updated_at) {
-      try {
-        const updatedDate = new Date(data.updated_at);
-        lastUpdated = updatedDate.toLocaleString();
-      } catch (e) {
-        console.error('Error parsing date:', e);
-      }
-    }
-    
-    return {
-      success: true,
-      message: 'Draft loaded successfully',
-      data: data.form_data,
-      lastSaved: lastUpdated,
-      metadata: {
-        created_at: data.created_at,
-        updated_at: data.updated_at
-      }
-    };
-  } catch (error) {
-    console.error('Exception in loadDraft:', error);
-    return createError({
-      statusCode: 500,
-      statusMessage: `Exception loading draft: ${error.message}`
-    });
+    console.error('Error saving draft:', error);
+    return { error };
   }
 }
