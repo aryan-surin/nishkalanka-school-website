@@ -29,17 +29,54 @@
         </div>
       </div>
       
-      <!-- Form Container - Directly displayed for testing -->
+      <!-- Email Verification Section -->
+      <div v-if="!userEmail && !formSubmitted" class="max-w-lg mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 mb-8">
+        <h2 class="text-xl font-bold text-primary mb-4">Start Your Application</h2>
+        <p class="text-gray-600 mb-4">
+          Please enter your email address to begin the application process or continue your saved application.
+        </p>
+        
+        <div class="mb-4">
+          <label for="email" class="block text-gray-700 font-medium mb-2">Email Address*</label>
+          <input 
+            type="email" 
+            id="email"
+            v-model="emailInput"
+            @keyup.enter="verifyEmail"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary"
+            :class="{'border-red-500': emailError}"
+            placeholder="your.email@example.com"
+          />
+          <p v-if="emailError" class="text-red-500 text-sm mt-1">{{ emailError }}</p>
+        </div>
+        
+        <button 
+          @click="verifyEmail" 
+          class="w-full px-4 py-2 bg-primary text-white font-medium rounded-md hover:bg-primary/90 transition"
+          :disabled="isVerifying"
+        >
+          <span v-if="isVerifying" class="flex items-center justify-center">
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Checking...
+          </span>
+          <span v-else>Continue</span>
+        </button>
+      </div>
+      
+      <!-- Form Container -->
       <form-container 
-        v-if="!formSubmitted"
+        v-if="userEmail && !formSubmitted"
         ref="formContainer"
-        :email="testEmail"
+        :email="userEmail"
         :draft-data="draftData"
         @form-updated="handleFormUpdate"
         @saving-status="updateSavingStatus"
       />
       
-      <!-- Success Message (if needed outside of form container) -->
+      <!-- Success Message -->
       <div v-if="formSubmitted" class="max-w-lg mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 text-center">
         <div class="flex justify-center mb-6">
           <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
@@ -77,10 +114,11 @@ useHead({
   ]
 });
 
-// Testing environment - use a placeholder email
-const testEmail = 'test@example.com';
-
 // State management
+const userEmail = ref('');
+const emailInput = ref('');
+const emailError = ref('');
+const isVerifying = ref(false);
 const savingStatus = ref('');
 const savingError = ref(false);
 const formSubmitted = ref(false);
@@ -90,6 +128,76 @@ const formContainer = ref(null);
 
 // Save timeout
 let saveTimeout = null;
+
+// Email verification
+const verifyEmail = async () => {
+  // Clear previous errors
+  emailError.value = '';
+  
+  // Basic email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput.value || !emailRegex.test(emailInput.value)) {
+    emailError.value = 'Please enter a valid email address';
+    return;
+  }
+  
+  try {
+    isVerifying.value = true;
+    
+    // Check application status in Supabase
+    const { status, message } = await $fetch('/api/check-admission', {
+      method: 'POST',
+      body: { email: emailInput.value }
+    });
+    
+    if (status === 'submitted') {
+      // Application already submitted
+      emailError.value = message || 'An application with this email already exists';
+      isVerifying.value = false;
+      return;
+    }
+    
+    // If there's an existing draft, load it
+    if (status === 'draft') {
+      try {
+        const { success, data, message: draftMessage } = await $fetch('/api/application-draft', {
+          method: 'POST',
+          body: {
+            email: emailInput.value,
+            action: 'load'
+          }
+        });
+        
+        if (success && data) {
+          draftData.value = data;
+          savingStatus.value = 'Existing application found - resuming from your last saved point';
+          setTimeout(() => { savingStatus.value = ''; }, 5000);
+        } else {
+          console.warn('Draft status reported but no data found:', draftMessage);
+          draftData.value = null;
+        }
+      } catch (draftError) {
+        console.error('Error loading draft:', draftError);
+        // Continue without draft data
+        draftData.value = null;
+      }
+    } else {
+      // New application
+      draftData.value = null;
+      savingStatus.value = 'Starting new application';
+      setTimeout(() => { savingStatus.value = ''; }, 3000);
+    }
+    
+    // Set user email and continue
+    userEmail.value = emailInput.value;
+    
+  } catch (error) {
+    console.error('Error verifying email:', error);
+    emailError.value = 'An error occurred while checking your email. Please try again.';
+  } finally {
+    isVerifying.value = false;
+  }
+};
 
 // Handle form updates for autosave
 const handleFormUpdate = (formData) => {
@@ -104,20 +212,15 @@ const handleFormUpdate = (formData) => {
       savingStatus.value = 'Saving your progress...';
       savingError.value = false;
       
-      // In test mode, just simulate saving
-      // In production, you'd uncomment this:
-      /*
-      await $fetch('/api/save-application-draft', {
+      // Save draft to Supabase
+      await $fetch('/api/application-draft', {
         method: 'POST',
         body: {
-          email: testEmail,
+          email: userEmail.value,
+          action: 'save',
           formData
         }
       });
-      */
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
       
       // Update status message
       savingStatus.value = 'Progress saved';
