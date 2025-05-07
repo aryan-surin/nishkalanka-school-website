@@ -301,6 +301,39 @@ const updateSavingStatus = (message, isError = false) => {
   }
 };
 
+// Debug helper for checking draft document data
+const debugDraft = () => {
+  if (!draftData.value) {
+    console.warn('No draft data available');
+    return;
+  }
+  
+  const formData = draftData.value.form_data || draftData.value;
+  if (formData.documents) {
+    console.log('DRAFT DOCUMENT DATA:', formData.documents);
+    Object.keys(formData.documents).forEach(docType => {
+      if (formData.documents[docType]) {
+        console.log(`Document ${docType}:`, {
+          name: formData.documents[docType].name,
+          url: formData.documents[docType].url,
+          storagePath: formData.documents[docType].storagePath,
+          type: formData.documents[docType].type
+        });
+      }
+    });
+  } else {
+    console.warn('No documents in draft');
+  }
+};
+
+// Call this when needed, e.g., after loading draft
+watch(() => draftData.value, () => {
+  if (draftData.value) {
+    console.log("Draft data loaded, checking documents:");
+    debugDraft();
+  }
+}, { deep: true, immediate: true });
+
 // Watch for authentication state changes
 watch(user, (newUser) => {
   console.log('User value changed:', newUser?.email || 'No user');

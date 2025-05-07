@@ -97,11 +97,16 @@ async function saveDraft(supabase, email, formData) {
       const documents = sanitizedFormData.documents;
       Object.keys(documents).forEach(key => {
         if (documents[key] && typeof documents[key] === 'object' && documents[key].name) {
+          // CRITICAL FIX: Preserve all important document metadata
           documents[key] = {
             name: documents[key].name,
             size: documents[key].size || 0,
-            type: documents[key].type || 'unknown'
+            type: documents[key].type || 'unknown',
+            url: documents[key].url || null,                // Preserve URL
+            storagePath: documents[key].storagePath || '',  // Preserve storage path
+            uploadedAt: documents[key].uploadedAt || new Date().toISOString()
           };
+          console.log(`Preserving document data for ${key}:`, documents[key]);
         }
       });
     }

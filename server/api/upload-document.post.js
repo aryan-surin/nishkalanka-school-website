@@ -199,54 +199,51 @@ function getFileExtension(contentType) {
 async function updateApplicationWithDocumentReference(supabase, email, documentType, documentInfo) {
   try {
     console.log(`Updating document reference for ${email}, document type: ${documentType}`);
-    
+
     // First, get the current application record
     const { data: application, error: fetchError } = await supabase
       .from('admissions')
       .select('id, form_data')
       .eq('email', email)
       .single();
-      
+
     if (fetchError) {
       console.error('Error fetching application:', fetchError);
       return { error: fetchError };
     }
-    
+
     if (!application) {
       console.error('No application found for email:', email);
       return { error: new Error('Application not found') };
     }
-    
+
     console.log(`Found application record with ID: ${application.id}`);
-    
+
     // Update the form_data.documents object with the new document reference
     const formData = application.form_data || {};
-    
-    // Initialize documents object if it doesn't exist
     if (!formData.documents) {
       formData.documents = {};
     }
-    
-    // Store document reference
+
     formData.documents[documentType] = documentInfo;
-    
+
     console.log(`Updating form_data with document reference for ${documentType}`);
-    
+
     // Update the application record
     const { data, error: updateError } = await supabase
       .from('admissions')
-      .update({ 
+      .update({
         form_data: formData,
         updated_at: new Date().toISOString()
       })
       .eq('id', application.id)
       .select();
-      
+
     if (updateError) {
       console.error('Error updating application with document reference:', updateError);
       return { error: updateError };
     }
-    
+
     console.log('Document reference successfully stored in application record');
     return { success: true, data };
   } catch (err) {

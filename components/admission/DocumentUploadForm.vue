@@ -288,50 +288,50 @@ const getUploadButtonText = (docId) => {
 const uploadDocument = async (event, docId, maxSize) => {
   const file = event.target.files[0];
   if (!file) return;
-  
+
   console.log(`Starting upload for document type: ${docId}, file: ${file.name}`);
-  
+
   // Clear previous error
   uploadErrors[docId] = null;
-  
+
   // Validate file type
   if (!isImageFile(file) && !isPdfFile(file)) {
     uploadErrors[docId] = 'Please upload a PDF, JPG, or PNG file';
     return;
   }
-  
+
   // Validate file size
   if (file.size > maxSize) {
     uploadErrors[docId] = `File size exceeds limit of ${formatSizeLimit(maxSize)}`;
     return;
   }
-  
+
   try {
     // Safety timeout to prevent UI from getting stuck
     const safetyTimeout = setTimeout(() => {
       isUploading.value = false;
     }, 30000); // 30 seconds max upload time
-    
+
     // Show loading state with better message
     isUploading.value = true;
     uploadStatusMessage.value = `Uploading ${file.name}...`;
-    
+
     // Convert file to base64 for sending to API
     const fileReader = new FileReader();
-    
+
     // Create a promise-based wrapper around FileReader for better error handling
     const readFileAsBase64 = new Promise((resolve, reject) => {
       fileReader.onload = () => resolve(fileReader.result);
       fileReader.onerror = (error) => reject(error);
       fileReader.readAsDataURL(file);
     });
-    
+
     // Wait for the file to be read
     const base64File = await readFileAsBase64;
     uploadStatusMessage.value = 'Storing document securely...';
-    
+
     console.log(`Sending document ${file.name} to server for storage...`);
-    
+
     // Upload file to Supabase Storage via API
     const response = await $fetch('/api/upload-document', {
       method: 'POST',
@@ -341,12 +341,12 @@ const uploadDocument = async (event, docId, maxSize) => {
         documentType: docId
       }
     });
-    
+
     console.log('Upload response:', response);
-    
+
     // Clear the safety timeout since upload completed
     clearTimeout(safetyTimeout);
-    
+
     if (response.success) {
       // Update local state with file info and storage URL
       uploads[docId] = {
@@ -356,16 +356,10 @@ const uploadDocument = async (event, docId, maxSize) => {
         url: response.url,
         storagePath: response.fileName
       };
-      
+
       console.log(`Document stored successfully with URL: ${response.url}`);
-      
-      // Create URL for preview
-      if (previewUrls[docId]) {
-        URL.revokeObjectURL(previewUrls[docId]); // Clean up previous URL
-      }
-      previewUrls[docId] = URL.createObjectURL(file);
-      
-      // Update parent form data with both file metadata and storage URL - Important!
+
+      // Update parent form data with both file metadata and storage URL
       emit('update-form', `documents.${docId}`, {
         name: file.name,
         size: file.size,
@@ -374,10 +368,10 @@ const uploadDocument = async (event, docId, maxSize) => {
         storagePath: response.fileName,
         uploadedAt: new Date().toISOString()
       });
-      
+
       // Update validation status
       emit('validation-status', areRequiredDocumentsUploaded.value);
-      
+
       // Set a success message briefly before hiding
       uploadStatusMessage.value = `${file.name} uploaded successfully!`;
       setTimeout(() => {
@@ -531,6 +525,9 @@ onMounted(() => {
   
   // Wait a bit to ensure all document data is loaded
   setTimeout(verifyDocumentURLs, 1000);
+
+  // Add document recovery as a last resort
+  setTimeout(recoverMissingDocuments, 2000);
 });
 
 // Add this new method to check document URLs
@@ -556,6 +553,63 @@ const verifyDocumentURLs = () => {
         });
     }
   });
+};
+
+// EMERGENCY FIX: Add this method to attempt document recovery
+const recoverMissingDocuments = async () => {
+  if (!props.formData.email) return;
+  
+  try {
+    // Get project URL from your environment or hardcode if needed
+    const projectUrl = 'https://trrlwmmwyteewrqvkcud.supabase.co';
+    
+    // List all documents that might have been uploaded by this user
+    documents.forEach(doc => {
+      const docId = doc.id;
+      
+      // Check if we're missing this document
+      if (props.formData.documents && !props.formData.documents[docId]) {
+        // Try to construct a path based on email + document type
+        const possiblePath = `applications/${props.formData.email}/${docId}/`;
+        const possibleUrl = `${projectUrl}/storage/v1/object/public/application-documents/${possiblePath}`;
+        
+        console.log(`Attempting to recover document ${docId} from ${possibleUrl}`);
+        
+        // Check if there are any matching files
+        fetch(`${projectUrl}/storage/v1/object/list/application-documents/${possiblePath}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.files && data.files.length > 0) {
+            // Use the most recent file
+            const latestFile = data.files[data.files.length - 1];
+            const fileUrl = `${projectUrl}/storage/v1/object/public/application-documents/${latestFile.name}`;
+            
+            // Recover the document metadata
+            uploads[docId] = {
+              name: latestFile.name.split('/').pop(),
+              size: latestFile.metadata?.size || 0,
+              type: latestFile.metadata?.mimetype || 'application/octet-stream',
+              url: fileUrl,
+              storagePath: latestFile.name
+            };
+            
+            console.log(`Recovered document ${docId}:`, uploads[docId]);
+            
+            // Update parent form data
+            emit('update-form', `documents.${docId}`, uploads[docId]);
+          }
+        })
+        .catch(error => console.error(`Recovery attempt failed for ${docId}:`, error));
+      }
+    });
+  } catch (error) {
+    console.error('Error in document recovery:', error);
+  }
 };
 </script>
 
