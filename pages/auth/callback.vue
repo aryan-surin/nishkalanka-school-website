@@ -1,10 +1,10 @@
 <template>
   <div class="flex items-center justify-center min-h-screen">
     <div class="text-center max-w-md px-4">
-      <div v-if="!userEmail" class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      <div v-if="!userEmailValue" class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
       
       <!-- Success section with user info -->
-      <div v-if="userEmail && !error" class="mb-4">
+      <div v-if="userEmailValue && !error" class="mb-4">
         <div class="w-16 h-16 bg-green-100 rounded-full mx-auto flex items-center justify-center">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -16,7 +16,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
           </svg>
-          <span class="font-medium">{{ userEmail }}</span>
+          <span class="font-medium">{{ userEmailValue }}</span>
         </div>
       </div>
       
@@ -52,12 +52,13 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSupabase } from '~/composables/useSupabase'
 import { useAuth } from '~/composables/useAuth'
+import { useEmailStore } from '~/composables/useEmailStore'
 
 const router = useRouter()
 const error = ref(null)
 const status = ref('Completing authentication...')
 const showRecoveryButton = ref(false)
-const userEmail = ref(null)
+const userEmailValue = ref(null)
 
 // Add timeout for recovery button - show it sooner
 let recoveryTimer = null
@@ -66,6 +67,7 @@ let redirectAttempted = false
 // Get auth composable and supabase client
 const { checkForDraft } = useAuth()
 const { supabase } = useSupabase()
+const { setEmail, userEmail } = useEmailStore()
 
 // Force navigation function that tries multiple methods
 const forceNavigation = (url) => {
@@ -104,9 +106,9 @@ const manualRedirect = async () => {
     }
     
     // If we have user email, check for draft
-    if (userEmail.value) {
+    if (userEmailValue.value) {
       try {
-        const draftData = await checkForDraft(userEmail.value)
+        const draftData = await checkForDraft(userEmailValue.value)
         if (draftData) {
           // If draft exists, redirect to continue with the form ID
           redirectTo = `/admissions/form?draft=${draftData.id}`
@@ -220,8 +222,11 @@ onMounted(async () => {
       console.log('=====================================')
       
       if (userData?.user?.email) {
-        userEmail.value = userData.user.email
-        console.log('✅ AUTHENTICATION SUCCESSFUL: User logged in as', userEmail.value)
+        userEmailValue.value = userData.user.email
+        // Store email globally
+        setEmail(userData.user.email)
+        console.log('✅ AUTHENTICATION SUCCESSFUL: User logged in as', userEmailValue.value)
+        console.log('📧 Email stored globally:', userEmail.value)
       }
       
       status.value = 'Authentication successful! Redirecting...'
@@ -232,8 +237,8 @@ onMounted(async () => {
       
       // Check for draft form - Add this new code
       try {
-        if (userEmail.value && !redirectAttempted) {
-          const draftData = await checkForDraft(userEmail.value)
+        if (userEmailValue.value && !redirectAttempted) {
+          const draftData = await checkForDraft(userEmailValue.value)
           
           // Get redirect path or use default
           let redirectTo = localStorage.getItem('authRedirectPath') || '/admissions/form'

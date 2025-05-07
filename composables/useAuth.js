@@ -1,5 +1,6 @@
 import { ref, onMounted } from 'vue'
 import { useSupabase } from './useSupabase'
+import { useEmailStore } from './useEmailStore'
 
 export function useAuth() {
   const user = ref(null)
@@ -9,6 +10,7 @@ export function useAuth() {
   
   // Get Supabase client from existing composable
   const { supabase } = useSupabase()
+  const { clearEmail } = useEmailStore()
   
   // Check if user is already logged in
   const checkUser = async () => {
@@ -88,6 +90,8 @@ export function useAuth() {
       })
       
       if (signOutError) throw signOutError
+      // Clear global email on logout
+      clearEmail()
       user.value = null
       console.log('User signed out successfully')
     } catch (err) {
@@ -98,7 +102,7 @@ export function useAuth() {
     }
   }
   
-  // Check if user has a draft application
+  // Check if user has a draft application and get email
   const checkForDraft = async (email) => {
     if (!email) {
       console.warn('checkForDraft called with no email address')
@@ -109,8 +113,8 @@ export function useAuth() {
     
     try {
       const { data, error } = await supabase
-        .from('admissions')  // Using the correct table name
-        .select('id, form_data, is_submitted')
+        .from('admissions')
+        .select('id, email, form_data, is_submitted')
         .eq('email', email)
         .single()
       
@@ -119,17 +123,25 @@ export function useAuth() {
         return null
       }
       
-      console.log('Draft check result:', data ? 
-        (data.is_submitted ? 'Found submitted application' : 'Found draft') : 
-        'No draft found')
+      // Log the found email for debugging
+      if (data) {
+        console.log('Found draft with email:', data.email || data.form_data?.email)
+        
+        // Return primary email from the data
+        return {
+          ...data,
+          primaryEmail: data.email || data.form_data?.email || email
+        }
+      }
       
-      return data && !data.is_submitted ? data : null
+      console.log('No draft found for email:', email)
+      return null
     } catch (err) {
       console.error('Failed to check for draft application:', err)
       return null
     }
   }
-  
+
   // New function to explicitly log the current user information
   const logCurrentUser = () => {
     if (user.value) {

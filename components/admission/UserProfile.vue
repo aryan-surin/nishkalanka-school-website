@@ -1,24 +1,12 @@
 <template>
   <div class="bg-white rounded-lg shadow p-4">
     <div class="flex items-center space-x-4">
-      <!-- User Avatar -->
-      <div v-if="user?.user_metadata?.avatar_url" class="flex-shrink-0">
-        <img 
-          :src="user.user_metadata.avatar_url" 
-          class="h-10 w-10 rounded-full"
-          :alt="user.user_metadata.full_name || 'User avatar'"
-        />
-      </div>
-      <div v-else class="flex-shrink-0 h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
-        <span class="text-primary font-semibold text-sm">{{ userInitials }}</span>
-      </div>
-      
-      <!-- User Info -->
+      <!-- User Email Info -->
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-gray-900 truncate">
-          {{ user?.user_metadata?.full_name || user?.email }}
+          Application Email
         </p>
-        <p class="text-xs text-gray-500 truncate">{{ user?.email }}</p>
+        <p class="text-xs text-gray-500 truncate">{{ storedEmail || userEmail }}</p>
       </div>
       
       <!-- Logout Button -->
@@ -38,7 +26,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
+import { useEmailStore } from '~/composables/useEmailStore';
 
 const props = defineProps({
   user: {
@@ -49,22 +38,20 @@ const props = defineProps({
 
 const emit = defineEmits(['logout']);
 
-// Get user initials for avatar fallback
-const userInitials = computed(() => {
-  if (props.user?.user_metadata?.full_name) {
-    return props.user.user_metadata.full_name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
-  }
-  
-  if (props.user?.email) {
-    return props.user.email[0].toUpperCase();
-  }
-  
-  return 'U';
+// Get globally stored email
+const { userEmail: storedEmail, initializeEmail } = useEmailStore();
+
+// Initialize stored email if needed
+onMounted(() => {
+  initializeEmail();
+});
+
+// Simplified - only extract email with fallback to props
+const userEmail = computed(() => {
+  return props.user?.email || 
+         props.user?.user_metadata?.email || 
+         props.user?.data?.email || 
+         'No email available';
 });
 
 // Handle logout
