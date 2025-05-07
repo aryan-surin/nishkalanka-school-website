@@ -50,11 +50,33 @@
       />
     </div>
 
-    <!-- Success Message -->
-    <div v-if="formSubmitted" class="mt-6 p-4 bg-green-100 text-green-700 rounded-md text-center">
-      <p class="font-bold">Application Submitted Successfully!</p>
-      <p class="mt-2">Your application has been received. We will contact you shortly with further instructions.</p>
-      <p class="mt-2">Reference Number: #{{ referenceNumber }}</p>
+    <!-- Success Message with View Option -->
+    <div v-if="formSubmitted" class="mt-6 p-6 bg-green-100 text-green-700 rounded-md">
+      <div class="text-center mb-4">
+        <p class="font-bold text-xl">Application Submitted Successfully!</p>
+        <p class="mt-2">Your application has been received. We will contact you shortly with further instructions.</p>
+        <p class="mt-2 font-semibold">Reference Number: #{{ referenceNumber }}</p>
+      </div>
+      
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <NuxtLink 
+          :to="`/admissions/view?ref=${referenceNumber}&email=${encodeURIComponent(formData.email)}`" 
+          class="w-full sm:w-auto px-6 py-3 bg-primary text-white rounded-md hover:bg-blue-700 transition text-center"
+        >
+          View Your Application
+        </NuxtLink>
+        
+        <button
+          @click="printApplication"
+          class="w-full sm:w-auto px-6 py-3 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition text-center"
+        >
+          Print Application
+        </button>
+      </div>
+      
+      <div class="mt-4 text-sm text-center text-gray-600">
+        <p>You can always view your application status by logging in with your email.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -81,7 +103,7 @@ const props = defineProps({
 });
 
 // Define events
-const emit = defineEmits(['form-updated', 'saving-status']);
+const emit = defineEmits(['form-updated', 'saving-status', 'submission-complete', 'submission-failed']);
 
 // Form steps configuration
 const steps = [
@@ -229,7 +251,7 @@ const submitForm = async () => {
     isSubmitting.value = true;
     
     // Save as submitted
-    await $fetch('/api/application-submit', {
+    const response = await $fetch('/api/application-submit', {
       method: 'POST',
       body: {
         email: formData.email || props.email,
@@ -240,9 +262,26 @@ const submitForm = async () => {
     // Generate a reference number
     referenceNumber.value = generateReferenceNumber();
     
+    // Create a submission summary for easy retrieval later
+    const submissionSummary = {
+      reference: referenceNumber.value,
+      email: formData.email,
+      fullName: formData.fullName,
+      submittedAt: new Date().toISOString()
+    };
+    
+    // Store submission details in localStorage for easier retrieval
+    localStorage.setItem('lastSubmission', JSON.stringify(submissionSummary));
+    
     // Show success message
     formSubmitted.value = true;
     isSubmitting.value = false;
+    
+    // Emit event to parent about submission completion
+    emit('submission-complete', {
+      success: true,
+      referenceNumber: referenceNumber.value
+    });
     
     // Scroll to success message
     setTimeout(() => {
@@ -255,34 +294,124 @@ const submitForm = async () => {
   } catch (error) {
     console.error('Error submitting application:', error);
     isSubmitting.value = false;
+    
+    // Show error message
+    errors.value = { 
+      submission: 'Failed to submit application. Please try again or contact support.'
+    };
+    
+    emit('submission-failed', { error: error.message });
   }
 };
 
-// Autosave functionality
-const triggerAutosave = () => {
-  // Cancel any existing timeout
-  if (autosaveTimeout.value) {
-    clearTimeout(autosaveTimeout.value);
+// Add method for printing the application
+const printApplication = () => {
+  // Create a print-friendly version
+  const printWindow = window.open('', '_blank');
+  
+  if (!printWindow) {
+    alert('Please allow pop-ups to print your application');
+    return;
   }
   
-  // Set new timeout (delay autosave by 2 seconds after last change)
-  autosaveTimeout.value = setTimeout(() => {
-    saveFormData();
-  }, 2000);
+  // Create formatted HTML content for printing
+  let printContent = `
+    <html>
+    <head>
+      <title>Admission Application - ${formData.fullName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+        h1 { color: #1a56db; text-align: center; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .section-title { font-size: 18px; font-weight: bold; color: #1a56db; margin-bottom: 10px; }
+        .field { margin-bottom: 10px; }
+        .label { font-weight: bold; display: inline-block; min-width: 200px; }
+        .ref-number { text-align: center; font-size: 16px; margin: 20px 0; font-weight: bold; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>Admission Application</h1>
+        <p class="ref-number">Reference Number: #${referenceNumber.value}</p>
+        <p>Submitted on: ${new Date().toLocaleDateString()}</p>
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Student Information</div>
+        <div class="field"><span class="label">Full Name:</span> ${formData.fullName || 'Not provided'}</div>
+        <div class="field"><span class="label">Date of Birth:</span> ${formData.dob || 'Not provided'}</div>
+        <div class="field"><span class="label">Gender:</span> ${formData.gender || 'Not provided'}</div>
+        <div class="field"><span class="label">Category:</span> ${formData.category || 'Not provided'}</div>
+        <div class="field"><span class="label">Religion:</span> ${formData.religion || 'Not provided'}</div>
+        <div class="field"><span class="label">Aadhar Number:</span> ${formData.aadharNo || 'Not provided'}</div>
+        <div class="field"><span class="label">Mobile:</span> ${formData.studentMobile || 'Not provided'}</div>
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Parent Information</div>
+        <div class="field"><span class="label">Father's Name:</span> ${formData.fatherName || 'Not provided'}</div>
+        <div class="field"><span class="label">Father's Occupation:</span> ${formData.fatherOccupation || 'Not provided'}</div>
+        <div class="field"><span class="label">Mother's Name:</span> ${formData.motherName || 'Not provided'}</div>
+        <div class="field"><span class="label">Mother's Occupation:</span> ${formData.motherOccupation || 'Not provided'}</div>
+        <div class="field"><span class="label">Annual Income:</span> ${formData.annualIncome || 'Not provided'}</div>
+        <div class="field"><span class="label">Parent Mobile:</span> ${formData.parentMobile || 'Not provided'}</div>
+        <div class="field"><span class="label">Address:</span> ${formData.address || 'Not provided'}</div>
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Documents Submitted</div>
+        ${getDocumentsListForPrint()}
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Additional Information</div>
+        <div class="field"><span class="label">Comments:</span> ${formData.comments || 'None'}</div>
+        <div class="field"><span class="label">Declaration:</span> ${formData.declaration ? 'Accepted' : 'Not accepted'}</div>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  printWindow.document.write(printContent);
+  printWindow.document.close();
+  
+  // Wait for content to load then print
+  setTimeout(() => {
+    printWindow.print();
+  }, 500);
 };
 
-// Save form data
-const saveFormData = async () => {
-  try {
-    // Get current time
-    lastSaveTime.value = new Date();
-    
-    // Emit form data for parent to handle saving
-    emit('form-updated', formData);
-  } catch (error) {
-    console.error('Error in autosave:', error);
-    emit('saving-status', 'Error saving your progress', true);
-  }
+// Helper function to generate document list for printing
+const getDocumentsListForPrint = () => {
+  if (!formData.documents) return '<div>No documents submitted</div>';
+  
+  let documentsList = '';
+  Object.keys(formData.documents).forEach(docType => {
+    if (formData.documents[docType]) {
+      const doc = formData.documents[docType];
+      const docName = doc.name || 'Document';
+      documentsList += `<div class="field"><span class="label">${getDocumentDisplayName(docType)}:</span> ${docName} (Uploaded)</div>`;
+    }
+  });
+  
+  return documentsList || '<div>No documents submitted</div>';
+};
+
+// Helper function to get display name for document types
+const getDocumentDisplayName = (docType) => {
+  const displayNames = {
+    markSheet: 'Mark Sheet',
+    admitCard: 'Admit Card',
+    registrationCert: 'Registration Certificate',
+    incomeCert: 'Income Certificate',
+    casteCert: 'Caste Certificate',
+    aadharCard: 'Aadhar Card',
+    bankPassbook: 'Bank Passbook',
+    photo: 'Passport Photo'
+  };
+  
+  return displayNames[docType] || docType;
 };
 
 // Load draft data on mount if available
@@ -369,6 +498,33 @@ watch(() => props.draftData, (newDraftData) => {
     populateFormFromDraft(newDraftData);
   }
 }, { deep: true });
+
+// Autosave functionality
+const triggerAutosave = () => {
+  // Cancel any existing timeout
+  if (autosaveTimeout.value) {
+    clearTimeout(autosaveTimeout.value);
+  }
+  
+  // Set new timeout (delay autosave by 2 seconds after last change)
+  autosaveTimeout.value = setTimeout(() => {
+    saveFormData();
+  }, 2000);
+};
+
+// Save form data
+const saveFormData = async () => {
+  try {
+    // Get current time
+    lastSaveTime.value = new Date();
+    
+    // Emit form data for parent to handle saving
+    emit('form-updated', formData);
+  } catch (error) {
+    console.error('Error in autosave:', error);
+    emit('saving-status', 'Error saving your progress', true);
+  }
+};
 
 // Expose component methods for parent component
 defineExpose({

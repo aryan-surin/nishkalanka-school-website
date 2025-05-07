@@ -29,7 +29,7 @@
         </div>
       </div>
       
-      <!-- Authentication Section - Replaced email verification with Google login -->
+      <!-- Authentication Section -->
       <div v-if="!isAuthenticated && !formSubmitted" class="max-w-lg mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 mb-8">
         <h2 class="text-xl font-bold text-primary mb-4">Sign in to Continue</h2>
         <p class="text-gray-600 mb-6">
@@ -40,42 +40,6 @@
         <div v-if="authError" class="bg-red-100 text-red-700 p-3 rounded-md mb-4">
           {{ authError }}
         </div>
-
-      <!-- <div v-if="!userEmail && !formSubmitted" class="max-w-lg mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 mb-8">
-        <h2 class="text-xl font-bold text-primary mb-4">Start Your Application</h2>
-        <p class="text-gray-600 mb-4">
-          Please enter your email address to begin the application process or continue your saved application.
-        </p>
-        
-        <div class="mb-4">
-          <label for="email" class="block text-gray-700 font-medium mb-2">Email Address*</label>
-          <input 
-            type="email" 
-            id="email"
-            v-model="emailInput"
-            @keyup.enter="verifyEmail"
-            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary"
-            :class="{'border-red-500': emailError}"
-            placeholder="your.email@example.com"
-          />
-          <p v-if="emailError" class="text-red-500 text-sm mt-1">{{ emailError }}</p>
-        </div>
-        
-        <button 
-          @click="verifyEmail" 
-          class="w-full px-4 py-2 bg-primary text-white font-medium rounded-md hover:bg-primary/90 transition"
-          :disabled="isVerifying"
-        >
-          <span v-if="isVerifying" class="flex items-center justify-center">
-            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            Checking...
-          </span>
-          <span v-else>Continue</span>
-        </button>
-      </div> -->
         
         <button 
           @click="loginWithGoogle"
@@ -104,8 +68,90 @@
         </p>
       </div>
       
-      <!-- Form Container - Now checks for authentication -->
-      <div v-if="isAuthenticated && !formSubmitted">
+      <!-- Submitted Application View -->
+      <div v-if="isAuthenticated && applicationStatus === 'submitted'" class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8 mb-8">
+        <div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-sm text-green-700">
+                Your application has been successfully submitted.
+                <span class="font-medium">Reference Number: #{{ submittedApplicationData.referenceNumber }}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- User Profile Section -->
+        <div class="mb-6">
+          <user-profile :user="user.value" @logout="handleLogout" />
+        </div>
+        
+        <!-- Application Details -->
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-primary mb-4 pb-2 border-b border-gray-200">Your Submitted Application</h2>
+          
+          <!-- Student Information -->
+          <div class="mb-6">
+            <h3 class="font-semibold text-lg text-gray-800 mb-2">Student Information</h3>
+            <div class="bg-gray-50 p-4 rounded-md grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><span class="font-medium">Name:</span> {{ submittedApplicationData.fullName }}</div>
+              <div><span class="font-medium">Date of Birth:</span> {{ submittedApplicationData.dob }}</div>
+              <div><span class="font-medium">Gender:</span> {{ submittedApplicationData.gender }}</div>
+              <div><span class="font-medium">Category:</span> {{ submittedApplicationData.category }}</div>
+              <div><span class="font-medium">Religion:</span> {{ submittedApplicationData.religion }}</div>
+              <div><span class="font-medium">Aadhar No:</span> {{ submittedApplicationData.aadharNo }}</div>
+            </div>
+          </div>
+          
+          <!-- Document Information -->
+          <div class="mb-6">
+            <h3 class="font-semibold text-lg text-gray-800 mb-2">Submitted Documents</h3>
+            <div class="bg-gray-50 p-4 rounded-md">
+              <div v-for="(doc, docType) in submittedApplicationData.documents" :key="docType" class="mb-2" v-if="doc">
+                <div class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span class="font-medium">{{ getDocumentDisplayName(docType) }}:</span>
+                  <span class="ml-2">{{ doc.name }}</span>
+                  <button 
+                    @click="viewDocument(doc)"
+                    class="ml-2 text-blue-600 hover:text-blue-800 text-sm"
+                    v-if="doc.url"
+                  >
+                    View
+                  </button>
+                </div>
+              </div>
+              <div v-if="!hasSubmittedDocuments" class="text-gray-500">No documents were submitted with this application.</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="flex flex-wrap justify-center gap-4">
+          <button 
+            @click="printApplication" 
+            class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition flex items-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print Application
+          </button>
+          <NuxtLink to="/" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition">
+            Return to Home
+          </NuxtLink>
+        </div>
+      </div>
+      
+      <!-- Draft Application Form -->
+      <div v-if="isAuthenticated && applicationStatus === 'draft' && !formSubmitted">
         <!-- User Profile Section -->
         <div class="max-w-4xl mx-auto mb-6">
           <user-profile :user="user.value" @logout="handleLogout" />
@@ -117,6 +163,7 @@
           :draft-data="draftData"
           @form-updated="handleFormUpdate"
           @saving-status="updateSavingStatus"
+          @submission-complete="handleSubmissionComplete"
         />
       </div>
       
@@ -142,12 +189,47 @@
           Return to Home
         </NuxtLink>
       </div>
+      
+      <!-- Document Preview Modal -->
+      <div v-if="showDocumentPreview" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+          <div class="p-4 border-b flex justify-between items-center">
+            <h3 class="font-medium text-lg">Document Preview</h3>
+            <button @click="showDocumentPreview = false" class="text-gray-500 hover:text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="p-4 flex-1 overflow-auto">
+            <div v-if="previewDocType === 'image'" class="flex justify-center">
+              <img :src="previewDocUrl" class="max-h-[70vh] object-contain" />
+            </div>
+            
+            <div v-else-if="previewDocType === 'pdf'" class="flex flex-col items-center h-full">
+              <iframe 
+                :src="previewDocUrl" 
+                class="w-full h-[70vh]" 
+                type="application/pdf"
+              ></iframe>
+            </div>
+          </div>
+          <div class="p-4 border-t flex justify-end gap-2">
+            <button 
+              @click="showDocumentPreview = false" 
+              class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-md transition"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch } from 'vue';
+import { ref, reactive, onMounted, watch, computed } from 'vue';
 import FormContainer from '~/components/admission/FormContainer.vue';
 import UserProfile from '~/components/admission/UserProfile.vue';
 import { useAuth } from '~/composables/useAuth';
@@ -185,6 +267,13 @@ const draftData = ref(null);
 const formContainer = ref(null);
 const isCheckingStatus = ref(false); // New state to track status check
 
+// Application status tracking
+const applicationStatus = ref('new'); // 'new', 'draft', 'submitted'
+const submittedApplicationData = reactive({});
+const showDocumentPreview = ref(false);
+const previewDocUrl = ref('');
+const previewDocType = ref(null);
+
 // Save timeout
 let saveTimeout = null;
 
@@ -215,7 +304,125 @@ const handleLogout = async () => {
   }
 };
 
-// Check application status when authenticated
+// Check if the application has any submitted documents
+const hasSubmittedDocuments = computed(() => {
+  if (!submittedApplicationData.documents) return false;
+  return Object.values(submittedApplicationData.documents).some(doc => !!doc);
+});
+
+// Helper function to get display name for document types
+const getDocumentDisplayName = (docType) => {
+  const displayNames = {
+    markSheet: 'Mark Sheet',
+    admitCard: 'Admit Card',
+    registrationCert: 'Registration Certificate',
+    incomeCert: 'Income Certificate',
+    casteCert: 'Caste Certificate',
+    aadharCard: 'Aadhar Card',
+    bankPassbook: 'Bank Passbook',
+    photo: 'Passport Photo'
+  };
+  
+  return displayNames[docType] || docType;
+};
+
+// Document preview functionality
+const viewDocument = (doc) => {
+  if (!doc || !doc.url) {
+    alert('Document preview not available');
+    return;
+  }
+  
+  previewDocUrl.value = doc.url;
+  
+  // Determine document type based on extension
+  if (doc.url.toLowerCase().endsWith('.pdf')) {
+    previewDocType.value = 'pdf';
+  } else if (doc.url.toLowerCase().match(/\.(jpe?g|png|gif)$/i)) {
+    previewDocType.value = 'image';
+  } else {
+    previewDocType.value = 'pdf'; // Default to PDF viewer
+  }
+  
+  showDocumentPreview.value = true;
+};
+
+// Print submitted application
+const printApplication = () => {
+  const printWindow = window.open('', '_blank');
+  
+  if (!printWindow) {
+    alert('Please allow pop-ups to print your application');
+    return;
+  }
+  
+  const data = submittedApplicationData;
+  
+  // Format document list for printing
+  const documentsList = data.documents ? 
+    Object.entries(data.documents)
+      .filter(([_, doc]) => doc)
+      .map(([type, doc]) => `<div><b>${getDocumentDisplayName(type)}:</b> ${doc.name}</div>`)
+      .join('') : 
+    '<div>No documents submitted</div>';
+  
+  const printContent = `
+    <html>
+    <head>
+      <title>Application - ${data.fullName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+        h1 { color: #1a56db; text-align: center; }
+        .section { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .section-title { font-size: 18px; font-weight: bold; color: #1a56db; margin-bottom: 10px; }
+        .field { margin-bottom: 8px; }
+        .ref { text-align: center; font-weight: bold; margin: 20px 0; }
+      </style>
+    </head>
+    <body>
+      <h1>Application Form</h1>
+      <p class="ref">Reference Number: #${data.referenceNumber || 'N/A'}</p>
+      
+      <div class="section">
+        <div class="section-title">Student Information</div>
+        <div class="field"><b>Name:</b> ${data.fullName || 'Not provided'}</div>
+        <div class="field"><b>Date of Birth:</b> ${data.dob || 'Not provided'}</div>
+        <div class="field"><b>Gender:</b> ${data.gender || 'Not provided'}</div>
+        <div class="field"><b>Category:</b> ${data.category || 'Not provided'}</div>
+        <div class="field"><b>Religion:</b> ${data.religion || 'Not provided'}</div>
+        <div class="field"><b>Aadhar Number:</b> ${data.aadharNo || 'Not provided'}</div>
+        <div class="field"><b>Mobile:</b> ${data.studentMobile || 'Not provided'}</div>
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Parent Information</div>
+        <div class="field"><b>Father's Name:</b> ${data.fatherName || 'Not provided'}</div>
+        <div class="field"><b>Father's Occupation:</b> ${data.fatherOccupation || 'Not provided'}</div>
+        <div class="field"><b>Mother's Name:</b> ${data.motherName || 'Not provided'}</div>
+        <div class="field"><b>Mother's Occupation:</b> ${data.motherOccupation || 'Not provided'}</div>
+        <div class="field"><b>Annual Income:</b> ${data.annualIncome || 'Not provided'}</div>
+        <div class="field"><b>Parent Mobile:</b> ${data.parentMobile || 'Not provided'}</div>
+        <div class="field"><b>Address:</b> ${data.address || 'Not provided'}</div>
+      </div>
+      
+      <div class="section">
+        <div class="section-title">Documents Submitted</div>
+        ${documentsList}
+      </div>
+    </body>
+    </html>
+  `;
+  
+  printWindow.document.write(printContent);
+  printWindow.document.close();
+  
+  // Wait for content to load then print
+  setTimeout(() => {
+    printWindow.print();
+  }, 500);
+};
+
+// Enhanced check for application status
 const checkApplicationStatus = async () => {
   try {
     isCheckingStatus.value = true;
@@ -229,13 +436,34 @@ const checkApplicationStatus = async () => {
     
     console.log('Application status response:', response);
     
-    if (response.status === 'draft') {
+    if (response.status === 'submitted') {
+      // Application is already submitted, load the submitted data
+      applicationStatus.value = 'submitted';
+      
+      // Fetch the submitted application data
+      const { data } = await $fetch('/api/view-application', {
+        method: 'POST',
+        body: { email: userEmail.value }
+      });
+      
+      if (data && data.form_data) {
+        // Populate the submitted application data
+        Object.assign(submittedApplicationData, data.form_data);
+        
+        // Add reference number to the data
+        submittedApplicationData.referenceNumber = data.reference_number || 'N/A';
+        console.log('Loaded submitted application data:', submittedApplicationData);
+      }
+    } 
+    else if (response.status === 'draft') {
       // Get draft data from the API
+      applicationStatus.value = 'draft';
+      
       const { data } = await $fetch('/api/application-draft', {
         method: 'POST',
         body: {
           email: userEmail.value,
-          action: 'get'
+          action: 'load'
         }
       });
       
@@ -246,8 +474,13 @@ const checkApplicationStatus = async () => {
         console.log('Document data in draft:', data.form_data.documents || 'No documents found');
         
         // Store draft data for the form
-        draftData.value = data.form_data;
+        draftData.value = data;
       }
+    } 
+    else {
+      // New application
+      applicationStatus.value = 'draft';
+      draftData.value = null;
     }
   } catch (error) {
     console.error('Error checking application status:', error);
@@ -299,6 +532,18 @@ const updateSavingStatus = (message, isError = false) => {
   if (!isError) {
     setTimeout(() => { savingStatus.value = ''; }, 3000);
   }
+};
+
+// Handle form submission complete
+const handleSubmissionComplete = (data) => {
+  formSubmitted.value = true;
+  referenceNumber.value = data.referenceNumber;
+  applicationStatus.value = 'submitted';
+  
+  // For immediate viewing without reloading
+  // Store basic info in submittedApplicationData
+  Object.assign(submittedApplicationData, formData);
+  submittedApplicationData.referenceNumber = referenceNumber.value;
 };
 
 // Debug helper for checking draft document data
