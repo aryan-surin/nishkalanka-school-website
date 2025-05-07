@@ -112,8 +112,8 @@
           <div class="mb-6">
             <h3 class="font-semibold text-lg text-gray-800 mb-2">Submitted Documents</h3>
             <div class="bg-gray-50 p-4 rounded-md">
-              <div v-for="(doc, docType) in submittedApplicationData.documents" :key="docType" class="mb-2" v-if="doc">
-                <div class="flex items-center">
+              <div v-for="(doc, docType) in submittedApplicationData.documents" :key="docType" class="mb-2">
+                <div v-if="doc" class="flex items-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -144,6 +144,17 @@
             </svg>
             Print Application
           </button>
+          
+          <button
+            @click="goBackToForm(1)"
+            class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition flex items-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            Preview & Edit
+          </button>
+          
           <NuxtLink to="/" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition">
             Return to Home
           </NuxtLink>
@@ -229,7 +240,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch, computed } from 'vue';
+import { ref, reactive, onMounted, watch, computed, nextTick } from 'vue';
 import FormContainer from '~/components/admission/FormContainer.vue';
 import UserProfile from '~/components/admission/UserProfile.vue';
 import { useAuth } from '~/composables/useAuth';
@@ -768,6 +779,80 @@ const verifyEmail = async () => {
   } finally {
     isVerifying.value = false;
   }
+};
+
+// Helper function to determine content type from URL
+const determineContentType = (url) => {
+  if (!url) return 'application/octet-stream';
+  
+  if (url.toLowerCase().endsWith('.pdf')) {
+    return 'application/pdf';
+  } else if (url.toLowerCase().match(/\.(jpe?g)$/i)) {
+    return 'image/jpeg';
+  } else if (url.toLowerCase().endsWith('.png')) {
+    return 'image/png';
+  }
+  
+  return 'application/octet-stream';
+};
+
+// Updated function to go back to form for editing with document preservation
+const goBackToForm = (stepIndex = 1) => {
+  // Change application status to draft mode
+  applicationStatus.value = 'draft';
+  
+  // Create a deep copy of the submitted application data
+  const formDataCopy = JSON.parse(JSON.stringify(submittedApplicationData));
+  
+  // Special handling for document references to ensure they're properly preserved
+  if (submittedApplicationData.documents) {
+    console.log('Preserving document references for form edit mode:', submittedApplicationData.documents);
+    
+    // Ensure documents object exists in the copy
+    if (!formDataCopy.documents) {
+      formDataCopy.documents = {};
+    }
+    
+    // Properly copy each document with its metadata intact
+    Object.keys(submittedApplicationData.documents).forEach(docType => {
+      const doc = submittedApplicationData.documents[docType];
+      if (doc) {
+        formDataCopy.documents[docType] = {
+          ...doc,
+          // Ensure these critical fields are present with proper types
+          name: doc.name || doc.originalName || 'Document',
+          url: doc.url,
+          storagePath: doc.storagePath || doc.fileName,
+          size: parseInt(doc.size) || 0,
+          type: doc.type || determineContentType(doc.url),
+          uploadedAt: doc.uploadedAt || new Date().toISOString()
+        };
+        console.log(`Restored document reference for ${docType}:`, formDataCopy.documents[docType]);
+      }
+    });
+  }
+  
+  // Populate the draft data from the prepared copy
+  draftData.value = {
+    form_data: formDataCopy
+  };
+  
+  // Make sure the form initializes with the correct step
+  nextTick(() => {
+    if (formContainer.value) {
+      // If the FormContainer component has the goBackToForm method, use it
+      if (typeof formContainer.value.goBackToForm === 'function') {
+        formContainer.value.goBackToForm(stepIndex);
+      } else {
+        // Fall back to accessing step directly if method not available
+        console.log('FormContainer.goBackToForm method not found, setting step directly');
+        formContainer.value.currentStep = stepIndex;
+      }
+    }
+  });
+  
+  // Scroll to top for better UX
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 </script>
 

@@ -36,6 +36,7 @@
       :reference-number="referenceNumber"
       :form-data="formData"
       @print="printApplication"
+      @back-to-form="goBackToForm"
     />
   </div>
 </template>
@@ -142,6 +143,18 @@ const submitForm = async () => {
   await handleSubmit();
 };
 
+// Add a function to go back to form
+const goBackToForm = (stepIndex) => {
+  // Set form as not submitted to hide success message
+  formSubmitted.value = false;
+  
+  // Go to the specified step (StudentInfoForm)
+  currentStep.value = stepIndex;
+  
+  // Scroll to top for better UX
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 // Load draft data on mount if available
 onMounted(() => {
   // Initialize with email
@@ -171,7 +184,9 @@ watch(() => props.draftData, (newDraftData) => {
 defineExpose({
   nextStep,
   prevStep,
-  submitForm
+  submitForm,
+  goBackToForm,
+  currentStep // Expose currentStep directly as well
 });
 </script>
 
