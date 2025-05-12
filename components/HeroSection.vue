@@ -1,7 +1,7 @@
 <template>
   <div class="hero-section relative overflow-hidden">
     <!-- Background with stronger gradient overlay -->
-    <div class="absolute inset-0 bg-gradient-to-r from-primary/95 to-primary/85 z-10"></div>
+    <div class="absolute inset-0 bg-gradient-to-r"></div>
     
     <!-- DaisyUI Carousel implementation -->
     <div class="absolute inset-0 z-0">

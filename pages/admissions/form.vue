@@ -848,8 +848,13 @@ const goBackToForm = (stepIndex = 1) => {
         console.log('FormContainer.goBackToForm method not found, setting step directly');
         formContainer.value.currentStep = stepIndex;
       }
+    } else {
+      console.warn('FormContainer reference not found - cannot navigate to specific step');
     }
   });
+  
+  // Log the transition for debugging purposes
+  console.log(`Transitioning from submitted view back to edit mode, targeting step ${stepIndex}`);
   
   // Scroll to top for better UX
   window.scrollTo({ top: 0, behavior: 'smooth' });
