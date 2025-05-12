@@ -31,6 +31,9 @@ export default defineEventHandler(async (event) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     console.log(`API: ${action} request for email: ${email}${draftId ? ', draft ID: ' + draftId : ''}`);
     
+    // If you have any bucket references, ensure they use the correct name
+    const bucketName = 'application-documents';
+
     // Handle different actions
     if (action === 'save') {
       // Save draft logic

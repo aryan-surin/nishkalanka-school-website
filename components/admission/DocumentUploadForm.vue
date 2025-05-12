@@ -560,8 +560,9 @@ const recoverMissingDocuments = async () => {
   if (!props.formData.email) return;
   
   try {
-    // Get project URL from your environment or hardcode if needed
-    const projectUrl = 'https://trrlwmmwyteewrqvkcud.supabase.co';
+    // Use environment variable for Supabase URL
+    const projectUrl = process.env.SUPABASE_URL || 'https://trrlwmmwyteewrqvkcud.supabase.co';
+    const bucketName = 'application-documents'; // Match your environment variable
     
     // List all documents that might have been uploaded by this user
     documents.forEach(doc => {
@@ -569,14 +570,15 @@ const recoverMissingDocuments = async () => {
       
       // Check if we're missing this document
       if (props.formData.documents && !props.formData.documents[docId]) {
-        // Try to construct a path based on email + document type
-        const possiblePath = `applications/${props.formData.email}/${docId}/`;
-        const possibleUrl = `${projectUrl}/storage/v1/object/public/application-documents/${possiblePath}`;
+        // Updated path format to match what the server uses
+        const sanitizedEmail = props.formData.email.replace(/[^\w.-]/g, '_');
+        const possiblePath = `${sanitizedEmail}/${docId}/`;
+        const possibleUrl = `${projectUrl}/storage/v1/object/public/${bucketName}/${possiblePath}`;
         
         console.log(`Attempting to recover document ${docId} from ${possibleUrl}`);
         
         // Check if there are any matching files
-        fetch(`${projectUrl}/storage/v1/object/list/application-documents/${possiblePath}`, {
+        fetch(`${projectUrl}/storage/v1/object/list/${bucketName}/${possiblePath}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json'
@@ -587,7 +589,7 @@ const recoverMissingDocuments = async () => {
           if (data.files && data.files.length > 0) {
             // Use the most recent file
             const latestFile = data.files[data.files.length - 1];
-            const fileUrl = `${projectUrl}/storage/v1/object/public/application-documents/${latestFile.name}`;
+            const fileUrl = `${projectUrl}/storage/v1/object/public/${bucketName}/${latestFile.name}`;
             
             // Recover the document metadata
             uploads[docId] = {
