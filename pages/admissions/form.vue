@@ -79,7 +79,7 @@
             </div>
             <div class="ml-3">
               <p class="text-sm text-green-700">
-                Your application has been successfully submitted.
+                Your application has been successfully submitted and payment received.
                 <span class="font-medium">Reference Number: #{{ submittedApplicationData.referenceNumber }}</span>
               </p>
             </div>
@@ -89,6 +89,17 @@
         <!-- User Profile Section -->
         <div class="mb-6">
           <user-profile :user="user.value" @logout="handleLogout" />
+        </div>
+        
+        <!-- Payment Information -->
+        <div v-if="submittedApplicationData.payment" class="mb-6">
+          <h3 class="font-semibold text-lg text-gray-800 mb-2">Payment Information</h3>
+          <div class="bg-gray-50 p-4 rounded-md grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><span class="font-medium">Payment ID:</span> {{ submittedApplicationData.payment.payment_id }}</div>
+            <div><span class="font-medium">Amount:</span> ₹{{ submittedApplicationData.payment.amount }}</div>
+            <div><span class="font-medium">Status:</span> <span class="text-green-600 font-medium">Paid</span></div>
+            <div><span class="font-medium">Date:</span> {{ formatDate(submittedApplicationData.payment.payment_date) }}</div>
+          </div>
         </div>
         
         <!-- Application Details -->
@@ -463,6 +474,12 @@ const checkApplicationStatus = async () => {
         
         // Add reference number to the data
         submittedApplicationData.referenceNumber = data.reference_number || 'N/A';
+        
+        // Add payment info if available
+        if (data.payment) {
+          submittedApplicationData.payment = data.payment;
+        }
+        
         console.log('Loaded submitted application data:', submittedApplicationData);
       }
     } 
@@ -858,6 +875,24 @@ const goBackToForm = (stepIndex = 1) => {
   
   // Scroll to top for better UX
   window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// Add a date formatter function
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch (e) {
+    return dateString;
+  }
 };
 </script>
 

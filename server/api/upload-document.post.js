@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
     
     // Get Supabase client using SERVICE_ROLE key for uploads
     const supabaseUrl = process.env.SUPABASE_URL || 'https://trrlwmmwyteewrqvkcud.supabase.co';
-    const supabaseServiceKey = process.env.SUPABASE_KEY; // SERVICE_ROLE key
+    const supabaseServiceKey = config.supabaseServiceKey || process.env.SUPABASE_KEY; // Use config first, fall back to env var
     
     if (!supabaseServiceKey) {
       console.error('Missing service role key for upload');

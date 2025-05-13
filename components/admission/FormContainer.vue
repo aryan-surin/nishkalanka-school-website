@@ -26,7 +26,7 @@
         :is-valid="isStepValid"
         @prev-step="prevStep"
         @next-step="nextStep"
-        @submit-form="submitForm"
+        @proceed-to-payment="initiatePayment"
       />
     </div>
 
@@ -38,6 +38,32 @@
       @print="printApplication"
       @back-to-form="goBackToForm"
     />
+    
+    <!-- Payment Error Message -->
+    <div v-if="paymentError" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">Payment Error</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>{{ paymentError }}</p>
+          </div>
+          <div class="mt-4">
+            <button 
+              type="button" 
+              class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-100"
+              @click="paymentError = null"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -56,6 +82,7 @@ import { useFormSubmission } from './composables/useFormSubmission';
 import { useFormValidation } from './composables/useFormValidation';
 import { usePrintService } from './composables/usePrintService';
 import { useFormDraft } from './composables/useFormDraft';
+import { useRazorpay } from './composables/useRazorpay';
 
 // Accept email and draft data props
 const props = defineProps({
@@ -90,6 +117,10 @@ const formSubmitted = ref(false);
 const referenceNumber = ref('');
 const errors = ref({});
 
+// Payment state
+const paymentError = ref(null);
+const isProcessingPayment = ref(false);
+
 // Document validation state
 const documentsValid = ref(false);
 
@@ -111,6 +142,11 @@ const {
   submitForm: handleSubmit,
   generateReferenceNumber 
 } = useFormSubmission(formData, isSubmitting, errors, formSubmitted, referenceNumber, emit);
+
+// Set up Razorpay payment handling
+const {
+  initiateRazorpayPayment,
+} = useRazorpay(formData, isProcessingPayment);
 
 // Set up print service
 const { printApplication } = usePrintService(formData, referenceNumber);
@@ -135,6 +171,33 @@ const prevStep = () => {
   if (currentStep.value > 0) {
     currentStep.value--;
     triggerAutosave();
+  }
+};
+
+// Initiate payment process
+const initiatePayment = async () => {
+  try {
+    isSubmitting.value = true;
+    paymentError.value = null;
+    
+    // Generate reference number for the application first
+    const generatedRefNumber = generateReferenceNumber();
+    referenceNumber.value = generatedRefNumber;
+    
+    // Start Razorpay payment flow
+    const paymentResult = await initiateRazorpayPayment(generatedRefNumber);
+    
+    if (paymentResult.success) {
+      // If payment is successful, proceed with submission
+      await handleSubmit();
+    } else {
+      paymentError.value = paymentResult.message || 'Payment failed. Please try again.';
+    }
+  } catch (error) {
+    console.error('Payment error:', error);
+    paymentError.value = error.message || 'An unexpected error occurred during payment.';
+  } finally {
+    isSubmitting.value = false;
   }
 };
 

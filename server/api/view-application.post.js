@@ -2,66 +2,103 @@ import { createClient } from '@supabase/supabase-js';
 
 export default defineEventHandler(async (event) => {
   try {
-    const body = await readBody(event);
-    const { email, referenceNumber } = body;
+    const { email } = await readBody(event);
     
     if (!email) {
+      return { 
+        success: false, 
+        message: 'Email is required' 
+      };
+    }
+
+    // Get Supabase client
+    const config = useRuntimeConfig();
+    const supabaseUrl = config.supabaseUrl;
+    const supabaseServiceKey = config.supabaseServiceKey || config.supabaseKey;
+    
+    if (!supabaseUrl || !supabaseServiceKey) {
       return {
         success: false,
-        message: "Email is required to view an application"
+        message: 'Database configuration error'
       };
     }
     
-    // Initialize Supabase client
-    const config = useRuntimeConfig();
     const supabase = createClient(
-      config.supabaseUrl,
-      config.supabaseServiceKey || config.supabaseKey
+      supabaseUrl,
+      supabaseServiceKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
     );
     
-    console.log(`Fetching application for email: ${email}, reference: ${referenceNumber || 'Not provided'}`);
-    
-    // Query to find application
-    let query = supabase.from('admissions')
+    // Fetch application data
+    const { data: applicationData, error: applicationError } = await supabase
+      .from('admission_applications')
       .select('*')
-      .eq('email', email);
-    
-    // If reference number provided, use it to narrow down
-    if (referenceNumber) {
-      query = query.eq('reference_number', referenceNumber);
-    }
-    
-    // Usually get the most recently submitted/updated one
-    query = query.order('updated_at', { ascending: false });
-    
-    const { data, error } = await query.maybeSingle();
-    
-    if (error) {
-      console.error('Error fetching application:', error);
+      .eq('email', email)
+      .single();
+      
+    if (applicationError) {
       return {
         success: false,
-        message: `Error fetching application: ${error.message}`
+        message: 'Error retrieving application',
+        error: applicationError.message
       };
     }
     
-    if (!data) {
+    if (!applicationData) {
       return {
         success: false,
-        message: "No application found for this email"
+        message: 'Application not found'
       };
     }
     
-    // Return the application data
+    // Fetch payment information if available
+    let paymentData = null;
+    if (applicationData.payment_id) {
+      const { data: payment, error: paymentError } = await supabase
+        .from('admission_payments')
+        .select('*')
+        .eq('payment_id', applicationData.payment_id)
+        .single();
+        
+      if (!paymentError && payment) {
+        paymentData = payment;
+      }
+    }
+    
+    // If no specific payment record found, try to find by email
+    if (!paymentData) {
+      const { data: payments, error: paymentsError } = await supabase
+        .from('admission_payments')
+        .select('*')
+        .eq('email', email)
+        .eq('status', 'completed')
+        .order('payment_date', { ascending: false })
+        .limit(1);
+        
+      if (!paymentsError && payments && payments.length > 0) {
+        paymentData = payments[0];
+      }
+    }
+    
+    // Return application with payment data
     return {
       success: true,
-      data
+      data: {
+        ...applicationData,
+        payment: paymentData
+      }
     };
-    
   } catch (error) {
-    console.error('Error in view-application API:', error);
+    console.error('Error retrieving application:', error);
     return {
       success: false,
-      message: `Server error: ${error.message}`
+      message: 'Server error retrieving application',
+      error: error.message
     };
   }
 });
