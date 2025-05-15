@@ -34,12 +34,14 @@ export default defineEventHandler(async (event) => {
       }
     );
     
-    // Fetch application data
+    // Fetch application data - FIXED TABLE NAME FROM admission_applications TO admissions
     const { data: applicationData, error: applicationError } = await supabase
-      .from('admission_applications')
+      .from('admissions')  // CORRECT TABLE NAME
       .select('*')
       .eq('email', email)
-      .single();
+      .order('created_at', { ascending: false })  // Changed from submitted_at to created_at as safer option
+      .limit(1)
+      .maybeSingle();
       
     if (applicationError) {
       return {
@@ -63,7 +65,7 @@ export default defineEventHandler(async (event) => {
         .from('admission_payments')
         .select('*')
         .eq('payment_id', applicationData.payment_id)
-        .single();
+        .maybeSingle();
         
       if (!paymentError && payment) {
         paymentData = payment;

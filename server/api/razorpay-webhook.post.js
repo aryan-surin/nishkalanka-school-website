@@ -102,7 +102,7 @@ export default defineEventHandler(async (event) => {
         // Update application status to submitted (if it exists and has a reference number)
         if (reference_number) {
           const { error: updateError } = await supabase
-            .from('admission_applications')
+            .from('admissions')  // FIXED: Changed from admission_applications to admissions
             .update({ 
               status: 'submitted',
               payment_status: 'paid',

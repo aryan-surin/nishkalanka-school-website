@@ -462,25 +462,31 @@ const checkApplicationStatus = async () => {
       // Application is already submitted, load the submitted data
       applicationStatus.value = 'submitted';
       
-      // Fetch the submitted application data
-      const { data } = await $fetch('/api/view-application', {
-        method: 'POST',
-        body: { email: userEmail.value }
-      });
-      
-      if (data && data.form_data) {
-        // Populate the submitted application data
-        Object.assign(submittedApplicationData, data.form_data);
+      try {
+        // Use our updated view-application endpoint with the correct table name
+        const result = await $fetch('/api/view-application', {
+          method: 'POST',
+          body: { email: userEmail.value }
+        });
         
-        // Add reference number to the data
-        submittedApplicationData.referenceNumber = data.reference_number || 'N/A';
-        
-        // Add payment info if available
-        if (data.payment) {
-          submittedApplicationData.payment = data.payment;
+        if (result.success && result.data) {
+          // Populate the submitted application data
+          Object.assign(submittedApplicationData, result.data.form_data);
+          
+          // Add reference number to the data
+          submittedApplicationData.referenceNumber = result.data.reference_number || 'N/A';
+          
+          // Add payment info if available
+          if (result.data.payment) {
+            submittedApplicationData.payment = result.data.payment;
+          }
+          
+          console.log('Loaded submitted application data:', submittedApplicationData);
+        } else {
+          console.error('Failed to load application data:', result.message || 'Unknown error');
         }
-        
-        console.log('Loaded submitted application data:', submittedApplicationData);
+      } catch (dataError) {
+        console.error('Error fetching application data:', dataError);
       }
     } 
     else if (response.status === 'draft') {
