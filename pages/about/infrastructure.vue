@@ -64,22 +64,22 @@
             </div> -->
             
             <!-- Library -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-              <img src="/images/library.jpg" alt="Library" class="w-full h-48 object-cover" 
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+              <img src="/images/NS4.jpg" alt="Library" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS1.jpg'; this.onerror=null;" />
               <div class="p-6">
                 <h4 class="text-xl font-bold text-primary mb-3">Library & Resource Center</h4>
                 <ul class="list-disc pl-5 space-y-2 text-gray-700">
                   <li>Extensive collection of books and reference materials</li>
-                  <li>Digital library with online research resources</li>
+                  <li>Digital NS4 with online research resources</li>
                   <li>Quiet study areas and reading rooms</li>
                   <li>Regular book fairs and literary events</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
             
             <!-- Digital Learning -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/computer-lab.jpg" alt="Digital Learning" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS4.jpg'; this.onerror=null;" />
               <div class="p-6">
@@ -91,7 +91,7 @@
                   <li>Learning management system for students and parents</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
           </div>
           
           <h3 class="text-2xl font-bold text-primary mb-6">Sports & Recreation</h3>
@@ -113,7 +113,7 @@
             </div>
             
             <!-- Auditorium -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/annual-meet/annual12.jpg" alt="Auditorium" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS3.jpg'; this.onerror=null;" />
               <div class="p-6">
@@ -125,14 +125,14 @@
                   <li>Art and craft rooms</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
           </div>
           
           <h3 class="text-2xl font-bold text-primary mb-6">Student Welfare</h3>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- Medical Facilities -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/NS3.jpg" alt="Medical Center" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS1.jpg'; this.onerror=null;" />
               <div class="p-6">
@@ -144,10 +144,10 @@
                   <li>First-aid training for staff</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
             
             <!-- Cafeteria -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- <div class="bg-white rounded-lg shadow-lg overflow-hidden">
               <img src="/images/NS1.jpg" alt="Cafeteria" class="w-full h-48 object-cover" 
                    onerror="this.src='/images/NS4.jpg'; this.onerror=null;" />
               <div class="p-6">
@@ -159,7 +159,7 @@
                   <li>Special dietary options available</li>
                 </ul>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
         

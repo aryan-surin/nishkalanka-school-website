@@ -16,8 +16,7 @@
       <div class="max-w-4xl mx-auto">
         <div class="flex flex-col md:flex-row gap-8 items-start mb-12">
           <div class="md:w-1/3">
-            <img src="/images/principal.jpg" alt="School Principal" class="rounded-lg shadow-lg w-full h-auto object-cover mb-4" 
-                 onerror="this.src='/images/NS1.jpg'; this.onerror=null;" />
+            <img src="/images/principal.jpg" alt="School Principal" class="rounded-lg shadow-lg w-full h-auto object-cover mb-4" />
             <div class="bg-primary/5 p-4 rounded-lg">
               <h3 class="font-bold text-primary mb-2">{{ contactInfo.principal.name }}</h3>
               <p class="text-gray-700 text-sm">{{ contactInfo.principal.title }}, Nishkalanka Mata English School</p>

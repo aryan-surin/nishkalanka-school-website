@@ -43,7 +43,7 @@ const featuredImages = [
     description: 'Technology-enabled learning environments'
   },
   {
-    src: '/images/library.jpg',
+    src: '/images/NS4.jpg',
     alt: 'School Library',
     title: 'Library',
     description: 'Extensive collection of books and resources'

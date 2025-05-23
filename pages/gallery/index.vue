@@ -146,18 +146,10 @@ const galleryImages = ref([
   },
   { 
     id: 7, 
-    src: '/images/library.jpg', 
+    src: '/images/NS4.jpg', 
     alt: 'School Library',
     title: 'Library', 
     description: 'A vast collection of books and digital resources',
-    category: 'academic'
-  },
-  { 
-    id: 8, 
-    src: '/images/computer-lab.jpg', 
-    alt: 'Computer Laboratory',
-    title: 'Computer Lab', 
-    description: 'Students learning digital skills and programming',
     category: 'academic'
   },
   

@@ -12,7 +12,7 @@
       <!-- Facilities Gallery -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <!-- Computer Lab -->
-        <div class="group relative overflow-hidden rounded-lg shadow-md">
+        <!-- <div class="group relative overflow-hidden rounded-lg shadow-md">
           <img src="/images/computer-lab.jpg" alt="Computer Lab" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
           <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div class="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -21,7 +21,7 @@
               State-of-the-art computer laboratory with high-speed internet access and the latest software for digital learning.
             </p>
           </div>
-        </div>
+        </div> -->
         
         <!-- Science Lab -->
         <!-- <div class="group relative overflow-hidden rounded-lg shadow-md">
@@ -37,7 +37,7 @@
         
         <!-- Library -->
         <div class="group relative overflow-hidden rounded-lg shadow-md">
-          <img src="/images/library.jpg" alt="Library" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
+          <img src="/images/NS4.jpg" alt="Library" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
           <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div class="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
             <h3 class="font-bold text-xl mb-2">Library</h3>
