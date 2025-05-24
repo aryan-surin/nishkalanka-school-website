@@ -79,7 +79,7 @@
             </div>
             <div class="ml-3">
               <p class="text-sm text-green-700">
-                Your application has been successfully submitted and payment received.
+                Your application has been submitted. The school will review your application and update the status once a decision is made. You will be contacted by the school if your application is accepted.<br>
                 <span class="font-medium">Reference Number: #{{ submittedApplicationData.referenceNumber }}</span>
               </p>
             </div>

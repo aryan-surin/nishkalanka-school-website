@@ -2,7 +2,7 @@
   <div class="mt-6 p-6 bg-green-100 text-green-700 rounded-md">
     <div class="text-center mb-4">
       <p class="font-bold text-xl">Application Submitted Successfully!</p>
-      <p class="mt-2">Your application has been received. We will contact you shortly with further instructions.</p>
+      <p class="mt-2">Your application has been submitted. The school will review your application and will contact you once a decision on acceptance has been made. Your application status will be updated accordingly.</p>
       <p class="mt-2 font-semibold">Reference Number: #{{ referenceNumber }}</p>
     </div>
     
