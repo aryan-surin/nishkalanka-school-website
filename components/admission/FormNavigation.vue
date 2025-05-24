@@ -36,7 +36,7 @@
         <button 
           v-else
           type="button"
-          @click="$emit('proceed-to-payment')"
+          @click="$emit('show-upi-payment')"
           :disabled="!isValid || isSubmitting"
           class="responsive-button primary-button submit-button"
         >
@@ -69,7 +69,7 @@ const props = defineProps({
   }
 });
 
-defineEmits(['prev-step', 'next-step', 'proceed-to-payment']);
+defineEmits(['prev-step', 'next-step', 'show-upi-payment']);
 
 // Set appropriate text for the next button based on current step
 const nextButtonText = computed(() => {

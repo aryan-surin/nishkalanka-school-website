@@ -2,12 +2,13 @@
   <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8">
     <!-- Form Steps Indicator -->
     <form-steps-indicator 
+      v-if="!showUpiPaymentScreen"
       :steps="steps" 
       :current-step="currentStep" 
     />
 
     <!-- Current Step Content -->
-    <div>
+    <div v-if="!showUpiPaymentScreen">
       <component 
         :is="currentStepComponent" 
         :errors="errors"
@@ -17,8 +18,17 @@
       />
     </div>
 
+    <!-- UPI Payment Screen -->
+    <div v-if="showUpiPaymentScreen">
+      <upi-payment 
+        :formData="formData"
+        @payment-proof-submitted="handlePaymentProofSubmitted"
+        @upload-error="handleUpiUploadError"
+      />
+    </div>
+
     <!-- Navigation Buttons -->
-    <div class="navigation-wrapper">
+    <div class="navigation-wrapper" v-if="!showUpiPaymentScreen">
       <form-navigation
         :current-step="currentStep"
         :total-steps="steps.length"
@@ -26,7 +36,7 @@
         :is-valid="isStepValid"
         @prev-step="prevStep"
         @next-step="nextStep"
-        @proceed-to-payment="initiatePayment"
+        @show-upi-payment="handleShowUpiPayment"
       />
     </div>
 
@@ -64,6 +74,30 @@
         </div>
       </div>
     </div>
+    <div v-if="upiUploadError" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">UPI Screenshot Upload Error</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>{{ upiUploadError }}</p>
+          </div>
+          <div class="mt-4">
+            <button 
+              type="button" 
+              class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-100"
+              @click="upiUploadError = null"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -77,12 +111,13 @@ import StudentInfoForm from './StudentInfoForm.vue';
 import ParentInfoForm from './ParentInfoForm.vue';
 import DocumentUploadForm from './DocumentUploadForm.vue';
 import AdditionalInfoForm from './AdditionalInfoForm.vue';
+import UpiPayment from './UpiPayment.vue'; // Import UpiPayment component
 import { useFormData } from './composables/useFormData';
 import { useFormSubmission } from './composables/useFormSubmission';
 import { useFormValidation } from './composables/useFormValidation';
 import { usePrintService } from './composables/usePrintService';
 import { useFormDraft } from './composables/useFormDraft';
-import { useRazorpay } from './composables/useRazorpay';
+// import { useRazorpay } from './composables/useRazorpay'; // Comment out or remove if not using Razorpay
 
 // Accept email and draft data props
 const props = defineProps({
@@ -110,6 +145,8 @@ const steps = [
 
 // Track current form step
 const currentStep = ref(0);
+const showUpiPaymentScreen = ref(false); // New state for UPI screen
+const upiUploadError = ref(null); // New state for UPI upload errors
 
 // Form submission state
 const isSubmitting = ref(false);
@@ -143,10 +180,10 @@ const {
   generateReferenceNumber 
 } = useFormSubmission(formData, isSubmitting, errors, formSubmitted, referenceNumber, emit);
 
-// Set up Razorpay payment handling
-const {
-  initiateRazorpayPayment,
-} = useRazorpay(formData, isProcessingPayment);
+// Set up Razorpay payment handling - Comment out or remove if not using Razorpay
+// const {
+//   initiateRazorpayPayment,
+// } = useRazorpay(formData, isProcessingPayment);
 
 // Set up print service
 const { printApplication } = usePrintService(formData, referenceNumber);
@@ -156,6 +193,9 @@ const { populateFormFromDraft } = useFormDraft(formData);
 
 // Get current step component
 const currentStepComponent = computed(() => {
+  if (showUpiPaymentScreen.value) {
+    return null; // Or some placeholder if needed, but UpiPayment component will be shown
+  }
   return steps[currentStep.value].component;
 });
 
@@ -174,31 +214,69 @@ const prevStep = () => {
   }
 };
 
-// Initiate payment process
-const initiatePayment = async () => {
+// Handle showing the UPI payment screen
+const handleShowUpiPayment = () => {
+  // Potentially generate reference number here if not already done
+  if (!referenceNumber.value) {
+    referenceNumber.value = generateReferenceNumber();
+    // Update formData with the reference number if it's stored there
+    updateFormData('applicationReference', referenceNumber.value); 
+  }
+  showUpiPaymentScreen.value = true;
+  paymentError.value = null; // Clear any previous payment errors
+};
+
+// Handle payment proof submission from UpiPayment component
+const handlePaymentProofSubmitted = async (proofDetails) => {
+  console.log('Payment proof submitted:', proofDetails);
+  isSubmitting.value = true;
+  // Update formData with payment proof details
+  updateFormData('paymentProof', {
+    screenshotPath: proofDetails.screenshotPath,
+    screenshotUrl: proofDetails.screenshotUrl,
+    fileName: proofDetails.fileName,
+    fileSize: proofDetails.fileSize,
+    fileType: proofDetails.fileType,
+    paymentVerified: false, // Add a flag for manual verification
+    paymentMode: 'UPI'
+  });
+
+  // Add payment details to the main formData object if not already structured
+  formData.paymentDetails = {
+    ...(formData.paymentDetails || {}),
+    mode: 'UPI',
+    status: 'Pending Verification', // Initial status
+    transactionId: null, // User might provide this later or not at all with QR
+    screenshotPath: proofDetails.screenshotPath,
+    screenshotUrl: proofDetails.screenshotUrl,
+    uploadedAt: new Date().toISOString()
+  };
+
+  // Proceed with final form submission
   try {
-    isSubmitting.value = true;
-    paymentError.value = null;
-    
-    // Generate reference number for the application first
-    const generatedRefNumber = generateReferenceNumber();
-    referenceNumber.value = generatedRefNumber;
-    
-    // Start Razorpay payment flow
-    const paymentResult = await initiateRazorpayPayment(generatedRefNumber);
-    
-    if (paymentResult.success) {
-      // If payment is successful, proceed with submission
-      await handleSubmit();
-    } else {
-      paymentError.value = paymentResult.message || 'Payment failed. Please try again.';
-    }
+    await handleSubmit(); // This is your existing submission logic
+    // formSubmitted.value will be set to true by handleSubmit on success
   } catch (error) {
-    console.error('Payment error:', error);
-    paymentError.value = error.message || 'An unexpected error occurred during payment.';
+    console.error('Final submission error after UPI proof:', error);
+    // errors.value might be populated by handleSubmit
+    // Or set a general submission error
+    paymentError.value = 'Failed to submit application after uploading proof. Please try again or contact support.';
   } finally {
     isSubmitting.value = false;
   }
+};
+
+const handleUpiUploadError = (errorMessage) => {
+  upiUploadError.value = errorMessage;
+  isSubmitting.value = false; // Ensure isSubmitting is reset if upload fails before final submission
+};
+
+// Initiate payment process (original Razorpay, now for UPI)
+const initiatePayment = async () => {
+  // This function is now effectively replaced by handleShowUpiPayment for the UPI flow
+  // If you need to keep Razorpay as an option, you'd need more complex logic here.
+  // For now, we assume UPI is the only path when 'Proceed to Payment' is clicked.
+  handleShowUpiPayment();
 };
 
 // Submit form wrapper
