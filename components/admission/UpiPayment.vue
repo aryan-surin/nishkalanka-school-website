@@ -52,10 +52,17 @@
 <script setup>
 import { ref } from 'vue';
 
+const props = defineProps({
+  formData: {
+    type: Object,
+    required: true
+  }
+});
+
 const emit = defineEmits(['payment-proof-submitted', 'upload-error']);
 
 const selectedFile = ref(null);
-const isUploading = ref(false); // Will be used later for actual upload logic
+const isUploading = ref(false);
 const fileError = ref('');
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
@@ -83,18 +90,54 @@ const handleFileChange = (event) => {
   selectedFile.value = file;
 };
 
-const submitPaymentProof = () => {
+const submitPaymentProof = async () => {
   if (!selectedFile.value || fileError.value) return;
-  // Placeholder for actual submission logic
-  console.log('Submitting payment proof:', selectedFile.value);
-  // For now, we just emit an event. Later, this will handle the upload.
-  emit('payment-proof-submitted', {
-    fileName: selectedFile.value.name,
-    fileSize: selectedFile.value.size,
-    fileType: selectedFile.value.type,
-    // actual file object for parent to handle, or upload here directly
-    file: selectedFile.value 
-  }); 
+  
+  try {
+    isUploading.value = true;
+    
+    // Convert file to base64 for API transmission
+    const fileReader = new FileReader();
+    const base64Promise = new Promise((resolve, reject) => {
+      fileReader.onload = () => resolve(fileReader.result);
+      fileReader.onerror = (error) => reject(error);
+      fileReader.readAsDataURL(selectedFile.value);
+    });
+    
+    const base64File = await base64Promise;
+    
+    // Upload to Supabase via API
+    const response = await $fetch('/api/upload-payment-proof', {
+      method: 'POST',
+      body: {
+        file: base64File,
+        email: props.formData.email, // Make sure formData is passed as a prop
+        fileName: selectedFile.value.name
+      }
+    });
+    
+    if (response.success) {
+      // Emit success with storage metadata
+      emit('payment-proof-submitted', {
+        fileName: selectedFile.value.name,
+        fileSize: selectedFile.value.size,
+        fileType: selectedFile.value.type,
+        url: response.url,
+        storagePath: response.fileName, // Assuming API returns 'fileName' as the storage path
+        uploadedAt: new Date().toISOString()
+      });
+    } else {
+      console.error('Upload failed:', response.message, response.details);
+      fileError.value = `Upload failed: ${response.message || 'Unknown error'}`;
+      emit('upload-error', response.message || 'Upload failed');
+    }
+  } catch (error) {
+    console.error('Error uploading payment proof:', error);
+    fileError.value = 'Failed to upload payment screenshot. Please try again.';
+    emit('upload-error', 'Failed to upload payment screenshot. Please try again.');
+  } finally {
+    isUploading.value = false;
+  }
 };
 </script>
 
