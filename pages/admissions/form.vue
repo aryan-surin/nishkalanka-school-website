@@ -79,7 +79,7 @@
             </div>
             <div class="ml-3">
               <p class="text-sm text-green-700">
-                Your application has been submitted. The school will review your application and update the status once a decision is made. You will be contacted by the school if your application is accepted.<br>
+                Your application and payment have been submitted successfully! Our school team will review your application and contact you for further processing. For any queries, please contact us at Phone: 7001042366, 8016540051 or Email: school.nishka@gmail.com.<br>
                 <span class="font-medium">Reference Number: #{{ submittedApplicationData.referenceNumber }}</span>
               </p>
             </div>
