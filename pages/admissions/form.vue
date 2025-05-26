@@ -651,19 +651,40 @@ watch(() => draftData.value, () => {
 }, { deep: true, immediate: true });
 
 // Watch for authentication state changes
-watch(user, (newUser) => {
-  console.log('User value changed:', newUser?.email || 'No user');
-  
-  if (newUser) {
+watch(user, (newUser, oldUser) => {
+  logFormDebug('Auth watcher triggered. New user state:', newUser ? newUser.email : 'No user', 'Old user state:', oldUser ? oldUser.email : 'No user');
+
+  if (newUser && newUser.email) {
+    logFormDebug('User authenticated with email:', newUser.email);
+    // Sync userEmail.value if it's different or not set, to keep local form state consistent.
+    if (userEmail.value !== newUser.email) {
+        logFormDebug(`Syncing userEmail.value from '${userEmail.value}' to '${newUser.email}'`);
+        userEmail.value = newUser.email;
+    }
     isAuthenticated.value = true;
-    userEmail.value = newUser.email;
     
-    // Check application status when user is authenticated
-    checkApplicationStatus();
-  } else {
+    // Call checkApplicationStatus with the now confirmed newUser.email
+    // This ensures that if the user state changes to a valid user with an email,
+    // we re-check their application status.
+    checkApplicationStatus(newUser.email);
+
+  } else if (newUser && !newUser.email) {
+    // User object exists but email is missing. This is an intermediate or unexpected state.
+    logFormDebug('User object is present, but email is missing. Auth state might be resolving. Holding off on status check.');
+    // Avoid action that might lead to errors, like calling checkApplicationStatus without email.
+    // isAuthenticated might remain true if it was set, or false if not. Depends on desired UX for this state.
+  } else if (!newUser && oldUser) {
+    // User transitioned from a valid state (oldUser existed) to null (newUser is null). This is a logout.
+    logFormDebug('User logged out or session expired. Resetting authentication and application state.');
     isAuthenticated.value = false;
-    userEmail.value = '';
-    draftData.value = null;
+    userEmail.value = ''; // Clear the email associated with the form/session
+    applicationStatus.value = 'new'; // Reset application status to default for a new/guest user
+    draftData.value = null; // Clear any loaded draft data
+  } else if (!newUser && !oldUser) {
+    // This case typically occurs when the watcher runs with immediate: true and user is initially null.
+    logFormDebug('Auth watcher: User is null (initial state or already null). No state change triggered by watcher here.');
+    // No action needed here; onMounted and other logic will handle initial setup.
+    // Importantly, do not clear userEmail.value here, as onMounted might populate it from localStorage.
   }
 }, { immediate: true }); // Add immediate: true to check initial value right away
 
