@@ -330,9 +330,22 @@ const handleLogout = async () => {
     isAuthenticated.value = false;
     userEmail.value = '';
     draftData.value = null;
+    applicationStatus.value = 'new'; // Reset application status
+    formSubmitted.value = false; // Reset form submitted flag
+    logFormDebug('User logged out successfully, client state cleared.');
   } catch (error) {
     console.error('Error logging out:', error);
+    logFormDebug('Error during logout:', error.message);
   }
+};
+
+const handleUserRecovered = () => {
+  logFormDebug('handleUserRecovered called. This function should contain logic to handle user session recovery.');
+  // Example: You might want to re-check application status or refresh user-specific data.
+  // if (user.value && user.value.email) {
+  //   logFormDebug('User session recovered, re-checking application status for:', user.value.email);
+  //   checkApplicationStatus();
+  // }
 };
 
 // Check if the application has any submitted documents
