@@ -348,6 +348,21 @@ const handleUserRecovered = () => {
   // }
 };
 
+const handleDraftFound = (event) => {
+  logFormDebug('handleDraftFound called with event:', event);
+  if (event.detail && event.detail.draftData) {
+    logFormDebug('Draft data found in event:', event.detail.draftData);
+    draftData.value = event.detail.draftData;
+    if (event.detail.email && !userEmail.value) {
+      userEmail.value = event.detail.email;
+    }
+    applicationStatus.value = 'draft';
+    if (event.detail.draftData.form_data?.documents) {
+      logFormDebug('Document data found in draft event:', event.detail.draftData.form_data.documents);
+    }
+  }
+};
+
 // Check if the application has any submitted documents
 const hasSubmittedDocuments = computed(() => {
   if (!submittedApplicationData.documents) return false;

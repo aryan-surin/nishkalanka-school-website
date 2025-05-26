@@ -37,10 +37,14 @@ export default defineEventHandler(async (event) => {
       const documents = sanitizedFormData.documents;
       Object.keys(documents).forEach(key => {
         if (documents[key] && typeof documents[key] === 'object' && documents[key].name) {
+          // CRITICAL FIX: Preserve URL and storagePath
           documents[key] = {
             name: documents[key].name,
             size: documents[key].size || 0,
-            type: documents[key].type || 'unknown'
+            type: documents[key].type || 'unknown',
+            url: documents[key].url || null, // Preserve URL
+            storagePath: documents[key].storagePath || '', // Preserve storagePath
+            uploadedAt: documents[key].uploadedAt || new Date().toISOString() // Preserve upload timestamp
           };
         }
       });
