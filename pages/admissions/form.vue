@@ -296,6 +296,15 @@ const showDocumentPreview = ref(false);
 const previewDocUrl = ref('');
 const previewDocType = ref(null);
 
+// --- BEGIN ADDED CODE ---
+const DEBUG_FORM_AUTH = process.env.NODE_ENV !== 'production' || true; // Keep true for initial production debugging
+const logFormDebug = (...args) => {
+  if (DEBUG_FORM_AUTH) {
+    console.log('[FORM_AUTH_DEBUG]', ...args);
+  }
+};
+// --- END ADDED CODE ---
+
 // Save timeout
 let saveTimeout = null;
 
@@ -445,7 +454,7 @@ const printApplication = () => {
 };
 
 // Enhanced check for application status
-const checkApplicationStatus = async () => {
+const checkApplicationStatus = async (emailToCheck) => {
   try {
     isCheckingStatus.value = true;
     
@@ -693,46 +702,79 @@ const ensureUserAndCheckStatus = async (retries = 3) => {
 };
 
 onMounted(async () => {
-  console.log('FORM PAGE MOUNTED');
+  logFormDebug('Admission form.vue mounted. Current user ref:', user.value);
+
+  // --- BEGIN MODIFIED/ADDED CODE ---
+  // Check for global recovery flags as an immediate check
+  if (window.__AUTH_RECOVERY_EMAIL) {
+    logFormDebug('Found recovered email from global flag __AUTH_RECOVERY_EMAIL:', window.__AUTH_RECOVERY_EMAIL);
+    if (!userEmail.value) {
+      userEmail.value = window.__AUTH_RECOVERY_EMAIL;
+      isAuthenticated.value = true; // Assume authenticated if email is recovered
+      logFormDebug('User email set from global flag, isAuthenticated set to true.');
+      await checkApplicationStatus(userEmail.value);
+    }
+  } else {
+    logFormDebug('No global flag __AUTH_RECOVERY_EMAIL found on mount.');
+  }
+
+  // Fallback: Manual localStorage check as a backup recovery mechanism
+  if (!user.value && !userEmail.value) {
+    logFormDebug('User not set from useAuth and no global flag, attempting direct localStorage check.');
+    try {
+      const storedSession = localStorage.getItem('supabase.auth.token');
+      if (storedSession) {
+        logFormDebug('Direct check: Found stored session in localStorage.');
+        const parsedSession = JSON.parse(storedSession);
+        if (parsedSession?.user?.email) {
+          logFormDebug('Form directly recovered email from localStorage:', parsedSession.user.email);
+          userEmail.value = parsedSession.user.email;
+          isAuthenticated.value = true; // Assume authenticated
+          // Optionally, update the main user ref in useAuth if possible or needed, though this might be tricky
+          // For now, just ensure the form knows about the user.
+          await checkApplicationStatus(userEmail.value);
+        } else {
+          logFormDebug('Direct check: No email in parsed session from localStorage.');
+        }
+      } else {
+        logFormDebug('Direct check: No stored session in localStorage.');
+      }
+    } catch (e) {
+      console.error('[FORM_AUTH_ERROR] Form direct localStorage recovery failed:', e);
+    }
+  }
+  // --- END MODIFIED/ADDED CODE ---
+
+  if (user.value?.email) {
+    logFormDebug('User already authenticated via useAuth, email:', user.value.email);
+    isAuthenticated.value = true;
+    userEmail.value = user.value.email;
+    
+    // Check application status when user is authenticated
+    checkApplicationStatus();
+  } else {
+    isAuthenticated.value = false;
+    userEmail.value = '';
+    draftData.value = null;
+  }
   
-  // Check for URL parameters that might indicate we came from authentication
+  // Listen for recovered user events from useAuth composable
+  window.addEventListener('auth:user:recovered', handleUserRecovered);
+  window.addEventListener('auth:draft:found', handleDraftFound);
+
+  // Initial check if coming from auth callback
   const route = useRoute();
   if (route.query.auth === 'success') {
     console.log('Auth success parameter detected in URL');
   }
-  
-  // Reset auth check attempts
-  authCheckAttempts = 0;
-  
-  // Start the process
-  ensureUserAndCheckStatus();
-  
-  // Listen for recovered user events from useAuth composable
-  window.addEventListener('auth:user:recovered', (event) => {
-    console.log('Received recovered user event with email:', event.detail.email);
-    // Use the recovered email to auto-fill and continue
-    if (event.detail.email && !userEmail.value) {
-      emailInput.value = event.detail.email;
-      // Auto-verify the email to continue with the form
-      verifyEmail();
-    }
-  });
-  
-  // Listen for draft found events
-  window.addEventListener('auth:draft:found', (event) => {
-    console.log('Received draft found event:', event.detail);
-    if (event.detail.draftId && event.detail.email) {
-      // Set user email and load the draft
-      userEmail.value = event.detail.email;
-      checkApplicationStatus();
-    }
-  });
-  
-  // Clean up event listeners
-  return () => {
-    window.removeEventListener('auth:user:recovered', () => {});
-    window.removeEventListener('auth:draft:found', () => {});
-  };
+});
+
+onUnmounted(() => {
+  window.removeEventListener('auth:user:recovered', handleUserRecovered);
+  window.removeEventListener('auth:draft:found', handleDraftFound);
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+  }
 });
 
 const verifyEmail = async () => {
