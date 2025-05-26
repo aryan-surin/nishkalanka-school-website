@@ -88,7 +88,7 @@
         
         <!-- User Profile Section -->
         <div class="mb-6">
-          <user-profile :user="user.value" @logout="handleLogout" />
+          <user-profile :user="user" @logout="handleLogout" />
         </div>
         
         <!-- Payment Information -->
@@ -176,7 +176,7 @@
       <div v-if="isAuthenticated && applicationStatus === 'draft' && !formSubmitted">
         <!-- User Profile Section -->
         <div class="max-w-4xl mx-auto mb-6">
-          <user-profile :user="user.value" @logout="handleLogout" />
+          <user-profile :user="user" @logout="handleLogout" />
         </div>
         
         <form-container 
@@ -730,7 +730,7 @@ const ensureUserAndCheckStatus = async (retries = 3) => {
 };
 
 onMounted(async () => {
-  logFormDebug('Admission form.vue mounted. Current user ref:', user.value);
+  logFormDebug('Admission form.vue mounted. Current user:', user);
 
   // --- BEGIN MODIFIED/ADDED CODE ---
   // Check for global recovery flags as an immediate check
@@ -773,10 +773,10 @@ onMounted(async () => {
   }
   // --- END MODIFIED/ADDED CODE ---
 
-  if (user.value?.email) {
-    logFormDebug('User already authenticated via useAuth, email:', user.value.email);
+  if (user?.email) {
+    logFormDebug('User already authenticated via useAuth, email:', user.email);
     isAuthenticated.value = true;
-    userEmail.value = user.value.email;
+    userEmail.value = user.email;
     
     // Check application status when user is authenticated
     checkApplicationStatus();
@@ -792,7 +792,7 @@ onMounted(async () => {
 
   // Initial check if coming from auth callback
   const route = useRoute();
-  if (route.query.auth === 'success') {
+  if (route && route.query && route.query.auth === 'success') {
     console.log('Auth success parameter detected in URL');
   }
 });
