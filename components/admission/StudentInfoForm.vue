@@ -153,7 +153,7 @@
 </template>
 
 <script setup>
-import { reactive, onMounted } from 'vue';
+import { reactive, onMounted, watch } from 'vue';
 
 const props = defineProps({
   formData: {
@@ -176,10 +176,31 @@ const updateField = (field, value) => {
   emit('update-form', field, value);
 };
 
+// Create a function to sync data that can be called from multiple places
+const syncFormData = () => {
+  // Fields to copy from parent form
+  const fieldsToCopy = [
+    'fullName', 'dob', 'gender', 'category', 'religion', 
+    'aadharNo', 'studentMobile', 'academicQualification', 
+    'passingYear', 'prevSchool'
+  ];
+  
+  fieldsToCopy.forEach(key => {
+    if (props.formData[key] !== undefined) {
+      localFormData[key] = props.formData[key];
+      console.log(`StudentInfoForm: Synced ${key} = ${props.formData[key]}`);
+    }
+  });
+};
+
 // Sync local data with parent data when component mounts
 onMounted(() => {
-  Object.keys(localFormData).forEach(key => {
-    localFormData[key] = props.formData[key];
-  });
+  syncFormData();
 });
+
+// Watch for changes to parent formData and update local data accordingly
+watch(() => props.formData, () => {
+  console.log('StudentInfoForm: Parent formData changed, syncing...');
+  syncFormData();
+}, { deep: true });
 </script>

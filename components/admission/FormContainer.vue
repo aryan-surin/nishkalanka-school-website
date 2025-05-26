@@ -1,33 +1,14 @@
 <template>
   <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 md:p-8">
     <!-- Form Steps Indicator -->
-    <div class="mb-8">
-      <div class="form-steps-container">
-        <template v-for="(step, index) in steps" :key="index">
-          <div 
-            class="step-item"
-            :class="{'opacity-50': currentStep < index}"
-          >
-            <div 
-              class="step-circle"
-              :class="currentStep >= index ? 'bg-primary' : 'bg-gray-300'"
-            >
-              {{ index + 1 }}
-            </div>
-            <span class="step-label">{{ step.label }}</span>
-          </div>
-          
-          <div 
-            v-if="index < steps.length - 1" 
-            class="step-connector"
-            :class="currentStep > index ? 'bg-primary' : 'bg-gray-300'"
-          ></div>
-        </template>
-      </div>
-    </div>
+    <form-steps-indicator 
+      v-if="!showUpiPaymentScreen"
+      :steps="steps" 
+      :current-step="currentStep" 
+    />
 
     <!-- Current Step Content -->
-    <div>
+    <div v-if="!showUpiPaymentScreen">
       <component 
         :is="currentStepComponent" 
         :errors="errors"
@@ -37,8 +18,17 @@
       />
     </div>
 
-    <!-- Navigation Buttons - Added responsive wrapper -->
-    <div class="navigation-wrapper">
+    <!-- UPI Payment Screen -->
+    <div v-if="showUpiPaymentScreen">
+      <upi-payment 
+        :formData="formData"
+        @payment-proof-submitted="handlePaymentProofSubmitted"
+        @upload-error="handleUpiUploadError"
+      />
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation-wrapper" v-if="!showUpiPaymentScreen">
       <form-navigation
         :current-step="currentStep"
         :total-steps="steps.length"
@@ -46,15 +36,67 @@
         :is-valid="isStepValid"
         @prev-step="prevStep"
         @next-step="nextStep"
-        @submit-form="submitForm"
+        @show-upi-payment="handleShowUpiPayment"
       />
     </div>
 
     <!-- Success Message -->
-    <div v-if="formSubmitted" class="mt-6 p-4 bg-green-100 text-green-700 rounded-md text-center">
-      <p class="font-bold">Application Submitted Successfully!</p>
-      <p class="mt-2">Your application has been received. We will contact you shortly with further instructions.</p>
-      <p class="mt-2">Reference Number: #{{ referenceNumber }}</p>
+    <form-submission-success
+      v-if="formSubmitted"
+      :reference-number="referenceNumber"
+      :form-data="formData"
+      @print="printApplication"
+      @back-to-form="goBackToForm"
+    />
+    
+    <!-- Payment Error Message -->
+    <div v-if="paymentError" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">Payment Error</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>{{ paymentError }}</p>
+          </div>
+          <div class="mt-4">
+            <button 
+              type="button" 
+              class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-100"
+              @click="paymentError = null"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-if="upiUploadError" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">UPI Screenshot Upload Error</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>{{ upiUploadError }}</p>
+          </div>
+          <div class="mt-4">
+            <button 
+              type="button" 
+              class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-100"
+              @click="upiUploadError = null"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -62,11 +104,20 @@
 <script setup>
 import { ref, computed, reactive, watch, onMounted } from 'vue';
 import FormNavigation from './FormNavigation.vue';
+import FormStepsIndicator from './FormStepsIndicator.vue';
+import FormSubmissionSuccess from './FormSubmissionSuccess.vue';
 import FormConfirmation from './FormConfirmation.vue';
 import StudentInfoForm from './StudentInfoForm.vue';
 import ParentInfoForm from './ParentInfoForm.vue';
 import DocumentUploadForm from './DocumentUploadForm.vue';
 import AdditionalInfoForm from './AdditionalInfoForm.vue';
+import UpiPayment from './UpiPayment.vue'; // Import UpiPayment component
+import { useFormData } from './composables/useFormData';
+import { useFormSubmission } from './composables/useFormSubmission';
+import { useFormValidation } from './composables/useFormValidation';
+import { usePrintService } from './composables/usePrintService';
+import { useFormDraft } from './composables/useFormDraft';
+// import { useRazorpay } from './composables/useRazorpay'; // Comment out or remove if not using Razorpay
 
 // Accept email and draft data props
 const props = defineProps({
@@ -81,7 +132,7 @@ const props = defineProps({
 });
 
 // Define events
-const emit = defineEmits(['form-updated', 'saving-status']);
+const emit = defineEmits(['form-updated', 'saving-status', 'submission-complete', 'submission-failed']);
 
 // Form steps configuration
 const steps = [
@@ -94,6 +145,8 @@ const steps = [
 
 // Track current form step
 const currentStep = ref(0);
+const showUpiPaymentScreen = ref(false); // New state for UPI screen
+const upiUploadError = ref(null); // New state for UPI upload errors
 
 // Form submission state
 const isSubmitting = ref(false);
@@ -101,83 +154,49 @@ const formSubmitted = ref(false);
 const referenceNumber = ref('');
 const errors = ref({});
 
+// Payment state
+const paymentError = ref(null);
+const isProcessingPayment = ref(false);
+
 // Document validation state
 const documentsValid = ref(false);
 
-// Autosave state
-const autosaveTimeout = ref(null);
-const lastSaveTime = ref(null);
+// Set up form data management
+const { 
+  formData, 
+  updateFormData, 
+  triggerAutosave 
+} = useFormData(props.email, emit);
 
-// Form data store
-const formData = reactive({
-  // Student info
-  fullName: '',
-  dob: '',
-  gender: '',
-  category: '',
-  religion: '',
-  aadharNo: '',
-  studentMobile: '',
-  academicQualification: '',
-  passingYear: '',
-  prevSchool: '',
-  
-  // Parent info
-  fatherName: '',
-  fatherOccupation: '',
-  motherName: '',
-  motherOccupation: '',
-  annualIncome: '',
-  parentMobile: '',
-  email: props.email || '',
-  address: '',
-  
-  // Document uploads
-  documents: {
-    markSheet: null,
-    admitCard: null,
-    registrationCert: null,
-    incomeCert: null,
-    casteCert: null,
-    aadharCard: null,
-    bankPassbook: null
-  },
-  
-  // Additional info
-  comments: '',
-  declaration: false
-});
+// Set up form validation
+const { 
+  isStepValid, 
+  updateValidationStatus 
+} = useFormValidation(formData, currentStep, documentsValid);
+
+// Set up form submission
+const { 
+  submitForm: handleSubmit,
+  generateReferenceNumber 
+} = useFormSubmission(formData, isSubmitting, errors, formSubmitted, referenceNumber, emit);
+
+// Set up Razorpay payment handling - Comment out or remove if not using Razorpay
+// const {
+//   initiateRazorpayPayment,
+// } = useRazorpay(formData, isProcessingPayment);
+
+// Set up print service
+const { printApplication } = usePrintService(formData, referenceNumber);
+
+// Set up form draft handling
+const { populateFormFromDraft } = useFormDraft(formData);
 
 // Get current step component
 const currentStepComponent = computed(() => {
+  if (showUpiPaymentScreen.value) {
+    return null; // Or some placeholder if needed, but UpiPayment component will be shown
+  }
   return steps[currentStep.value].component;
-});
-
-// Form validation logic
-const isStepValid = computed(() => {
-  if (currentStep.value === 0) return true; // Confirmation step
-  
-  if (currentStep.value === 1) {
-    // Student info validation
-    return formData.fullName && formData.dob && formData.gender;
-  }
-  
-  if (currentStep.value === 2) {
-    // Parent info validation
-    return formData.fatherName && formData.motherName && formData.address;
-  }
-  
-  if (currentStep.value === 3) {
-    // Document upload validation - use the validation state from the component
-    return documentsValid.value;
-  }
-  
-  if (currentStep.value === 4) {
-    // Additional info - check declaration
-    return formData.declaration;
-  }
-  
-  return false;
 });
 
 // Navigation functions
@@ -195,94 +214,86 @@ const prevStep = () => {
   }
 };
 
-// Update form data
-const updateFormData = (field, value) => {
-  if (field.includes('.')) {
-    // Handle nested objects like documents.markSheet
-    const [object, key] = field.split('.');
-    formData[object][key] = value;
-  } else {
-    formData[field] = value;
-  }
-  
-  // Trigger autosave when data changes
-  triggerAutosave();
-};
-
-// Update validation status from children
-const updateValidationStatus = (isValid) => {
-  if (currentStep.value === 3) {
-    documentsValid.value = isValid;
-  }
-};
-
-// Generate reference number
-const generateReferenceNumber = () => {
-  const year = new Date().getFullYear();
-  const random = Math.floor(10000 + Math.random() * 90000);
-  return `${year}-${random}`;
-};
-
-// Submit form
-const submitForm = async () => {
-  try {
-    isSubmitting.value = true;
-    
-    // Save as submitted
-    await $fetch('/api/application-submit', {
-      method: 'POST',
-      body: {
-        email: formData.email || props.email,
-        formData
-      }
-    });
-    
-    // Generate a reference number
+// Handle showing the UPI payment screen
+const handleShowUpiPayment = () => {
+  // Potentially generate reference number here if not already done
+  if (!referenceNumber.value) {
     referenceNumber.value = generateReferenceNumber();
-    
-    // Show success message
-    formSubmitted.value = true;
-    isSubmitting.value = false;
-    
-    // Scroll to success message
-    setTimeout(() => {
-      window.scrollTo({
-        top: document.body.scrollHeight,
-        behavior: 'smooth'
-      });
-    }, 100);
-    
-  } catch (error) {
-    console.error('Error submitting application:', error);
-    isSubmitting.value = false;
+    // Update formData with the reference number if it's stored there
+    updateFormData('applicationReference', referenceNumber.value); 
   }
+  showUpiPaymentScreen.value = true;
+  paymentError.value = null; // Clear any previous payment errors
 };
 
-// Autosave functionality
-const triggerAutosave = () => {
-  // Cancel any existing timeout
-  if (autosaveTimeout.value) {
-    clearTimeout(autosaveTimeout.value);
-  }
-  
-  // Set new timeout (delay autosave by 2 seconds after last change)
-  autosaveTimeout.value = setTimeout(() => {
-    saveFormData();
-  }, 2000);
-};
+// Handle payment proof submission from UpiPayment component
+const handlePaymentProofSubmitted = async (proofDetails) => {
+  console.log('Payment proof submitted:', proofDetails);
+  isSubmitting.value = true;
+  // Update formData with payment proof details
+  updateFormData('paymentProof', {
+    screenshotPath: proofDetails.screenshotPath,
+    screenshotUrl: proofDetails.screenshotUrl,
+    fileName: proofDetails.fileName,
+    fileSize: proofDetails.fileSize,
+    fileType: proofDetails.fileType,
+    paymentVerified: false, // Add a flag for manual verification
+    paymentMode: 'UPI'
+  });
 
-// Save form data
-const saveFormData = async () => {
+  // Add payment details to the main formData object if not already structured
+  formData.paymentDetails = {
+    ...(formData.paymentDetails || {}),
+    mode: 'UPI',
+    status: 'Pending Verification', // Initial status
+    transactionId: null, // User might provide this later or not at all with QR
+    screenshotPath: proofDetails.screenshotPath,
+    screenshotUrl: proofDetails.screenshotUrl,
+    uploadedAt: new Date().toISOString()
+  };
+
+  // Proceed with final form submission
   try {
-    // Get current time
-    lastSaveTime.value = new Date();
-    
-    // Emit form data for parent to handle saving
-    emit('form-updated', formData);
+    await handleSubmit(); // This is your existing submission logic
+    // formSubmitted.value will be set to true by handleSubmit on success
   } catch (error) {
-    console.error('Error in autosave:', error);
-    emit('saving-status', 'Error saving your progress', true);
+    console.error('Final submission error after UPI proof:', error);
+    // errors.value might be populated by handleSubmit
+    // Or set a general submission error
+    paymentError.value = 'Failed to submit application after uploading proof. Please try again or contact support.';
+  } finally {
+    isSubmitting.value = false;
   }
+};
+
+const handleUpiUploadError = (errorMessage) => {
+  upiUploadError.value = errorMessage;
+  isSubmitting.value = false; // Ensure isSubmitting is reset if upload fails before final submission
+};
+
+// Initiate payment process (original Razorpay, now for UPI)
+const initiatePayment = async () => {
+  // This function is now effectively replaced by handleShowUpiPayment for the UPI flow
+  // If you need to keep Razorpay as an option, you'd need more complex logic here.
+  // For now, we assume UPI is the only path when 'Proceed to Payment' is clicked.
+  handleShowUpiPayment();
+};
+
+// Submit form wrapper
+const submitForm = async () => {
+  await handleSubmit();
+};
+
+// Add a function to go back to form
+const goBackToForm = (stepIndex) => {
+  // Set form as not submitted to hide success message
+  formSubmitted.value = false;
+  
+  // Go to the specified step (StudentInfoForm)
+  currentStep.value = stepIndex;
+  
+  // Scroll to top for better UX
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 // Load draft data on mount if available
@@ -292,17 +303,7 @@ onMounted(() => {
   
   // If draft data is provided, populate the form
   if (props.draftData) {
-    // Merge draft data into form data
-    Object.keys(props.draftData).forEach(key => {
-      if (formData[key] !== undefined) {
-        if (key === 'documents') {
-          // Don't overwrite document objects, they need to be uploaded again
-          // Just indicate which were previously uploaded
-        } else {
-          formData[key] = props.draftData[key];
-        }
-      }
-    });
+    populateFormFromDraft(props.draftData);
   }
 });
 
@@ -313,109 +314,25 @@ watch(() => props.email, (newEmail) => {
   }
 });
 
+// Watch for draft data changes
+watch(() => props.draftData, (newDraftData) => {
+  if (newDraftData) {
+    populateFormFromDraft(newDraftData);
+  }
+}, { deep: true });
+
 // Expose component methods for parent component
 defineExpose({
   nextStep,
   prevStep,
-  submitForm
+  submitForm,
+  goBackToForm,
+  currentStep // Expose currentStep directly as well
 });
 </script>
 
 <style scoped>
-.form-steps-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  flex-wrap: wrap;
-}
-
-.step-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 1;
-  margin: 0 4px;
-}
-
-.step-circle {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.step-label {
-  font-size: 0.75rem;
-  margin-top: 0.5rem;
-  text-align: center;
-}
-
-.step-connector {
-  flex: 1;
-  height: 0.25rem;
-  margin: 0 0.5rem;
-  min-width: 1rem;
-}
-
-/* Responsive styles */
-@media (max-width: 640px) {
-  .form-steps-container {
-    padding: 0 8px;
-  }
-  
-  .step-item {
-    margin: 0 2px;
-  }
-  
-  .step-circle {
-    width: 2rem;
-    height: 2rem;
-    font-size: 0.75rem;
-  }
-  
-  .step-label {
-    font-size: 0.65rem;
-    max-width: 60px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .step-connector {
-    height: 0.125rem;
-    margin: 0 0.25rem;
-    min-width: 0.5rem;
-  }
-}
-
-@media (max-width: 380px) {
-  .form-steps-container {
-    justify-content: center;
-    gap: 8px 16px;
-  }
-  
-  .step-item {
-    flex-basis: 30%;
-    margin-bottom: 12px;
-  }
-  
-  .step-circle {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-  
-  .step-connector {
-    display: none;
-  }
-}
-
-/* Added responsive styles for navigation buttons wrapper */
+/* Navigation wrapper styles */
 .navigation-wrapper {
   width: 100%;
   margin-top: 1.5rem;
@@ -423,14 +340,12 @@ defineExpose({
 
 /* Additional responsive styles */
 @media (max-width: 640px) {
-  /* Adjust navigation buttons container on small screens */
   .navigation-wrapper {
     margin-top: 1rem;
   }
 }
 
 @media (max-width: 380px) {
-  /* Further adjust for very small screens */
   .navigation-wrapper {
     padding: 0 0.5rem;
   }
