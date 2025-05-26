@@ -170,39 +170,47 @@ export function useAuth() {
 
   // Enhanced session persistence check
   const ensureSessionPersistence = async () => {
+    logDebug('ensureSessionPersistence: Attempting to get current session from Supabase.');
     try {
-      const { data } = await supabase.auth.getSession()
+      const { data, error: getSessionError } = await supabase.auth.getSession();
+
+      if (getSessionError) {
+        console.error('❌ ensureSessionPersistence: Error getting session from Supabase:', getSessionError);
+        // Even if getSession fails, we might still have a token in localStorage from a previous successful store.
+        // So, we don't return false immediately here.
+      }
       
       if (data?.session) {
-        console.log('🔒 Session persistence check: Valid session found')
-        console.log('🔑 Session expires at:', new Date(data.session.expires_at * 1000).toLocaleString())
+        logDebug('🔒 ensureSessionPersistence: Valid session found from Supabase. Expires at:', new Date(data.session.expires_at * 1000).toLocaleString());
         
-        // Force store the session in localStorage as a backup method
         try {
           const sessionString = JSON.stringify({
             access_token: data.session.access_token,
             refresh_token: data.session.refresh_token,
-            user: data.session.user
-          })
-          localStorage.setItem('supabase.auth.token', sessionString)
-          console.log('✅ Session manually stored in localStorage')
+            user: data.session.user,
+            expires_at: data.session.expires_at, // Include expires_at for better debugging
+            persisted_at: new Date().toISOString() // Add a timestamp for when we persisted it
+          });
+          localStorage.setItem('supabase.auth.token', sessionString);
+          logDebug('✅ ensureSessionPersistence: Session successfully stored/updated in localStorage.');
         } catch (e) {
-          console.error('⚠️ Failed to manually store session:', e)
+          console.error('⚠️ ensureSessionPersistence: Failed to manually store session in localStorage:', e);
+          // This is a critical point of failure if localStorage is not writable.
         }
         
-        // Ensure user ref is set
         if (!user.value && data.session.user) {
-          user.value = data.session.user
-          console.log('👤 User state synchronized from session')
+          user.value = data.session.user;
+          logDebug('👤 ensureSessionPersistence: User state synchronized from Supabase session.');
         }
-        
         return true
       } else {
-        console.warn('⚠️ No valid session found during persistence check')
+        logDebug('⚠️ ensureSessionPersistence: No valid session found from Supabase. Will rely on localStorage recovery if token exists.');
+        // If Supabase returns no session, it doesn't mean localStorage is empty.
+        // The recovery mechanism later in onMounted will handle checking localStorage.
         return false
       }
     } catch (err) {
-      console.error('❌ Error in session persistence check:', err)
+      console.error('❌ ensureSessionPersistence: Critical error during Supabase getSession or processing:', err);
       return false
     }
   }
