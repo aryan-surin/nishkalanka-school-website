@@ -7,6 +7,15 @@ export function useAuth() {
   const loading = ref(true)
   const error = ref(null)
   const isInitialized = ref(false)
+
+  // --- BEGIN ADDED CODE ---
+  const DEBUG_AUTH = process.env.NODE_ENV !== 'production' || true; // Keep true for initial production debugging
+  const logDebug = (...args) => {
+    if (DEBUG_AUTH) {
+      console.log('[AUTH_DEBUG]', ...args);
+    }
+  };
+  // --- END ADDED CODE ---
   
   // Get Supabase client from existing composable
   const { supabase } = useSupabase()
@@ -200,14 +209,14 @@ export function useAuth() {
 
   // Listen for auth state changes with improved handling
   onMounted(() => {
-    console.log('useAuth composable mounted, setting up auth listener')
+    logDebug('useAuth composable mounted, setting up auth listener. Current host:', window.location.hostname);
     
     // Immediate session check
     ensureSessionPersistence()
     
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('📣 Auth state changed:', event, session ? 'Session exists' : 'No session')
+        logDebug('📣 Auth state changed:', event, session ? 'Session exists' : 'No session');
         
         if (event === 'SIGNED_IN' && session) {
           const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -240,61 +249,107 @@ export function useAuth() {
     setTimeout(() => {
       checkUser().then(currentUser => {
         if (currentUser) {
-          console.log('Initial auth check - Found authenticated user:', currentUser.email)
+          logDebug('Initial auth check - Found authenticated user:', currentUser.email);
         } else {
-          console.log('Initial auth check - No authenticated user found')
+          logDebug('Initial auth check - No authenticated user found. Attempting recovery from localStorage.');
           
           // Try to recover from localStorage if available
           try {
-            const storedSession = localStorage.getItem('supabase.auth.token')
+            logDebug('Attempting session recovery in', window.location.hostname);
+            const storedSession = localStorage.getItem('supabase.auth.token');
+            
             if (storedSession) {
-              console.log('Found stored session data, attempting recovery')
-              const parsedSession = JSON.parse(storedSession)
-              if (parsedSession?.user?.email) {
-                console.log('Recovered user email from storage:', parsedSession.user.email)
+              logDebug('Found stored session data, attempting recovery:', storedSession.substring(0, 100) + '...'); // Log a snippet
+              
+              try {
+                const parsedSession = JSON.parse(storedSession);
+                logDebug('Session parsed successfully:', !!parsedSession);
                 
-                // Create a temporary user object with the recovered email
-                user.value = {
-                  email: parsedSession.user.email,
-                  id: parsedSession.user.id || 'recovered',
-                  user_metadata: parsedSession.user.user_metadata || {},
-                  app_metadata: parsedSession.user.app_metadata || { provider: 'recovered' },
-                  recovery_source: 'localStorage'
-                }
-                
-                // Emit an event that can be listened for in the application
-                const recoveredEvent = new CustomEvent('auth:user:recovered', { 
-                  detail: { email: parsedSession.user.email } 
-                })
-                window.dispatchEvent(recoveredEvent)
-                
-                console.log('📩 User session partially recovered from localStorage - Email:', parsedSession.user.email)
-                
-                // Schedule a check for drafts associated with this email
-                setTimeout(async () => {
-                  const draft = await checkForDraft(parsedSession.user.email)
-                  if (draft) {
-                    console.log('Found draft application for recovered user:', draft.id)
-                    // Emit an event that the form page can listen for
-                    const draftEvent = new CustomEvent('auth:draft:found', { 
-                      detail: { draftId: draft.id, email: parsedSession.user.email } 
-                    })
-                    window.dispatchEvent(draftEvent)
+                if (parsedSession?.user?.email) {
+                  logDebug('Recovered user email from storage:', parsedSession.user.email);
+                  
+                  // Create a temporary user object with the recovered email
+                  user.value = {
+                    email: parsedSession.user.email,
+                    id: parsedSession.user.id || 'recovered',
+                    user_metadata: parsedSession.user.user_metadata || {},
+                    app_metadata: parsedSession.user.app_metadata || { provider: 'recovered' },
+                    recovery_source: 'localStorage'
+                  };
+                  
+                  // Force events to be dispatched regardless of environment
+                  try {
+                    logDebug('Dispatching auth:user:recovered event for:', parsedSession.user.email);
+                    const recoveredEvent = new CustomEvent('auth:user:recovered', { 
+                      detail: { email: parsedSession.user.email } 
+                    });
+                    window.dispatchEvent(recoveredEvent);
+                    logDebug('auth:user:recovered event dispatched successfully.');
+                    
+                    // Add global flags for debugging from console
+                    window.__AUTH_RECOVERY_ATTEMPTED = true;
+                    window.__AUTH_RECOVERY_EMAIL = parsedSession.user.email;
+                    logDebug('Global debug flags set: __AUTH_RECOVERY_ATTEMPTED, __AUTH_RECOVERY_EMAIL');
+
+                  } catch (eventErr) {
+                    console.error('[AUTH_ERROR] Failed to dispatch recovery events:', eventErr);
                   }
-                }, 1000)
+                  
+                  logDebug('📩 User session partially recovered from localStorage - Email:', parsedSession.user.email);
+                  
+                  // Schedule a check for drafts associated with this email
+                  setTimeout(async () => {
+                    logDebug('Checking for draft for recovered user:', parsedSession.user.email);
+                    const draft = await checkForDraft(parsedSession.user.email);
+                    if (draft) {
+                      logDebug('Found draft application for recovered user:', draft.id);
+                      // Emit an event that the form page can listen for
+                      const draftEvent = new CustomEvent('auth:draft:found', { 
+                        detail: { draftId: draft.id, email: parsedSession.user.email } 
+                      });
+                      window.dispatchEvent(draftEvent);
+                      logDebug('auth:draft:found event dispatched for draft ID:', draft.id);
+                    }
+                  }, 1000);
+
+                  // Additional direct action - try to redirect if needed, as a fallback
+                  setTimeout(() => {
+                    logDebug('Post-recovery: Checking if redirect is needed.');
+                    try {
+                      const redirectPath = localStorage.getItem('authRedirectPath');
+                      if (redirectPath && redirectPath !== '/' && redirectPath !== window.location.pathname) {
+                        logDebug('Post-recovery: Redirecting to saved path:', redirectPath);
+                        // window.location.href = redirectPath; // Use with caution, might cause loops if not handled well
+                      } else {
+                        logDebug('Post-recovery: No redirect path found or current path is the redirect path.');
+                      }
+                    } catch (redirectError) {
+                      console.error('[AUTH_ERROR] Error during post-recovery redirect check:', redirectError);
+                    }
+                  }, 1500); // Slightly later than draft check
+
+                } else {
+                  logDebug('No user email found in parsed session.');
+                }
+              } catch (parseErr) {
+                console.error('[AUTH_ERROR] Failed to parse stored session from localStorage:', parseErr, 'Stored session snippet:', storedSession.substring(0, 100) + '...');
+                localStorage.removeItem('supabase.auth.token'); // Clear corrupted token
+                logDebug('Removed potentially corrupted supabase.auth.token from localStorage.');
               }
+            } else {
+              logDebug('No stored session (supabase.auth.token) found in localStorage for recovery.');
             }
           } catch (e) {
-            console.error('Error recovering session data:', e)
+            console.error('[AUTH_ERROR] Critical error during localStorage session recovery attempt:', e);
           }
         }
-      })
-    }, 500)
+      });
+    }, 500);
     
     // Cleanup subscription on unmount
     return () => {
       if (subscription) {
-        console.log('Cleaning up auth subscription')
+        logDebug('Cleaning up auth subscription')
         subscription.unsubscribe()
       }
     }
