@@ -439,7 +439,7 @@ const printApplication = () => {
       </style>
     </head>
     <body>
-      <h1>Nishkalanka XI Admission Form</h1>
+      <h1>School Admission Form IX 2025-2026</h1>
       <p class="ref">Reference Number: #${data.referenceNumber || 'N/A'}</p>
       
       <div class="section">

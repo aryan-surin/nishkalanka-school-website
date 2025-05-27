@@ -5,6 +5,7 @@
     <div class="qr-code-container mb-6 text-center">
       <img src="/images/nishkaQR.jpg" alt="UPI QR Code" class="mx-auto w-64 h-64 object-contain border rounded-md" />
       <p class="text-sm text-gray-600 mt-2">Scan the QR code using your preferred UPI app.</p>
+      <p class="text-sm text-gray-700 font-medium mt-1">Pay ₹200 for the admission form.</p>
       <p class="text-sm text-gray-700 font-medium mt-1">UPI ID: fr.columbar613@federal</p>
       <p class="text-sm text-gray-700 font-medium">Name: COLUMBAR TOPPO</p>
     </div>
