@@ -125,14 +125,18 @@
 
       <div>
         <label for="passingYear" class="block text-gray-700 font-medium mb-2">Passing Year*</label>
-        <input 
-          type="text" 
+        <select
           id="passingYear"
           v-model="localFormData.passingYear"
-          @input="updateField('passingYear', $event.target.value)"
-          class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary" 
+          @change="updateField('passingYear', $event.target.value)"
+          class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary"
           :class="{'border-red-500': errors.passingYear}"
-        />
+        >
+          <option value="">Select Passing Year</option>
+          <option v-for="year in passingYears" :key="year" :value="year">
+            {{ year }}
+          </option>
+        </select>
         <p v-if="errors.passingYear" class="text-red-500 text-sm mt-1">{{ errors.passingYear }}</p>
       </div>
 
@@ -169,7 +173,7 @@
 </template>
 
 <script setup>
-import { reactive, onMounted, watch } from 'vue';
+import { reactive, onMounted, watch, computed } from 'vue';
 
 const props = defineProps({
   formData: {
@@ -186,6 +190,18 @@ const emit = defineEmits(['update-form']);
 
 // Create a local copy of formData for the component
 const localFormData = reactive({ ...props.formData });
+
+// Compute the list of passing years
+const passingYears = computed(() => {
+  const currentYear = new Date().getFullYear();
+  const startYear = 2015;
+  const endYear = currentYear + 2;
+  const years = [];
+  for (let year = endYear; year >= startYear; year--) {
+    years.push(year);
+  }
+  return years;
+});
 
 // Update parent form data
 const updateField = (field, value) => {
