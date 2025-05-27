@@ -179,7 +179,7 @@
       </div>
       
       <!-- Draft Application Form -->
-      <div v-if="isAuthenticated && applicationStatus === 'draft' && !formSubmitted">
+      <div v-if="isAuthenticated && (applicationStatus === 'new' || applicationStatus === 'draft') && !formSubmitted">
         <!-- User Profile Section -->
         <div class="max-w-4xl mx-auto mb-6">
           <user-profile :user="user" @logout="handleLogout" />
