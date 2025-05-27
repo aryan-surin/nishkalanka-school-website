@@ -275,7 +275,7 @@ useHead({
 // Import supabase client
 const { supabase } = useSupabase();
 
-// Auth setup - Rename the imported function to signInWithGoogle to avoid the conflict
+// Auth setup
 const { user, loading: authLoading, loginWithGoogle: signInWithGoogle, error: authErrorMsg, logout, logCurrentUser, ensureSessionPersistence } = useAuth();
 
 // State management
@@ -308,7 +308,8 @@ const previewDocType = ref(null);
 const DEBUG_FORM_AUTH = process.env.NODE_ENV !== 'production' || true; // Keep true for initial production debugging
 const logFormDebug = (...args) => {
   if (DEBUG_FORM_AUTH) {
-    console.log('[FORM_AUTH_DEBUG]', ...args);
+    const timestamp = new Date().toISOString();
+    console.log(`[FORM_AUTH_DEBUG ${timestamp}]`, ...args);
   }
 };
 // --- END ADDED CODE ---
@@ -491,96 +492,116 @@ const printApplication = () => {
 
 // Enhanced check for application status
 const checkApplicationStatus = async (emailToCheck) => {
-  // If emailToCheck is not provided, try to use userEmail.value
   const currentEmail = emailToCheck || userEmail.value;
   logFormDebug(`[TIMING] checkApplicationStatus START for ${currentEmail} at ${performance.now()}`);
+  
   if (!currentEmail) {
     logFormDebug('[TIMING] checkApplicationStatus END - no email provided at ${performance.now()}');
-    isCheckingStatus.value = false; // Ensure this is reset
+    isCheckingStatus.value = false;
+    if (isLoadingInitialState.value) {
+        logFormDebug('checkApplicationStatus: No email, setting isLoadingInitialState to false.');
+        isLoadingInitialState.value = false;
+    }
+    return;
+  }
+
+  if (isCheckingStatus.value) {
+    logFormDebug(`checkApplicationStatus: Already checking status for ${currentEmail}. Aborting.`);
     return;
   }
 
   try {
     isCheckingStatus.value = true;
-    
     logFormDebug('Checking application status for email:', currentEmail);
     
+    const fetchWithRetry = async (url, options, retries = 1, delay = 500) => { 
+      try {
+        return await $fetch(url, options);
+      } catch (error) {
+        if (retries <= 0) {
+            logFormDebug(`API call to ${url} failed after all retries. Error: ${error.message}`);
+            throw error;
+        }
+        logFormDebug(`API call to ${url} failed, retrying... (${retries} left). Error: ${error.message}`);
+        await new Promise(r => setTimeout(r, delay));
+        return fetchWithRetry(url, options, retries - 1, delay * 1.5); 
+      }
+    };
+    
     logFormDebug(`[TIMING] Before /api/check-admission for ${currentEmail} at ${performance.now()}`);
-    const response = await $fetch('/api/check-admission', {
+    const response = await fetchWithRetry('/api/check-admission', {
       method: 'POST',
       body: { email: currentEmail }
     });
     logFormDebug(`[TIMING] After /api/check-admission for ${currentEmail} at ${performance.now()}. Status: ${response.status}`);
     
-    console.log('Application status response:', response);
-    
     if (response.status === 'submitted') {
-      // Application is already submitted, load the submitted data
       applicationStatus.value = 'submitted';
-      
+      logFormDebug(`Application status for ${currentEmail} is 'submitted'. Fetching details.`);
       try {
-        // Use our updated view-application endpoint with the correct table name
         logFormDebug(`[TIMING] Before /api/view-application for ${currentEmail} at ${performance.now()}`);
-        const result = await $fetch('/api/view-application', {
-          method: 'POST', // Ensure method is POST if your API expects it
+        const result = await fetchWithRetry('/api/view-application', {
+          method: 'POST',
           body: { email: currentEmail }
         });
         logFormDebug(`[TIMING] After /api/view-application for ${currentEmail} at ${performance.now()}. Success: ${result.success}`);
         
         if (result.success && result.data) {
-          // Populate the submitted application data
+          Object.keys(submittedApplicationData).forEach(key => delete submittedApplicationData[key]);
           Object.assign(submittedApplicationData, result.data.form_data);
-          
-          // Add reference number to the data
           submittedApplicationData.referenceNumber = result.data.reference_number || 'N/A';
-          
-          // Add payment info if available
           if (result.data.payment) {
             submittedApplicationData.payment = result.data.payment;
           }
-          
-          console.log('Loaded submitted application data:', submittedApplicationData);
+          isAuthenticated.value = true; 
+          logFormDebug('Loaded submitted application data:', JSON.parse(JSON.stringify(submittedApplicationData)));
         } else {
-          console.error('Failed to load application data:', result.message || 'Unknown error');
+          console.error('Failed to load submitted application data:', result.message || 'Unknown error from /api/view-application');
+          logFormDebug('Failed to load submitted application data. API success was false or no data.');
         }
       } catch (dataError) {
-        console.error('Error fetching application data:', dataError);
+        console.error('Error fetching submitted application data:', dataError);
+        logFormDebug(`Error fetching submitted application data for ${currentEmail}: ${dataError.message}`);
       }
     } 
     else if (response.status === 'draft') {
-      // Get draft data from the API
       applicationStatus.value = 'draft';
-      
-      logFormDebug(`[TIMING] Before /api/application-draft (load) for ${currentEmail} at ${performance.now()}`);
-      const { data } = await $fetch('/api/application-draft', {
-        method: 'POST', // Ensure method is POST
-        body: {
-          email: currentEmail,
-          action: 'load'
-        }
-      });
-      logFormDebug(`[TIMING] After /api/application-draft (load) for ${currentEmail} at ${performance.now()}. Data received: ${!!data}`);
-      
-      console.log('Retrieved draft data:', data);
-      
-      if (data && data.form_data) {
-        // Debug document data specifically
-        console.log('Document data in draft:', data.form_data.documents || 'No documents found');
+      logFormDebug(`Application status for ${currentEmail} is 'draft'. Fetching draft data.`);
+      try {
+        logFormDebug(`[TIMING] Before /api/application-draft (load) for ${currentEmail} at ${performance.now()}`);
+        const draftResult = await fetchWithRetry('/api/application-draft', {
+          method: 'POST',
+          body: { email: currentEmail, action: 'load' } 
+        });
+        logFormDebug(`[TIMING] After /api/application-draft (load) for ${currentEmail} at ${performance.now()}. Data received: ${!!draftResult.data}`);
         
-        // Store draft data for the form
-        draftData.value = data;
+        if (draftResult.data && draftResult.data.form_data) {
+          draftData.value = draftResult.data; 
+          logFormDebug('Retrieved draft data:', JSON.parse(JSON.stringify(draftData.value)));
+        } else {
+          draftData.value = null; 
+          logFormDebug('No valid draft data found from API for draft status.');
+        }
+      } catch (draftError) {
+        console.error('Error fetching draft application data:', draftError);
+        logFormDebug(`Error fetching draft application data for ${currentEmail}: ${draftError.message}`);
+        draftData.value = null;
       }
     } 
-    else {
-      // New application
-      applicationStatus.value = 'draft';
+    else { 
+      applicationStatus.value = 'new'; 
       draftData.value = null;
+      logFormDebug(`Application status for ${currentEmail} is 'new' or unrecognized: ${response.status}.`);
     }
   } catch (error) {
-    console.error('Error checking application status:', error);
+    console.error('Error in checkApplicationStatus main try block:', error);
     logFormDebug(`[TIMING] Error in checkApplicationStatus for ${currentEmail} at ${performance.now()}: ${error.message}`);
   } finally {
     isCheckingStatus.value = false;
+    if (isLoadingInitialState.value) {
+        logFormDebug(`checkApplicationStatus finally: Setting isLoadingInitialState to false for ${currentEmail}.`);
+        isLoadingInitialState.value = false;
+    }
     logFormDebug(`[TIMING] checkApplicationStatus FINALLY for ${currentEmail} at ${performance.now()}`);
   }
 };
@@ -683,9 +704,9 @@ watch(() => draftData.value, () => {
   }
 }, { deep: true, immediate: true });
 
-// Watch for authentication state changes
+// Watch for authentication state changes from useAuth
 watch(user, async (newUser, oldUser) => {
-  logFormDebug(`Auth 'user' watcher. NewUser: ${newUser?.email}, OldUser: ${oldUser?.email}, AuthLoading: ${authLoading.value}, IsAuthenticated: ${isAuthenticated.value}`);
+  logFormDebug(`Auth 'user' watcher triggered. NewUser: ${newUser?.email}, OldUser: ${oldUser?.email}, AuthLoading: ${authLoading.value}, Current IsAuthenticated: ${isAuthenticated.value}`);
 
   if (newUser && newUser.email) {
     logFormDebug(`User watcher: User detected (${newUser.email}).`);
@@ -693,7 +714,7 @@ watch(user, async (newUser, oldUser) => {
       logFormDebug(`User watcher: Syncing userEmail to ${newUser.email}`);
       userEmail.value = newUser.email;
     }
-    if (!isAuthenticated.value) { // Set isAuthenticated if not already true
+    if (!isAuthenticated.value) {
         logFormDebug(`User watcher: Setting isAuthenticated to true.`);
         isAuthenticated.value = true;
     }
@@ -701,10 +722,6 @@ watch(user, async (newUser, oldUser) => {
     if (!authLoading.value && isAuthenticated.value) { 
       logFormDebug(`User watcher: Auth not loading, user present. Checking status for ${newUser.email}.`);
       await checkApplicationStatus(newUser.email);
-      if (isLoadingInitialState.value) {
-          logFormDebug(`User watcher: Setting isLoadingInitialState to false as auth is done and user processed.`);
-          isLoadingInitialState.value = false;
-      }
     }
   } else if (!newUser) { // User is null
     logFormDebug(`User watcher: User is null. OldUser: ${oldUser?.email}`);
@@ -724,83 +741,77 @@ watch(user, async (newUser, oldUser) => {
 
 // Watch for changes in the authLoading state from useAuth
 watch(authLoading, async (newAuthLoading, oldAuthLoading) => {
-  logFormDebug(`'authLoading' watcher. NewLoading: ${newAuthLoading}, OldLoading: ${oldAuthLoading}. CurrentUser: ${user.value?.email}, IsAuthenticated: ${isAuthenticated.value}`);
+  logFormDebug(`'authLoading' watcher triggered. NewLoading: ${newAuthLoading}, OldLoading: ${oldAuthLoading}. CurrentUser: ${user.value?.email}, IsAuthenticated: ${isAuthenticated.value}`);
   
-  if (!newAuthLoading && oldAuthLoading) { // Auth process has just finished (was true, now false)
+  if (newAuthLoading) {
+    if (isLoadingInitialState.value && applicationStatus.value === 'new' && !user.value) {
+        logFormDebug('AuthLoading watcher: Auth process started, ensuring initial loader is active if needed.');
+    }
+  } else if (!newAuthLoading && oldAuthLoading) { 
     logFormDebug('AuthLoading watcher: Auth process finished.');
     if (user.value && user.value.email) {
-      logFormDebug(`AuthLoading watcher: User (${user.value.email}) present.`);
+      logFormDebug(`AuthLoading watcher: User (${user.value.email}) present after auth.`);
       if (!isAuthenticated.value) {
           logFormDebug('AuthLoading watcher: Setting isAuthenticated to true.');
           isAuthenticated.value = true;
       }
       if (userEmail.value !== user.value.email) {
-          logFormDebug(`AuthLoading watcher: Syncing userEmail to ${user.value.email}`);
+          logFormDebug(`AuthLoading watcher: Syncing userEmail to ${user.value.email} post-auth.`);
           userEmail.value = user.value.email;
       }
       
-      logFormDebug(`AuthLoading watcher: Checking application status for ${user.value.email}.`);
-      await checkApplicationStatus(user.value.email);
+      logFormDebug(`AuthLoading watcher: Checking application status for ${user.value.email} post-auth.`);
+      await checkApplicationStatus(user.value.email); 
     } else {
-      logFormDebug('AuthLoading watcher: No user or no user email after auth process.');
-      if (isAuthenticated.value) {
-          logFormDebug('AuthLoading watcher: User null/no email. Resetting auth state.');
+      logFormDebug('AuthLoading watcher: No user or no user email after auth process finished.');
+      if (isAuthenticated.value) { 
+          logFormDebug('AuthLoading watcher: User became null/no email post-auth. Resetting auth state.');
           isAuthenticated.value = false;
           userEmail.value = '';
           applicationStatus.value = 'new';
           draftData.value = null;
       }
     }
-    logFormDebug('AuthLoading watcher: Setting isLoadingInitialState to false.');
-    isLoadingInitialState.value = false; 
+    if (isLoadingInitialState.value) {
+        logFormDebug('AuthLoading watcher: Auth finished, setting isLoadingInitialState to false.');
+        isLoadingInitialState.value = false; 
+    }
   }
 });
 
-// Better initialization on page load with retry mechanism
-const initializeAppState = async () => {
-  logFormDebug(`[TIMING] initializeAppState START at ${performance.now()}`);
-  try {
-    await ensureSessionPersistence(); // From useAuth, should update `user.value`
+const initializeFormState = async () => {
+  logFormDebug(`[TIMING] initializeFormState START at ${performance.now()}`);
+  isLoadingInitialState.value = true;
 
-    if (user.value && user.value.email) {
-      logFormDebug('User session active via initializeAppState:', user.value.email);
-      isAuthenticated.value = true;
-      if (userEmail.value !== user.value.email) {
-        userEmail.value = user.value.email;
+  try {
+    logFormDebug('initializeFormState: Waiting for auth state from useAuth...');
+
+    setTimeout(() => {
+      if (isLoadingInitialState.value) {
+        if (authLoading.value) {
+          logFormDebug('initializeFormState Timeout: Auth is still loading. This might be slow network or an issue in useAuth.');
+        } else if (!user.value) {
+          logFormDebug('initializeFormState Timeout: Auth finished, no user. Forcing isLoadingInitialState to false.');
+          isLoadingInitialState.value = false;
+        }
       }
-      await checkApplicationStatus(user.value.email);
-    } else {
-      logFormDebug('No active user session found after ensureSessionPersistence in initializeAppState.');
-      isAuthenticated.value = false;
-      // applicationStatus.value can remain 'new' or its default
-    }
+    }, 5000); 
+
   } catch (error) {
-    console.error('Error during initial app state initialization:', error);
-    logFormDebug(`[TIMING] Error in initializeAppState at ${performance.now()}: ${error.message}`);
+    console.error('Error during initializeFormState:', error);
+    logFormDebug('initializeFormState: Error occurred. Setting isLoadingInitialState to false.');
     isAuthenticated.value = false; 
-  } finally {
-    isLoading.value = false;
-    logFormDebug(`[TIMING] initializeAppState FINALLY, isLoading set to false at ${performance.now()}`);
+    isLoadingInitialState.value = false;
   }
+  logFormDebug(`[TIMING] initializeFormState END at ${performance.now()}`);
 };
 
 onMounted(async () => {
-  logFormDebug(`Component mounted. Initial authLoading: ${authLoading.value}, User: ${user.value?.email}, IsAuthenticated: ${isAuthenticated.value}`);
+  logFormDebug(`Component mounted. Initial authLoading from useAuth: ${authLoading.value}, User from useAuth: ${user.value?.email}`);
   console.log(`[TIMING] Component mounted at ${performance.now()}`);
   
-  // --- BEGIN MODIFIED/ADDED CODE ---
-  // The immediate watchers for user and authLoading will handle the initial state.
-
-  // Safety timeout
-  setTimeout(() => {
-    if (isLoadingInitialState.value && !authLoading.value) {
-      logFormDebug('onMounted Timeout: isLoadingInitialState still true, but authLoading is false. Forcing isLoadingInitialState to false.');
-      isLoadingInitialState.value = false;
-    } else if (isLoadingInitialState.value && authLoading.value) {
-      logFormDebug('onMounted Timeout: isLoadingInitialState still true, and authLoading is still true. Auth might be slow or stuck.');
-    }
-  }, 7000); // Extended timeout
-  // Check for global recovery flags as an immediate check
+  await initializeFormState();
+  
   if (window.__AUTH_RECOVERY_EMAIL) {
     logFormDebug('Found global auth recovery email:', window.__AUTH_RECOVERY_EMAIL);
   } else {

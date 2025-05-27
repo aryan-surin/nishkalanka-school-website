@@ -1,367 +1,260 @@
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, getCurrentInstance, onScopeDispose } from 'vue'
 import { useSupabase } from './useSupabase'
 import { useEmailStore } from './useEmailStore'
 
 export function useAuth() {
   const user = ref(null)
-  const loading = ref(true)
+  const loading = ref(true) // True by default, set to false after initial check
   const error = ref(null)
-  const isInitialized = ref(false)
+  // const isInitialized = ref(false) // Can be removed if loading covers this
 
-  // --- BEGIN ADDED CODE ---
-  const DEBUG_AUTH = process.env.NODE_ENV !== 'production' || true; // Keep true for initial production debugging
+  const DEBUG_AUTH = process.env.NODE_ENV !== 'production' || true;
   const logDebug = (...args) => {
     if (DEBUG_AUTH) {
       console.log('[AUTH_DEBUG]', ...args);
     }
   };
-  // --- END ADDED CODE ---
   
-  // Get Supabase client from existing composable
-  const { supabase } = useSupabase()
+  const { getSupabaseClient, supabase: directSupabaseAccess } = useSupabase() // Use new async getter
   const { clearEmail } = useEmailStore()
-  
-  // Check if user is already logged in
-  const checkUser = async () => {
-    try {
-      loading.value = true
-      const { data, error: sessionError } = await supabase.auth.getSession()
-      
-      if (sessionError) throw sessionError
-      
-      if (data.session) {
-        // Get user data
-        const { data: userData, error: userError } = await supabase.auth.getUser()
-        if (userError) throw userError
-        
-        user.value = userData.user
-        console.log('User authenticated:', user.value.email)
-      } else {
-        user.value = null
-        console.log('No authenticated user found')
-      }
-      
-      return user.value
-    } catch (err) {
-      console.error('Error checking authentication status:', err)
-      error.value = 'Failed to check authentication status'
-      return null
-    } finally {
-      loading.value = false
-      isInitialized.value = true
+
+  // Create a more resilient session getter with retries
+  const getUserSession = async (retryCount = 2, delay = 300) => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      logDebug('getUserSession: Supabase client not available.');
+      return null;
     }
-  }
-  
-  // Login with Google
-  const loginWithGoogle = async () => {
+    let attempts = 0;
+    while (attempts < retryCount) {
+      try {
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) {
+          logDebug('Session retrieval error:', sessionError.message);
+          throw sessionError;
+        }
+        logDebug('getUserSession: session data:', data.session ? data.session.user?.email : 'No session');
+        return data.session;
+      } catch (err) {
+        attempts++;
+        if (attempts >= retryCount) {
+          logDebug('Failed to get session after multiple attempts:', err);
+          return null;
+        }
+        logDebug(`Retrying session retrieval (${attempts}/${retryCount})...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    return null;
+  };
+
+  const updateUserState = (sessionUser) => {
+    if (sessionUser) {
+      user.value = sessionUser;
+      logDebug('👤 User state updated:', sessionUser.email);
+    } else {
+      user.value = null;
+      logDebug('👤 User state cleared (null).');
+    }
+    loading.value = false;
+  };
+
+  // Enhanced session persistence function
+  const ensureSessionPersistence = async () => {
+    logDebug('ensureSessionPersistence: Attempting to get current session.');
+    loading.value = true;
     try {
-      loading.value = true
-      error.value = null
+      const session = await getUserSession();
       
-      // Save current path for redirect after auth
-      const redirectPath = window.location.pathname
-      localStorage.setItem('authRedirectPath', redirectPath)
-      console.log('Starting Google auth flow, saved redirect path:', redirectPath)
+      if (session) {
+        updateUserState(session.user);
+        logDebug('👤 ensureSessionPersistence: User state synchronized from Supabase session.', session.user.email);
+        return true;
+      } else {
+        logDebug('⚠️ ensureSessionPersistence: No valid session from Supabase. Checking localStorage.');
+        // Try explicit localStorage recovery only if Supabase fails and if it makes sense for the app
+        // For OAuth flows, Supabase handles session detection from URL, so direct localStorage might be less critical
+        // than ensuring the onAuthStateChange listener is robust.
+        const storedAuthToken = localStorage.getItem('supabase.auth.token');
+        if (storedAuthToken) {
+          logDebug('Found supabase.auth.token in localStorage. Supabase should handle this via onAuthStateChange or getSession.');
+        }
+        updateUserState(null); // Ensure user is null if no session
+        return false;
+      }
+    } catch (err) {
+      console.error('❌ Critical error during session persistence:', err);
+      updateUserState(null);
+      return false;
+    } finally {
+      loading.value = false;
+    }
+  };
+  
+  const loginWithGoogle = async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      error.value = 'Authentication service not available. Please try again later.';
+      logDebug('LoginWithGoogle: Supabase client not available.');
+      return;
+    }
+    try {
+      loading.value = true;
+      error.value = null;
       
-      // Configure redirect URL with origin
-      const redirectUrl = `${window.location.origin}/auth/callback`
+      const redirectPath = window.location.pathname;
+      localStorage.setItem('authRedirectPath', redirectPath);
+      logDebug('Starting Google auth flow, saved redirect path:', redirectPath);
       
-      // Start OAuth flow
+      const redirectUrl = `${window.location.origin}/auth/callback`;
+      
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: redirectUrl,
           scopes: 'email profile',
           queryParams: {
-            prompt: 'select_account', // Forces account selection
-            access_type: 'offline'    // Request a refresh token
-          }
-        }
-      })
-      
-      if (authError) throw authError
-      return data
-    } catch (err) {
-      console.error('Error signing in with Google:', err)
-      error.value = err.message || 'Failed to sign in with Google'
-      throw err
-    } finally {
-      loading.value = false
-    }
-  }
-  
-  // Sign out
-  const logout = async () => {
-    try {
-      loading.value = true
-      const { error: signOutError } = await supabase.auth.signOut({
-        scope: 'global' // Sign out from all tabs/devices
-      })
-      
-      if (signOutError) throw signOutError
-      // Clear global email on logout
-      clearEmail()
-      user.value = null
-      console.log('User signed out successfully')
-    } catch (err) {
-      console.error('Error signing out:', err)
-      error.value = 'Failed to sign out'
-    } finally {
-      loading.value = false
-    }
-  }
-  
-  // Check if user has a draft application and get email
-  const checkForDraft = async (email) => {
-    if (!email) {
-      console.warn('checkForDraft called with no email address')
-      return null
-    }
-    
-    console.log('🔍 Checking for draft application for email:', email)
-    
-    try {
-      const { data, error } = await supabase
-        .from('admissions')
-        .select('id, email, form_data, is_submitted')
-        .eq('email', email)
-        .single()
-      
-      if (error && error.code !== 'PGRST116') {
-        console.error('Error checking for draft:', error)
-        return null
-      }
-      
-      // Log the found email for debugging
-      if (data) {
-        console.log('Found draft with email:', data.email || data.form_data?.email)
-        
-        // Return primary email from the data
-        return {
-          ...data,
-          primaryEmail: data.email || data.form_data?.email || email
-        }
-      }
-      
-      console.log('No draft found for email:', email)
-      return null
-    } catch (err) {
-      console.error('Failed to check for draft application:', err)
-      return null
-    }
-  }
-
-  // New function to explicitly log the current user information
-  const logCurrentUser = () => {
-    if (user.value) {
-      console.log('==== CURRENT AUTHENTICATED USER DETAILS ====')
-      console.log('🔹 User ID:', user.value.id)
-      console.log('📧 Email:', user.value.email)
-      console.log('🔐 Auth Provider:', user.value.app_metadata?.provider || 'unknown')
-      console.log('👤 Name:', user.value.user_metadata?.full_name || 'unknown')
-      console.log('🕒 Last Sign In:', user.value.last_sign_in_at ? new Date(user.value.last_sign_in_at).toLocaleString() : 'unknown')
-      console.log('=============================================')
-      return user.value.email
-    } else {
-      console.log('❌ No user is currently authenticated')
-      return null
-    }
-  }
-
-  // Enhanced session persistence check
-  const ensureSessionPersistence = async () => {
-    logDebug('ensureSessionPersistence: Attempting to get current session from Supabase.');
-    try {
-      const { data, error: getSessionError } = await supabase.auth.getSession();
-
-      if (getSessionError) {
-        console.error('❌ ensureSessionPersistence: Error getting session from Supabase:', getSessionError);
-        // Even if getSession fails, we might still have a token in localStorage from a previous successful store.
-        // So, we don't return false immediately here.
-      }
-      
-      if (data?.session) {
-        logDebug('🔒 ensureSessionPersistence: Valid session found from Supabase. Expires at:', new Date(data.session.expires_at * 1000).toLocaleString());
-        
-        try {
-          const sessionString = JSON.stringify({
-            access_token: data.session.access_token,
-            refresh_token: data.session.refresh_token,
-            user: data.session.user,
-            expires_at: data.session.expires_at, // Include expires_at for better debugging
-            persisted_at: new Date().toISOString() // Add a timestamp for when we persisted it
-          });
-          localStorage.setItem('supabase.auth.token', sessionString);
-          logDebug('✅ ensureSessionPersistence: Session successfully stored/updated in localStorage.');
-        } catch (e) {
-          console.error('⚠️ ensureSessionPersistence: Failed to manually store session in localStorage:', e);
-          // This is a critical point of failure if localStorage is not writable.
-        }
-        
-        if (!user.value && data.session.user) {
-          user.value = data.session.user;
-          logDebug('👤 ensureSessionPersistence: User state synchronized from Supabase session.');
-        }
-        return true
-      } else {
-        logDebug('⚠️ ensureSessionPersistence: No valid session found from Supabase. Will rely on localStorage recovery if token exists.');
-        // If Supabase returns no session, it doesn't mean localStorage is empty.
-        // The recovery mechanism later in onMounted will handle checking localStorage.
-        return false
-      }
-    } catch (err) {
-      console.error('❌ ensureSessionPersistence: Critical error during Supabase getSession or processing:', err);
-      return false
-    }
-  }
-
-  // Listen for auth state changes with improved handling
-  onMounted(() => {
-    logDebug('useAuth composable mounted, setting up auth listener. Current host:', window.location.hostname);
-    
-    // Immediate session check
-    ensureSessionPersistence()
-    
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        logDebug('📣 Auth state changed:', event, session ? 'Session exists' : 'No session');
-        
-        if (event === 'SIGNED_IN' && session) {
-          const { data: { user: authUser } } = await supabase.auth.getUser()
-          user.value = authUser
-          console.log('👋 User signed in - Email:', authUser.email)
-          logCurrentUser()
-          
-          // Ensure session persistence after sign in
-          setTimeout(() => {
-            ensureSessionPersistence()
-          }, 500)
-        } else if (event === 'TOKEN_REFRESHED' && session) {
-          console.log('🔄 Session token refreshed')
-          user.value = session.user
-        } else if (event === 'SIGNED_OUT') {
-          console.log('👋 User signed out')
-          user.value = null
-          
-          // Clear any manually stored session data
-          try {
-            localStorage.removeItem('supabase.auth.token')
-          } catch (e) {
-            console.error('Failed to clear localStorage:', e)
-          }
-        }
-      }
-    )
-    
-    // Initial check with delay to ensure initialization
-    setTimeout(() => {
-      checkUser().then(currentUser => {
-        if (currentUser) {
-          logDebug('Initial auth check - Found authenticated user:', currentUser.email);
-        } else {
-          logDebug('Initial auth check - No authenticated user found. Attempting recovery from localStorage.');
-          
-          // Try to recover from localStorage if available
-          try {
-            logDebug('Attempting session recovery in', window.location.hostname);
-            const storedSession = localStorage.getItem('supabase.auth.token');
-            
-            if (storedSession) {
-              logDebug('Found stored session data, attempting recovery:', storedSession.substring(0, 100) + '...'); // Log a snippet
-              
-              try {
-                const parsedSession = JSON.parse(storedSession);
-                logDebug('Session parsed successfully:', !!parsedSession);
-                
-                if (parsedSession?.user?.email) {
-                  logDebug('Recovered user email from storage:', parsedSession.user.email);
-                  
-                  // Create a temporary user object with the recovered email
-                  user.value = {
-                    email: parsedSession.user.email,
-                    id: parsedSession.user.id || 'recovered',
-                    user_metadata: parsedSession.user.user_metadata || {},
-                    app_metadata: parsedSession.user.app_metadata || { provider: 'recovered' },
-                    recovery_source: 'localStorage'
-                  };
-                  
-                  // Force events to be dispatched regardless of environment
-                  try {
-                    logDebug('Dispatching auth:user:recovered event for:', parsedSession.user.email);
-                    const recoveredEvent = new CustomEvent('auth:user:recovered', { 
-                      detail: { email: parsedSession.user.email } 
-                    });
-                    window.dispatchEvent(recoveredEvent);
-                    logDebug('auth:user:recovered event dispatched successfully.');
-                    
-                    // Add global flags for debugging from console
-                    window.__AUTH_RECOVERY_ATTEMPTED = true;
-                    window.__AUTH_RECOVERY_EMAIL = parsedSession.user.email;
-                    logDebug('Global debug flags set: __AUTH_RECOVERY_ATTEMPTED, __AUTH_RECOVERY_EMAIL');
-
-                  } catch (eventErr) {
-                    console.error('[AUTH_ERROR] Failed to dispatch recovery events:', eventErr);
-                  }
-                  
-                  logDebug('📩 User session partially recovered from localStorage - Email:', parsedSession.user.email);
-                  
-                  // Schedule a check for drafts associated with this email
-                  setTimeout(async () => {
-                    logDebug('Checking for draft for recovered user:', parsedSession.user.email);
-                    const draft = await checkForDraft(parsedSession.user.email);
-                    if (draft) {
-                      logDebug('Found draft application for recovered user:', draft.id);
-                      // Emit an event that the form page can listen for
-                      const draftEvent = new CustomEvent('auth:draft:found', { 
-                        detail: { draftId: draft.id, email: parsedSession.user.email } 
-                      });
-                      window.dispatchEvent(draftEvent);
-                      logDebug('auth:draft:found event dispatched for draft ID:', draft.id);
-                    }
-                  }, 1000);
-
-                  // Additional direct action - try to redirect if needed, as a fallback
-                  setTimeout(() => {
-                    logDebug('Post-recovery: Checking if redirect is needed.');
-                    try {
-                      const redirectPath = localStorage.getItem('authRedirectPath');
-                      if (redirectPath && redirectPath !== '/' && redirectPath !== window.location.pathname) {
-                        logDebug('Post-recovery: Redirecting to saved path:', redirectPath);
-                        // window.location.href = redirectPath; // Use with caution, might cause loops if not handled well
-                      } else {
-                        logDebug('Post-recovery: No redirect path found or current path is the redirect path.');
-                      }
-                    } catch (redirectError) {
-                      console.error('[AUTH_ERROR] Error during post-recovery redirect check:', redirectError);
-                    }
-                  }, 1500); // Slightly later than draft check
-
-                } else {
-                  logDebug('No user email found in parsed session.');
-                }
-              } catch (parseErr) {
-                console.error('[AUTH_ERROR] Failed to parse stored session from localStorage:', parseErr, 'Stored session snippet:', storedSession.substring(0, 100) + '...');
-                localStorage.removeItem('supabase.auth.token'); // Clear corrupted token
-                logDebug('Removed potentially corrupted supabase.auth.token from localStorage.');
-              }
-            } else {
-              logDebug('No stored session (supabase.auth.token) found in localStorage for recovery.');
-            }
-          } catch (e) {
-            console.error('[AUTH_ERROR] Critical error during localStorage session recovery attempt:', e);
+            prompt: 'select_account',
+            access_type: 'offline' 
           }
         }
       });
-    }, 500);
+      
+      if (authError) throw authError;
+      // Redirect will happen, no need to set user here
+      return data;
+    } catch (err) {
+      console.error('Error signing in with Google:', err);
+      error.value = err.message || 'Failed to sign in with Google';
+      loading.value = false; // Ensure loading is false on error
+      // throw err; // Re-throwing can be handled by the caller if needed
+    }
+  };
+  
+  const logout = async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      logDebug('Logout: Supabase client not available.');
+      return;
+    }
+    try {
+      loading.value = true;
+      const { error: signOutError } = await supabase.auth.signOut({
+        scope: 'global'
+      });
+      
+      if (signOutError) throw signOutError;
+      clearEmail();
+      // User state will be updated by onAuthStateChange
+      logDebug('User signed out successfully via Supabase. Waiting for onAuthStateChange.');
+    } catch (err) {
+      console.error('Error signing out:', err);
+      error.value = 'Failed to sign out';
+    } finally {
+      // loading.value = false; // onAuthStateChange will set loading to false after updating user
+    }
+  };
+
+  const logCurrentUser = () => {
+    if (user.value) {
+      logDebug('==== CURRENT AUTHENTICATED USER DETAILS ====');
+      logDebug('🔹 User ID:', user.value.id);
+      logDebug('📧 Email:', user.value.email);
+      logDebug('🔐 Auth Provider:', user.value.app_metadata?.provider || 'unknown');
+      logDebug('👤 Name:', user.value.user_metadata?.full_name || 'unknown');
+      logDebug('🕒 Last Sign In:', user.value.last_sign_in_at ? new Date(user.value.last_sign_in_at).toLocaleString() : 'unknown');
+      logDebug('=============================================');
+      return user.value.email;
+    } else {
+      logDebug('❌ No user is currently authenticated');
+      return null;
+    }
+  };
+
+  onMounted(async () => {
+    logDebug('useAuth onMounted: Setting up auth listener. Host:', window.location.hostname);
+    loading.value = true; // Explicitly set loading true at the start of onMounted
+
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      logDebug('useAuth onMounted: Supabase client not available for onAuthStateChange.');
+      loading.value = false;
+      error.value = "Authentication service failed to initialize.";
+      return;
+    }
+
+    // Initial check. This might be redundant if onAuthStateChange fires quickly with INITIAL_SESSION
+    // but can be useful as a fallback or for quicker UI updates if session exists.
+    await ensureSessionPersistence(); 
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        logDebug(`📣 Auth state changed: ${event}`, session ? `Session for ${session.user.email}` : 'No session');
+        loading.value = true; // Set loading true while processing auth state change
+        
+        if (event === 'INITIAL_SESSION') {
+          if (session) {
+            updateUserState(session.user);
+          } else {
+            updateUserState(null);
+          }
+        } else if (event === 'SIGNED_IN') {
+          if (session) {
+            updateUserState(session.user);
+            // Check for redirect path
+            const redirectPath = localStorage.getItem('authRedirectPath');
+            if (redirectPath) {
+              localStorage.removeItem('authRedirectPath');
+              // useRouter().push(redirectPath); // Consider if navigation is needed here or handled by callback page
+            }
+          } else {
+            // This case should ideally not happen for SIGNED_IN
+            logDebug('Auth event SIGNED_IN but no session, attempting to re-verify.');
+            await ensureSessionPersistence();
+          }
+        } else if (event === 'SIGNED_OUT') {
+          updateUserState(null);
+          clearEmail(); // Ensure email store is cleared
+        } else if (event === 'TOKEN_REFRESHED') {
+          if (session) {
+            updateUserState(session.user); 
+          } else {
+            // If token refresh fails and results in no session
+            logDebug('TOKEN_REFRESHED resulted in no session. Logging out user state.');
+            updateUserState(null);
+          }
+        } else if (event === 'USER_UPDATED') {
+          if (session) {
+            updateUserState(session.user);
+          }
+        }
+        // Always set loading to false after processing an auth event
+        loading.value = false;
+      }
+    );
     
     // Cleanup subscription on unmount
-    return () => {
-      if (subscription) {
-        logDebug('Cleaning up auth subscription')
-        subscription.unsubscribe()
-      }
+    // Nuxt 3 composables are auto-cleaned up when the component unmounts if onScopeDispose is used internally by onMounted.
+    // Explicit cleanup is good practice if there's any doubt.
+    if (getCurrentInstance()) {
+      onScopeDispose(() => {
+        logDebug('Disposing useAuth, unsubscribing from onAuthStateChange.');
+        if (subscription) {
+          subscription.unsubscribe();
+        }
+      });
     }
-  })
+
+    // Fallback: if after a short delay, loading is still true and no user, force a final check.
+    // This handles edge cases where INITIAL_SESSION might not fire or is missed.
+    setTimeout(async () => {
+      if (loading.value && !user.value) {
+        logDebug('Fallback: Auth still loading and no user, forcing ensureSessionPersistence.');
+        await ensureSessionPersistence();
+      }
+    }, 1500); // Increased delay to allow onAuthStateChange to fire
+
+  });
   
   return {
     user,
@@ -369,9 +262,9 @@ export function useAuth() {
     error,
     loginWithGoogle,
     logout,
-    checkUser,
-    checkForDraft,
+    // checkUser, // Can be removed if ensureSessionPersistence and onAuthStateChange cover needs
+    // checkForDraft, // This seems more related to application logic than core auth
     logCurrentUser,
-    ensureSessionPersistence // Expose this new function
-  }
+    ensureSessionPersistence
+  };
 }

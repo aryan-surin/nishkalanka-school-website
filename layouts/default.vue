@@ -15,11 +15,11 @@
   import { onMounted } from 'vue';
   import { useAuth } from '~/composables/useAuth';
 
-  const { checkUser } = useAuth();
+  const { ensureSessionPersistence } = useAuth();
 
   // Ensure authentication state is checked on layout mount
   onMounted(async () => {
-    await checkUser();
+    await ensureSessionPersistence();
   });
 
   // This automatically applies to all pages unless they specify another layout
