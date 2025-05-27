@@ -631,15 +631,23 @@ const updateSavingStatus = (message, isError = false) => {
 };
 
 // Handle form submission complete
-const handleSubmissionComplete = (data) => {
+const handleSubmissionComplete = async (data) => {
   formSubmitted.value = true;
   referenceNumber.value = data.referenceNumber;
   applicationStatus.value = 'submitted';
   
   // For immediate viewing without reloading
   // Store basic info in submittedApplicationData
-  Object.assign(submittedApplicationData, formData);
-  submittedApplicationData.referenceNumber = referenceNumber.value;
+  // Object.assign(submittedApplicationData, formData); // formData might be out of scope or not the complete data
+  // submittedApplicationData.referenceNumber = referenceNumber.value;
+
+  // After submission is complete, refresh the application data to display it
+  if (userEmail.value) {
+    logFormDebug('Submission complete, calling checkApplicationStatus to refresh submitted data for:', userEmail.value);
+    await checkApplicationStatus(userEmail.value);
+  } else {
+    logFormDebug('Submission complete, but userEmail is not available to refresh submitted data.');
+  }
 };
 
 // Debug helper for checking draft document data
