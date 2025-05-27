@@ -136,6 +136,22 @@
         <p v-if="errors.passingYear" class="text-red-500 text-sm mt-1">{{ errors.passingYear }}</p>
       </div>
 
+      <div>
+        <label for="subjectStream" class="block text-gray-700 font-medium mb-2">Applying for Subject Stream*</label>
+        <select
+          id="subjectStream"
+          v-model="localFormData.subjectStream"
+          @change="updateField('subjectStream', $event.target.value)"
+          class="w-full px-4 py-2 border rounded-md focus:outline-none focus:border-primary"
+          :class="{'border-red-500': errors.subjectStream}"
+        >
+          <option value="">Select Stream</option>
+          <option value="Arts">Arts</option>
+          <option value="Commerce">Commerce</option>
+        </select>
+        <p v-if="errors.subjectStream" class="text-red-500 text-sm mt-1">{{ errors.subjectStream }}</p>
+      </div>
+
       <div class="md:col-span-2">
         <label for="prevSchool" class="block text-gray-700 font-medium mb-2">Last School Attended*</label>
         <input 
@@ -182,7 +198,7 @@ const syncFormData = () => {
   const fieldsToCopy = [
     'fullName', 'dob', 'gender', 'category', 'religion', 
     'aadharNo', 'studentMobile', 'academicQualification', 
-    'passingYear', 'prevSchool'
+    'passingYear', 'subjectStream', 'prevSchool' // Added subjectStream
   ];
   
   fieldsToCopy.forEach(key => {

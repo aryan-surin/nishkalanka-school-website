@@ -122,6 +122,7 @@
               <div><span class="font-medium">Category:</span> {{ submittedApplicationData.category }}</div>
               <div><span class="font-medium">Religion:</span> {{ submittedApplicationData.religion }}</div>
               <div><span class="font-medium">Aadhar No:</span> {{ submittedApplicationData.aadharNo }}</div>
+              <div><span class="font-medium">Subject Stream:</span> {{ submittedApplicationData.subjectStream }}</div>
             </div>
           </div>
           
