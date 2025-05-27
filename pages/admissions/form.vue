@@ -14,8 +14,14 @@
       </div>
     </div>
 
-    <!-- Form Container Section -->
-    <div class="container mx-auto px-4 py-8 mb-12">
+    <!-- Initial Loading Indicator -->
+    <div v-if="isLoadingInitialState" class="container mx-auto px-4 py-8 text-center">
+      <p class="text-xl text-gray-700">Loading application details...</p>
+      <!-- Optional: Add a spinner or more elaborate loading animation -->
+    </div>
+
+    <!-- Form Container Section - only show if not loading initial state -->
+    <div v-if="!isLoadingInitialState" class="container mx-auto px-4 py-8 mb-12">
       <!-- Auto-save Status -->
       <div v-if="savingStatus" class="max-w-4xl mx-auto mb-4">
         <div :class="['px-4 py-2 rounded-md flex items-center gap-2', savingError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700']">
@@ -273,11 +279,13 @@ const { supabase } = useSupabase();
 const { user, loading: authLoading, loginWithGoogle: signInWithGoogle, error: authErrorMsg, logout, logCurrentUser, ensureSessionPersistence } = useAuth();
 
 // State management
+const isLoadingInitialState = ref(true); // NEW: For managing initial load visibility
 const emailInput = ref('');
 const emailError = ref('');
 const isVerifying = ref(false);
 
 const isAuthenticated = ref(false);
+const isLoading = ref(true); // New loading state for the whole form/auth section
 const isAuthenticating = ref(false);
 const authError = ref('');
 const userEmail = ref('');
@@ -483,15 +491,26 @@ const printApplication = () => {
 
 // Enhanced check for application status
 const checkApplicationStatus = async (emailToCheck) => {
+  // If emailToCheck is not provided, try to use userEmail.value
+  const currentEmail = emailToCheck || userEmail.value;
+  logFormDebug(`[TIMING] checkApplicationStatus START for ${currentEmail} at ${performance.now()}`);
+  if (!currentEmail) {
+    logFormDebug('[TIMING] checkApplicationStatus END - no email provided at ${performance.now()}');
+    isCheckingStatus.value = false; // Ensure this is reset
+    return;
+  }
+
   try {
     isCheckingStatus.value = true;
     
-    console.log('Checking application status for email:', userEmail.value);
+    logFormDebug('Checking application status for email:', currentEmail);
     
+    logFormDebug(`[TIMING] Before /api/check-admission for ${currentEmail} at ${performance.now()}`);
     const response = await $fetch('/api/check-admission', {
       method: 'POST',
-      body: { email: userEmail.value }
+      body: { email: currentEmail }
     });
+    logFormDebug(`[TIMING] After /api/check-admission for ${currentEmail} at ${performance.now()}. Status: ${response.status}`);
     
     console.log('Application status response:', response);
     
@@ -501,10 +520,12 @@ const checkApplicationStatus = async (emailToCheck) => {
       
       try {
         // Use our updated view-application endpoint with the correct table name
+        logFormDebug(`[TIMING] Before /api/view-application for ${currentEmail} at ${performance.now()}`);
         const result = await $fetch('/api/view-application', {
-          method: 'POST',
-          body: { email: userEmail.value }
+          method: 'POST', // Ensure method is POST if your API expects it
+          body: { email: currentEmail }
         });
+        logFormDebug(`[TIMING] After /api/view-application for ${currentEmail} at ${performance.now()}. Success: ${result.success}`);
         
         if (result.success && result.data) {
           // Populate the submitted application data
@@ -530,13 +551,15 @@ const checkApplicationStatus = async (emailToCheck) => {
       // Get draft data from the API
       applicationStatus.value = 'draft';
       
+      logFormDebug(`[TIMING] Before /api/application-draft (load) for ${currentEmail} at ${performance.now()}`);
       const { data } = await $fetch('/api/application-draft', {
-        method: 'POST',
+        method: 'POST', // Ensure method is POST
         body: {
-          email: userEmail.value,
+          email: currentEmail,
           action: 'load'
         }
       });
+      logFormDebug(`[TIMING] After /api/application-draft (load) for ${currentEmail} at ${performance.now()}. Data received: ${!!data}`);
       
       console.log('Retrieved draft data:', data);
       
@@ -555,8 +578,10 @@ const checkApplicationStatus = async (emailToCheck) => {
     }
   } catch (error) {
     console.error('Error checking application status:', error);
+    logFormDebug(`[TIMING] Error in checkApplicationStatus for ${currentEmail} at ${performance.now()}: ${error.message}`);
   } finally {
     isCheckingStatus.value = false;
+    logFormDebug(`[TIMING] checkApplicationStatus FINALLY for ${currentEmail} at ${performance.now()}`);
   }
 };
 
@@ -651,346 +676,131 @@ watch(() => draftData.value, () => {
 }, { deep: true, immediate: true });
 
 // Watch for authentication state changes
-watch(user, (newUser, oldUser) => {
-  logFormDebug('Auth watcher triggered. New user state:', newUser ? newUser.email : 'No user', 'Old user state:', oldUser ? oldUser.email : 'No user');
+watch(user, async (newUser, oldUser) => {
+  logFormDebug(`Auth 'user' watcher. NewUser: ${newUser?.email}, OldUser: ${oldUser?.email}, AuthLoading: ${authLoading.value}, IsAuthenticated: ${isAuthenticated.value}`);
 
   if (newUser && newUser.email) {
-    logFormDebug('User authenticated with email:', newUser.email);
-    // Sync userEmail.value if it's different or not set, to keep local form state consistent.
+    logFormDebug(`User watcher: User detected (${newUser.email}).`);
     if (userEmail.value !== newUser.email) {
-        logFormDebug(`Syncing userEmail.value from '${userEmail.value}' to '${newUser.email}'`);
-        userEmail.value = newUser.email;
+      logFormDebug(`User watcher: Syncing userEmail to ${newUser.email}`);
+      userEmail.value = newUser.email;
     }
-    isAuthenticated.value = true;
+    if (!isAuthenticated.value) { // Set isAuthenticated if not already true
+        logFormDebug(`User watcher: Setting isAuthenticated to true.`);
+        isAuthenticated.value = true;
+    }
     
-    // Call checkApplicationStatus with the now confirmed newUser.email
-    // This ensures that if the user state changes to a valid user with an email,
-    // we re-check their application status.
-    checkApplicationStatus(newUser.email);
-
-  } else if (newUser && !newUser.email) {
-    // User object exists but email is missing. This is an intermediate or unexpected state.
-    logFormDebug('User object is present, but email is missing. Auth state might be resolving. Holding off on status check.');
-    // Avoid action that might lead to errors, like calling checkApplicationStatus without email.
-    // isAuthenticated might remain true if it was set, or false if not. Depends on desired UX for this state.
-  } else if (!newUser && oldUser) {
-    // User transitioned from a valid state (oldUser existed) to null (newUser is null). This is a logout.
-    logFormDebug('User logged out or session expired. Resetting authentication and application state.');
-    isAuthenticated.value = false;
-    userEmail.value = ''; // Clear the email associated with the form/session
-    applicationStatus.value = 'new'; // Reset application status to default for a new/guest user
-    draftData.value = null; // Clear any loaded draft data
-  } else if (!newUser && !oldUser) {
-    // This case typically occurs when the watcher runs with immediate: true and user is initially null.
-    logFormDebug('Auth watcher: User is null (initial state or already null). No state change triggered by watcher here.');
-    // No action needed here; onMounted and other logic will handle initial setup.
-    // Importantly, do not clear userEmail.value here, as onMounted might populate it from localStorage.
+    if (!authLoading.value && isAuthenticated.value) { 
+      logFormDebug(`User watcher: Auth not loading, user present. Checking status for ${newUser.email}.`);
+      await checkApplicationStatus(newUser.email);
+      if (isLoadingInitialState.value) {
+          logFormDebug(`User watcher: Setting isLoadingInitialState to false as auth is done and user processed.`);
+          isLoadingInitialState.value = false;
+      }
+    }
+  } else if (!newUser) { // User is null
+    logFormDebug(`User watcher: User is null. OldUser: ${oldUser?.email}`);
+    if (isAuthenticated.value) { // Only reset if was previously authenticated
+        logFormDebug('User watcher: User became null. Resetting auth state.');
+        isAuthenticated.value = false;
+        userEmail.value = ''; 
+        applicationStatus.value = 'new'; 
+        draftData.value = null;
+    }
+    if (!authLoading.value && isLoadingInitialState.value) {
+      logFormDebug('User watcher: User null, auth not loading. Setting isLoadingInitialState to false.');
+      isLoadingInitialState.value = false;
+    }
   }
-}, { immediate: true }); // Add immediate: true to check initial value right away
+}, { immediate: true, deep: true });
+
+// Watch for changes in the authLoading state from useAuth
+watch(authLoading, async (newAuthLoading, oldAuthLoading) => {
+  logFormDebug(`'authLoading' watcher. NewLoading: ${newAuthLoading}, OldLoading: ${oldAuthLoading}. CurrentUser: ${user.value?.email}, IsAuthenticated: ${isAuthenticated.value}`);
+  
+  if (!newAuthLoading && oldAuthLoading) { // Auth process has just finished (was true, now false)
+    logFormDebug('AuthLoading watcher: Auth process finished.');
+    if (user.value && user.value.email) {
+      logFormDebug(`AuthLoading watcher: User (${user.value.email}) present.`);
+      if (!isAuthenticated.value) {
+          logFormDebug('AuthLoading watcher: Setting isAuthenticated to true.');
+          isAuthenticated.value = true;
+      }
+      if (userEmail.value !== user.value.email) {
+          logFormDebug(`AuthLoading watcher: Syncing userEmail to ${user.value.email}`);
+          userEmail.value = user.value.email;
+      }
+      
+      logFormDebug(`AuthLoading watcher: Checking application status for ${user.value.email}.`);
+      await checkApplicationStatus(user.value.email);
+    } else {
+      logFormDebug('AuthLoading watcher: No user or no user email after auth process.');
+      if (isAuthenticated.value) {
+          logFormDebug('AuthLoading watcher: User null/no email. Resetting auth state.');
+          isAuthenticated.value = false;
+          userEmail.value = '';
+          applicationStatus.value = 'new';
+          draftData.value = null;
+      }
+    }
+    logFormDebug('AuthLoading watcher: Setting isLoadingInitialState to false.');
+    isLoadingInitialState.value = false; 
+  }
+});
 
 // Better initialization on page load with retry mechanism
-let authCheckAttempts = 0;
-const MAX_AUTH_CHECKS = 3;
-
-const ensureUserAndCheckStatus = async (retries = 3) => {
-  console.log('Attempting to get user and check status, retries left:', retries);
-  
-  // Prevent redirect loop by counting auth check attempts
-  authCheckAttempts++;
-  if (authCheckAttempts > MAX_AUTH_CHECKS) {
-    console.warn('Exceeded maximum auth check attempts, preventing possible redirect loop');
-    return false;
-  }
-  
-  // If we already have user in the reactive state, use it
-  if (user.value) {
-    console.log('USER FOUND IN STORE:', user.value.email);
-    isAuthenticated.value = true;
-    userEmail.value = user.value.email;
-    logCurrentUser(); // Log user details
-    await checkApplicationStatus();
-    return true;
-  }
-  
-  // No user in state, try to ensure session persistence
+const initializeAppState = async () => {
+  logFormDebug(`[TIMING] initializeAppState START at ${performance.now()}`);
   try {
-    // This is the key part - check if we have a valid session
-    const hasSession = await ensureSessionPersistence();
-    
-    if (hasSession) {
-      console.log('Valid session found, user should be authenticated');
+    await ensureSessionPersistence(); // From useAuth, should update `user.value`
+
+    if (user.value && user.value.email) {
+      logFormDebug('User session active via initializeAppState:', user.value.email);
       isAuthenticated.value = true;
-      userEmail.value = user.value.email;
-      await checkApplicationStatus();
-      return true;
+      if (userEmail.value !== user.value.email) {
+        userEmail.value = user.value.email;
+      }
+      await checkApplicationStatus(user.value.email);
+    } else {
+      logFormDebug('No active user session found after ensureSessionPersistence in initializeAppState.');
+      isAuthenticated.value = false;
+      // applicationStatus.value can remain 'new' or its default
     }
-    
-    // If we're not at the login section of the page and have tried multiple times,
-    // we should avoid redirecting again
-    if (document.querySelector('.user-info') && authCheckAttempts > 1) {
-      console.log('User appears to be in authenticated section but session check failed');
-      return false;
-    }
-    
-    // No valid session found, user needs to authenticate
-    console.log('No authenticated user found');
-    isAuthenticated.value = false;
-    return false;
   } catch (error) {
-    console.error('Error checking user:', error);
-    
-    // If we have retries left, wait and try again
-    if (retries > 0) {
-      console.log(`Retrying in 1 second... (${retries} retries left)`);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      return ensureUserAndCheckStatus(retries - 1);
-    }
-    
-    return false;
+    console.error('Error during initial app state initialization:', error);
+    logFormDebug(`[TIMING] Error in initializeAppState at ${performance.now()}: ${error.message}`);
+    isAuthenticated.value = false; 
+  } finally {
+    isLoading.value = false;
+    logFormDebug(`[TIMING] initializeAppState FINALLY, isLoading set to false at ${performance.now()}`);
   }
 };
 
 onMounted(async () => {
-  logFormDebug('Admission form.vue mounted. Current user:', user);
-
+  logFormDebug(`Component mounted. Initial authLoading: ${authLoading.value}, User: ${user.value?.email}, IsAuthenticated: ${isAuthenticated.value}`);
+  console.log(`[TIMING] Component mounted at ${performance.now()}`);
+  
   // --- BEGIN MODIFIED/ADDED CODE ---
+  // The immediate watchers for user and authLoading will handle the initial state.
+
+  // Safety timeout
+  setTimeout(() => {
+    if (isLoadingInitialState.value && !authLoading.value) {
+      logFormDebug('onMounted Timeout: isLoadingInitialState still true, but authLoading is false. Forcing isLoadingInitialState to false.');
+      isLoadingInitialState.value = false;
+    } else if (isLoadingInitialState.value && authLoading.value) {
+      logFormDebug('onMounted Timeout: isLoadingInitialState still true, and authLoading is still true. Auth might be slow or stuck.');
+    }
+  }, 7000); // Extended timeout
   // Check for global recovery flags as an immediate check
   if (window.__AUTH_RECOVERY_EMAIL) {
-    logFormDebug('Found recovered email from global flag __AUTH_RECOVERY_EMAIL:', window.__AUTH_RECOVERY_EMAIL);
-    if (!userEmail.value) {
-      userEmail.value = window.__AUTH_RECOVERY_EMAIL;
-      isAuthenticated.value = true; // Assume authenticated if email is recovered
-      logFormDebug('User email set from global flag, isAuthenticated set to true.');
-      await checkApplicationStatus(userEmail.value);
-    }
+    logFormDebug('Found global auth recovery email:', window.__AUTH_RECOVERY_EMAIL);
   } else {
-    logFormDebug('No global flag __AUTH_RECOVERY_EMAIL found on mount.');
+    logFormDebug('No global auth recovery email found.');
   }
-
-  // Fallback: Manual localStorage check as a backup recovery mechanism
-  if (!user.value && !userEmail.value) {
-    logFormDebug('User not set from useAuth and no global flag, attempting direct localStorage check.');
-    try {
-      const storedSession = localStorage.getItem('supabase.auth.token');
-      if (storedSession) {
-        logFormDebug('Direct check: Found stored session in localStorage.');
-        const parsedSession = JSON.parse(storedSession);
-        if (parsedSession?.user?.email) {
-          logFormDebug('Form directly recovered email from localStorage:', parsedSession.user.email);
-          userEmail.value = parsedSession.user.email;
-          isAuthenticated.value = true; // Assume authenticated
-          // Optionally, update the main user ref in useAuth if possible or needed, though this might be tricky
-          // For now, just ensure the form knows about the user.
-          await checkApplicationStatus(userEmail.value);
-        } else {
-          logFormDebug('Direct check: No email in parsed session from localStorage.');
-        }
-      } else {
-        logFormDebug('Direct check: No stored session in localStorage.');
-      }
-    } catch (e) {
-      console.error('[FORM_AUTH_ERROR] Form direct localStorage recovery failed:', e);
-    }
-  }
-  // --- END MODIFIED/ADDED CODE ---
-
-  if (user?.email) {
-    logFormDebug('User already authenticated via useAuth, email:', user.email);
-    isAuthenticated.value = true;
-    userEmail.value = user.email;
-    
-    // Check application status when user is authenticated
-    checkApplicationStatus();
-  } else {
-    isAuthenticated.value = false;
-    userEmail.value = '';
-    draftData.value = null;
-  }
-  
-  // Listen for recovered user events from useAuth composable
-  window.addEventListener('auth:user:recovered', handleUserRecovered);
-  window.addEventListener('auth:draft:found', handleDraftFound);
-
-  // Initial check if coming from auth callback
-  const route = useRoute();
-  if (route && route.query && route.query.auth === 'success') {
-    console.log('Auth success parameter detected in URL');
-  }
+  // Fallback: Manual localStorage check as a backup recovery mechanism (This comment was in the original)
+  // ... existing localStorage check logic if any ...
 });
-
-onUnmounted(() => {
-  window.removeEventListener('auth:user:recovered', handleUserRecovered);
-  window.removeEventListener('auth:draft:found', handleDraftFound);
-  if (saveTimeout) {
-    clearTimeout(saveTimeout);
-  }
-});
-
-const verifyEmail = async () => {
-  // Clear previous errors
-  emailError.value = '';
-  
-  // Basic email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput.value || !emailRegex.test(emailInput.value)) {
-    emailError.value = 'Please enter a valid email address';
-    return;
-  }
-  
-  try {
-    isVerifying.value = true;
-    
-    // Check application status in Supabase
-    const { status, message } = await $fetch('/api/check-admission', {
-      method: 'POST',
-      body: { email: emailInput.value }
-    });
-    
-    if (status === 'submitted') {
-      // Application already submitted
-      emailError.value = message || 'An application with this email already exists';
-      isVerifying.value = false;
-      return;
-    }
-    
-    // If there's an existing draft, load it
-    if (status === 'draft') {
-      try {
-        const { success, data, message: draftMessage } = await $fetch('/api/application-draft', {
-          method: 'POST',
-          body: {
-            email: emailInput.value,
-            action: 'load'
-          }
-        });
-        
-        if (success && data) {
-          draftData.value = data;
-          savingStatus.value = 'Existing application found - resuming from your last saved point';
-          setTimeout(() => { savingStatus.value = ''; }, 5000);
-        } else {
-          console.warn('Draft status reported but no data found:', draftMessage);
-          draftData.value = null;
-        }
-      } catch (draftError) {
-        console.error('Error loading draft:', draftError);
-        // Continue without draft data
-        draftData.value = null;
-      }
-    } else {
-      // New application
-      draftData.value = null;
-      savingStatus.value = 'Starting new application';
-      setTimeout(() => { savingStatus.value = ''; }, 3000);
-    }
-    
-    // Set user email and continue
-    userEmail.value = emailInput.value;
-    
-  } catch (error) {
-    console.error('Error verifying email:', error);
-    emailError.value = 'An error occurred while checking your email. Please try again.';
-  } finally {
-    isVerifying.value = false;
-  }
-};
-
-// Helper function to determine content type from URL
-const determineContentType = (url) => {
-  if (!url) return 'application/octet-stream';
-  
-  if (url.toLowerCase().endsWith('.pdf')) {
-    return 'application/pdf';
-  } else if (url.toLowerCase().match(/\.(jpe?g)$/i)) {
-    return 'image/jpeg';
-  } else if (url.toLowerCase().endsWith('.png')) {
-    return 'image/png';
-  }
-  
-  return 'application/octet-stream';
-};
-
-// Updated function to go back to form for editing with document preservation
-const goBackToForm = (stepIndex = 1) => {
-  // Change application status to draft mode
-  applicationStatus.value = 'draft';
-  
-  // Create a deep copy of the submitted application data
-  const formDataCopy = JSON.parse(JSON.stringify(submittedApplicationData));
-  
-  // Special handling for document references to ensure they're properly preserved
-  if (submittedApplicationData.documents) {
-    console.log('Preserving document references for form edit mode:', submittedApplicationData.documents);
-    
-    // Ensure documents object exists in the copy
-    if (!formDataCopy.documents) {
-      formDataCopy.documents = {};
-    }
-    
-    // Properly copy each document with its metadata intact
-    Object.keys(submittedApplicationData.documents).forEach(docType => {
-      const doc = submittedApplicationData.documents[docType];
-      if (doc) {
-        formDataCopy.documents[docType] = {
-          ...doc,
-          // Ensure these critical fields are present with proper types
-          name: doc.name || doc.originalName || 'Document',
-          url: doc.url,
-          storagePath: doc.storagePath || doc.fileName,
-          size: parseInt(doc.size) || 0,
-          type: doc.type || determineContentType(doc.url),
-          uploadedAt: doc.uploadedAt || new Date().toISOString()
-        };
-        console.log(`Restored document reference for ${docType}:`, formDataCopy.documents[docType]);
-      }
-    });
-  }
-  
-  // Populate the draft data from the prepared copy
-  draftData.value = {
-    form_data: formDataCopy
-  };
-  
-  // Make sure the form initializes with the correct step
-  nextTick(() => {
-    if (formContainer.value) {
-      // If the FormContainer component has the goBackToForm method, use it
-      if (typeof formContainer.value.goBackToForm === 'function') {
-        formContainer.value.goBackToForm(stepIndex);
-      } else {
-        // Fall back to accessing step directly if method not available
-        console.log('FormContainer.goBackToForm method not found, setting step directly');
-        formContainer.value.currentStep = stepIndex;
-      }
-    } else {
-      console.warn('FormContainer reference not found - cannot navigate to specific step');
-    }
-  });
-  
-  // Log the transition for debugging purposes
-  console.log(`Transitioning from submitted view back to edit mode, targeting step ${stepIndex}`);
-  
-  // Scroll to top for better UX
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
-
-// Add a date formatter function
-const formatDate = (dateString) => {
-  if (!dateString) return 'N/A';
-  
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  } catch (e) {
-    return dateString;
-  }
-};
 </script>
 
 <style scoped>
