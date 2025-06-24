@@ -95,7 +95,20 @@ const manualRedirect = async () => {
   try {
     status.value = 'Manually redirecting...'
     redirectAttempted = true
+
+    // Check if user is admin
+    const ADMIN_EMAILS = ['school.nishka@gmail.com', 'aryansurin21@gmail.com'];
+    const isAdmin = userEmailValue.value && ADMIN_EMAILS.includes(userEmailValue.value);
+
+    if (isAdmin) {
+      // Admin user - redirect directly to admin panel
+      console.log('Admin user detected. Redirecting to admin panel.');
+      status.value = 'Admin access detected! Redirecting to admin panel...';
+      forceNavigation('/admin');
+      return;
+    }
     
+    // Non-admin user - continue with existing flow
     // Get redirect path or use default
     let redirectTo = localStorage.getItem('authRedirectPath') || '/admissions/form'
     try {
@@ -227,6 +240,26 @@ onMounted(async () => {
         setEmail(userData.user.email)
         console.log('✅ AUTHENTICATION SUCCESSFUL: User logged in as', userEmailValue.value)
         console.log('📧 Email stored globally:', userEmail.value)
+
+        // Check if user is admin
+        const ADMIN_EMAILS = ['school.nishka@gmail.com', 'aryansurin21@gmail.com'];
+        const isAdmin = ADMIN_EMAILS.includes(userEmailValue.value);
+
+        if (isAdmin && !redirectAttempted) {
+          // Admin user - redirect directly to admin panel
+          console.log('Admin user detected. Redirecting to admin panel.');
+          status.value = 'Admin access detected! Redirecting to admin panel...';
+
+          // Clear recovery timer
+          clearTimeout(recoveryTimer);
+
+          // Make the redirect attempt with a delay
+          setTimeout(() => {
+            redirectAttempted = true;
+            forceNavigation('/admin');
+          }, 1500);
+          return;
+        }
       }
       
       status.value = 'Authentication successful! Redirecting...'
