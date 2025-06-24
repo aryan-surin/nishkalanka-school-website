@@ -230,26 +230,32 @@ const handleShowUpiPayment = () => {
 const handlePaymentProofSubmitted = async (proofDetails) => {
   console.log('Payment proof submitted:', proofDetails);
   isSubmitting.value = true;
-  // Update formData with payment proof details
-  updateFormData('paymentProof', {
-    screenshotPath: proofDetails.screenshotPath,
-    screenshotUrl: proofDetails.screenshotUrl,
+
+  // Correctly map the received proofDetails to the formData.paymentProof object
+  const paymentProofData = {
     fileName: proofDetails.fileName,
     fileSize: proofDetails.fileSize,
     fileType: proofDetails.fileType,
+    url: proofDetails.url, // Use the correct property from the event payload
+    storagePath: proofDetails.storagePath, // Use the correct property from the event payload
+    uploadedAt: proofDetails.uploadedAt,
     paymentVerified: false, // Add a flag for manual verification
     paymentMode: 'UPI'
-  });
+  };
 
-  // Add payment details to the main formData object if not already structured
+  // Update formData with the complete payment proof details
+  updateFormData('paymentProof', paymentProofData);
+
+  // Also update the separate paymentDetails object for consistency, if you use it.
   formData.paymentDetails = {
     ...(formData.paymentDetails || {}),
     mode: 'UPI',
-    status: 'Pending Verification', // Initial status
-    transactionId: null, // User might provide this later or not at all with QR
-    screenshotPath: proofDetails.screenshotPath,
-    screenshotUrl: proofDetails.screenshotUrl,
-    uploadedAt: new Date().toISOString()
+    status: 'Pending Verification',
+    transactionId: null, 
+    // Redundant, but good for consistency if you query this object directly
+    screenshotUrl: proofDetails.url, 
+    screenshotPath: proofDetails.storagePath,
+    uploadedAt: proofDetails.uploadedAt
   };
 
   // Proceed with final form submission

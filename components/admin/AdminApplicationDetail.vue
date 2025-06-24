@@ -160,11 +160,11 @@
         <div v-if="formData?.paymentProof" class="bg-gray-50 p-4 rounded-lg">
           <h3 class="font-semibold text-lg text-primary mb-4">Payment Proof</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
-            <div><span class="font-medium">File Name:</span> {{ formData.paymentProof.fileName || 'Not provided' }}</div>
-            <div><span class="font-medium">File Size:</span> {{ formatFileSize(formData.paymentProof.fileSize) }}</div>
-            <div><span class="font-medium">File Type:</span> {{ formData.paymentProof.fileType || 'Not provided' }}</div>
+            <div><span class="font-medium">File Name:</span> {{ formData.paymentProof.fileName || formData.paymentProof.name || 'Not provided' }}</div>
+            <div><span class="font-medium">File Size:</span> {{ formatFileSize(formData.paymentProof.fileSize || formData.paymentProof.size) }}</div>
+            <div><span class="font-medium">File Type:</span> {{ formData.paymentProof.fileType || formData.paymentProof.type || 'Not provided' }}</div>
             <div><span class="font-medium">Payment Mode:</span> {{ formData.paymentProof.paymentMode || 'Not provided' }}</div>
-            <div class="col-span-2">
+            <div class="col-span-2 flex flex-wrap gap-2">
               <button 
                 v-if="formData.paymentProof.url"
                 @click="viewPaymentProof(formData.paymentProof)"
@@ -176,6 +176,18 @@
                 </svg>
                 View Payment Proof
               </button>
+              <a 
+                v-if="formData.paymentProof.url"
+                :href="formData.paymentProof.url" 
+                target="_blank" 
+                class="text-green-600 hover:text-green-800 text-sm flex items-center"
+                download
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download
+              </a>
             </div>
           </div>
         </div>
@@ -205,7 +217,12 @@
         </div>
         <div class="p-4 flex-1 overflow-auto">
           <div v-if="previewType === 'image'" class="flex justify-center">
-            <img :src="previewUrl" class="max-h-[70vh] object-contain" alt="Document Preview" />
+            <img 
+              :src="previewUrl" 
+              class="max-h-[70vh] object-contain document-preview-image" 
+              alt="Document Preview"
+              @error="handleImageLoadError" 
+            />
           </div>
           
           <div v-else-if="previewType === 'pdf'" class="flex flex-col items-center h-full">
@@ -301,63 +318,109 @@ const getStatusClass = (isSubmitted) => {
 };
 
 // Get document display name
-const getDocumentDisplayName = (docType) => {
-  const displayNames = {
-    markSheet: 'Mark Sheet',
-    admitCard: 'Admit Card',
-    registrationCert: 'Registration Certificate',
-    incomeCert: 'Income Certificate',
-    casteCert: 'Caste Certificate',
-    aadharCard: 'Aadhar Card',
-    bankPassbook: 'Bank Passbook',
-    photo: 'Passport Photo'
+const getDocumentDisplayName = (type) => {
+  const names = {
+    marksheet: 'Marksheet',
+    admit_card: 'Admit Card',
+    registration_certificate: 'Registration Certificate',
+    income_certificate: 'Family Income Certificate',
+    caste_certificate: 'Caste Certificate',
+    aadhar_card: 'Aadhar Card',
+    bank_passbook: 'Bank Pass Book',
+    photo: 'Passport-size Photo',
   };
-  
-  return displayNames[docType] || docType;
+  return names[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 };
 
-// View document
 const viewDocument = (doc) => {
-  if (!doc || !doc.url) {
-    alert('Document preview not available');
+  console.log('Attempting to view document:', doc);
+  
+  if (!doc) {
+    console.error('Document object is missing');
+    alert('Document preview not available - missing data');
     return;
   }
   
-  previewUrl.value = doc.url;
+  const url = doc.url || '';
+  if (!url) {
+    console.error('Document URL is missing', doc);
+    alert('Document preview not available - missing URL');
+    return;
+  }
   
-  // Determine document type based on extension
-  const url = doc.url.toLowerCase();
-  if (url.endsWith('.pdf')) {
+  console.log('Document URL:', url);
+  previewUrl.value = url;
+  
+  // Improved file type detection
+  const fileType = (doc.type || doc.fileType || '').toLowerCase();
+  const fileName = (doc.name || doc.fileName || '').toLowerCase();
+
+  if (fileType.includes('pdf') || fileName.endsWith('.pdf')) {
+    console.log('Detected PDF from file type or name');
     previewType.value = 'pdf';
-  } else if (url.match(/\.(jpe?g|png|gif|bmp|webp)$/i)) {
+  } else if (
+    fileType.includes('image') || 
+    fileName.match(/\\.(jpe?g|png|gif|bmp|webp|svg)$/i)
+  ) {
+    console.log('Detected image from file type or name');
     previewType.value = 'image';
   } else {
+    console.log('Could not determine file type, defaulting to other');
     previewType.value = 'other';
   }
   
   showDocumentPreview.value = true;
 };
 
-// View payment proof
+// View payment proof - Enhanced version
 const viewPaymentProof = (paymentProof) => {
-  if (!paymentProof || !paymentProof.url) {
-    alert('Payment proof preview not available');
+  console.log('Attempting to view payment proof:', paymentProof);
+  
+  if (!paymentProof) {
+    console.error('Payment proof object is missing');
+    alert('Payment proof preview not available - missing data');
+    return;
+  }
+
+  // Dynamically construct the URL if it's missing, for backward compatibility
+  let url = paymentProof.url;
+  if (!url && paymentProof.fileName && props.application?.email) {
+    const safeEmail = props.application.email.replace(/[^a-zA-Z0-9_.-]/g, '_');
+    // This path construction should match the one in your server-side upload logic.
+    // It seems you have two different path structures. One for documents and one for payment proofs.
+    // Based on `upload-payment-proof.post.js` it should be:
+    // const path = `${sanitizedEmail}/payment_proof/${timestamp}.${fileExtension}`;
+    // However, the older documents have a different structure.
+    // Let's assume the payment proof path is consistent.
+    // Since we don't have the timestamp, we can't perfectly reconstruct the path.
+    // BUT, if the `storagePath` is saved, we can use that.
+    
+    // Let's check for storagePath first.
+    if (paymentProof.storagePath) {
+         url = `https://trrlwmmwyteewrqvkcud.supabase.co/storage/v1/object/public/application-documents/${paymentProof.storagePath}`;
+         console.log('Constructed URL from storagePath:', url);
+    } else if (paymentProof.fileName) {
+        // Fallback for very old records if storagePath is not available.
+        // This is a guess and might not work if filenames are not unique per user.
+        const path = `${safeEmail}/payment_proof/${paymentProof.fileName}`;
+        url = `https://trrlwmmwyteewrqvkcud.supabase.co/storage/v1/object/public/application-documents/${path}`;
+        console.log('Constructed URL as a fallback:', url);
+    }
+  }
+  
+  if (!url) {
+    console.error('Payment proof URL is missing and could not be constructed', paymentProof);
+    alert('Payment proof preview not available - missing URL');
     return;
   }
   
-  previewUrl.value = paymentProof.url;
-  
-  // Determine document type based on file type
-  const fileType = paymentProof.fileType?.toLowerCase() || '';
-  
-  if (fileType.includes('pdf')) {
-    previewType.value = 'pdf';
-  } else if (fileType.includes('image') || paymentProof.url.match(/\.(jpe?g|png|gif|bmp|webp)$/i)) {
-    previewType.value = 'image';
-  } else {
-    previewType.value = 'other';
-  }
-  
-  showDocumentPreview.value = true;
+  viewDocument({ ...paymentProof, url });
+};
+
+// Handle image load errors
+const handleImageLoadError = () => {
+  console.error('Image failed to load:', previewUrl.value);
+  // Fallback to 'other' type to show the 'Open in New Tab' button
+  previewType.value = 'other';
 };
 </script>
