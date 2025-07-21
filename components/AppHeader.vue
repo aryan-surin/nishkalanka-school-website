@@ -82,9 +82,6 @@
                     <NuxtLink to="/admissions/details" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/details')}">
                       Admissions Details
                     </NuxtLink>
-                    <NuxtLink to="/admissions/form" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/procedure')}">
-                      Admission Form
-                    </NuxtLink>
                   </div>
                 </div>
               </li>
@@ -152,7 +149,6 @@
               <!-- Mobile dropdown -->
               <div v-if="isAdmissionsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
                 <NuxtLink to="/admissions/details" class="block hover:text-accent transition" @click="closeMenus">Admissions Details</NuxtLink>
-                <NuxtLink to="/admissions/form" class="block hover:text-accent transition" @click="closeMenus">Admission Form</NuxtLink>
               </div>
             </li>
             <li><NuxtLink to="/gallery" class="block hover:text-accent transition" @click="closeMenus">Gallery</NuxtLink></li>

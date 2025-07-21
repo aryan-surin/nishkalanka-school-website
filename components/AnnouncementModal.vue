@@ -27,7 +27,7 @@
           </div>
           
           <div class="modal-cta animated-element delay-2">
-            <nuxt-link to="/admissions/form" class="btn-admission">
+            <nuxt-link to="/admissions/details" class="btn-admission">
               <span class="btn-text">Apply for Admission</span>
               <span class="btn-icon">→</span>
             </nuxt-link>
@@ -49,13 +49,13 @@ const { contactInfo, getPhonesFormatted, getEmailsFormatted } = useContactInfo()
 function closeModal() {
   isModalOpen.value = false
 }
-
-onMounted(() => {
-  // Show modal automatically when component is mounted
-  setTimeout(() => {
-    isModalOpen.value = true
-  }, 500) // Short delay for better user experience
-})
+// TODO: DISABLE THIS FOR NOW
+// onMounted(() => {
+//   // Show modal automatically when component is mounted
+//   setTimeout(() => {
+//     isModalOpen.value = true
+//   }, 500) // Short delay for better user experience
+// })
 </script>
 
 <style scoped>

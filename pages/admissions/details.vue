@@ -135,11 +135,11 @@
       <div class="bg-primary/10 p-8 rounded-lg text-center shadow-lg">
         <h3 class="text-2xl font-bold text-primary mb-4">Ready to Apply?</h3>
         <p class="mb-6 text-gray-700">
-          Start your child's educational journey with us. Complete our online application form now.
+Thank you for your interest! The next admission dates will be announced soon. <br> Stay tuned for updates and get ready to begin your child’s educational journey with us.
         </p>
-        <NuxtLink to="/admissions/form" class="inline-block bg-accent hover:bg-yellow-500 text-primary px-8 py-4 rounded-md font-bold text-lg shadow-md transition duration-300">
+        <!-- <NuxtLink to="/admissions/form" class="inline-block bg-accent hover:bg-yellow-500 text-primary px-8 py-4 rounded-md font-bold text-lg shadow-md transition duration-300">
           Apply Now
-        </NuxtLink>
+        </NuxtLink> -->
       </div>
 
       <!-- Contact Information -->
