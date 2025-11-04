@@ -1,13 +1,20 @@
-import Stripe from 'stripe';
+// import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
 export default defineEventHandler(async (event) => {
   try {
     // Get Stripe webhook secret from config
     const config = useRuntimeConfig();
-    const stripe = new Stripe(config.stripeSecretKey);
-    const endpointSecret = config.stripeWebhookSecret;
+    // const stripe = new Stripe(config.stripeSecretKey);
+    // const endpointSecret = config.stripeWebhookSecret;
     
+    // STRIPE FUNCTIONALITY TEMPORARILY DISABLED
+    return createError({
+      statusCode: 503,
+      statusMessage: 'Stripe payment gateway is currently disabled'
+    });
+    
+    /* // Stripe webhook handling code (commented out for now)
     // Get raw body from request
     const rawBody = await readRawBody(event);
     
@@ -101,6 +108,7 @@ export default defineEventHandler(async (event) => {
     }
     
     return { received: true };
+    */ // End of commented Stripe code
     
   } catch (error) {
     console.error('Error processing webhook:', error);

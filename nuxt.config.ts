@@ -21,8 +21,8 @@ export default defineNuxtConfig({
     // Server-side environment variables
     supabaseUrl: process.env.SUPABASE_URL,
     supabaseKey: process.env.SUPABASE_ANON_KEY,
-    stripeSecretKey: process.env.STRIPE_SECRET_KEY,
-    stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+    // stripeSecretKey: process.env.STRIPE_SECRET_KEY, // Commented out - not using Stripe
+    // stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET, // Commented out - not using Stripe
     
     // Public keys that are exposed to the client
     public: {

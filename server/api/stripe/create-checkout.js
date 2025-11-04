@@ -1,4 +1,4 @@
-import Stripe from 'stripe';
+// import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
 export default defineEventHandler(async (event) => {
@@ -17,8 +17,15 @@ export default defineEventHandler(async (event) => {
     
     // Initialize Stripe with your secret key
     const config = useRuntimeConfig();
-    const stripe = new Stripe(config.stripeSecretKey);
+    // const stripe = new Stripe(config.stripeSecretKey);
     
+    // STRIPE FUNCTIONALITY TEMPORARILY DISABLED
+    return createError({
+      statusCode: 503,
+      statusMessage: 'Stripe payment gateway is currently disabled'
+    });
+    
+    /* // Stripe checkout code (commented out for now)
     // Initialize Supabase client
     const supabase = createClient(
       config.supabaseUrl,
@@ -93,6 +100,7 @@ export default defineEventHandler(async (event) => {
       sessionId: session.id,
       url: session.url
     };
+    */ // End of commented Stripe code
     
   } catch (error) {
     console.error('Error creating checkout session:', error);
