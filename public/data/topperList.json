@@ -9,7 +9,7 @@
         "percentage": 89.85, 
         "letterGrade": "AA", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Sundar%20Kumar%20Mishra.jpg"
       },
       { 
         "name": "Soheb Khan", 
@@ -17,7 +17,7 @@
         "percentage": 67.71, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Soheb%20Khan.jpg"
       },
       { 
         "name": "Rabindar Ram", 
@@ -25,7 +25,7 @@
         "percentage": 62.28, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Rabindar%20Ram.jpg"
       }
     ]
   },
@@ -39,7 +39,7 @@
         "percentage": 71.0, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Satyam%20Thakur.jpg"
       }
     ]
   },
@@ -53,7 +53,7 @@
         "percentage": 70.57, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Binay%20Barman.jpg"
       },
       { 
         "name": "Md. Husain Ansari", 
@@ -61,7 +61,7 @@
         "percentage": 66.14, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Md.%20Husain%20Ansari.jpg"
       },
       { 
         "name": "Md. Rais Anis", 
@@ -69,7 +69,7 @@
         "percentage": 64.28, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Md.%20Rais%20Anis.jpg"
       },
       { 
         "name": "Badal Mallick", 
@@ -77,7 +77,7 @@
         "percentage": 62.58, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Badal%20Mallick.jpg"
       },
       { 
         "name": "Sanjana Kanujia", 
@@ -85,7 +85,7 @@
         "percentage": 61.85, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Sanjana%20Kanujia.jpg"
       },
       { 
         "name": "Preeti Paswan", 
@@ -93,7 +93,7 @@
         "percentage": 61.42, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Preeti%20Paswan.jpg"
       }
     ]
   },
@@ -107,7 +107,7 @@
         "percentage": 78.4, 
         "letterGrade": "A", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Ritesh%20Nagasisa.jpg"
       },
       { 
         "name": "Rishab Gurung", 
@@ -115,7 +115,7 @@
         "percentage": 67.6, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Rishab%20Gurung.jpg"
       },
       { 
         "name": "Subham Ray", 
@@ -123,7 +123,7 @@
         "percentage": 65.5, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Subham%20Ray.jpg"
       },
       { 
         "name": "Jyoti Kumari Sah", 
@@ -131,7 +131,7 @@
         "percentage": 64.0, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Jyoti%20Kumar%20Sah.jpg"
       },
       { 
         "name": "Mohan Chhetri", 
@@ -139,7 +139,7 @@
         "percentage": 62.8, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Mohan%20Chhetri.jpg"
       },
       { 
         "name": "Manisha Thakur", 
@@ -147,7 +147,7 @@
         "percentage": 62.0, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Manisha%20Thakur.jpg"
       },
       { 
         "name": "Dipen Mistri", 
@@ -155,7 +155,7 @@
         "percentage": 60.0, 
         "letterGrade": "B+", 
         "division": "1st",
-        "image": ""
+        "image": "/images/topper/Dipen%20Mistri.jpg"
       }
     ]
   }
