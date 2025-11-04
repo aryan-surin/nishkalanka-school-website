@@ -88,6 +88,22 @@
                   </div>
                 </div>
               </li>
+              <li class="relative group">
+                <NuxtLink to="" class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAchievementsRoute()}">
+                  Achievements
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </NuxtLink>
+                <!-- Achievements Dropdown Menu -->
+                <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
+                  <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
+                    <NuxtLink to="/achievements/toppers" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/achievements/toppers')}">
+                      School Toppers
+                    </NuxtLink>
+                  </div>
+                </div>
+              </li>
               <li><NuxtLink to="/gallery" class="hover:text-accent transition" :class="{'text-accent font-bold': isGalleryRoute()}">Gallery</NuxtLink></li>
               <li><NuxtLink :to="{path: '/contact'}" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
             </ul>
@@ -155,6 +171,21 @@
                 <NuxtLink to="/admissions/form" class="block hover:text-accent transition" @click="closeMenus">Admission Form</NuxtLink>
               </div>
             </li>
+            <li>
+              <div class="block hover:text-accent transition" @click="isAchievementsPageOpen = !isAchievementsPageOpen">
+                <div class="flex items-center justify-between">
+                  <span>Achievements</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor" 
+                       :class="{'rotate-180': isAchievementsPageOpen, 'rotate-0': !isAchievementsPageOpen}">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <!-- Achievements Mobile dropdown -->
+              <div v-if="isAchievementsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
+                <NuxtLink to="/achievements/toppers" class="block hover:text-accent transition" @click="closeMenus">School Toppers</NuxtLink>
+              </div>
+            </li>
             <li><NuxtLink to="/gallery" class="block hover:text-accent transition" @click="closeMenus">Gallery</NuxtLink></li>
             <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink></li>
           </ul>
@@ -173,6 +204,7 @@
     const isAdmissionsPageOpen = ref(false) // Added for mobile dropdown
     const isAboutPageOpen = ref(false) // Added for about mobile dropdown
     const isEventsAnnouncementsPageOpen = ref(false) // New ref for Events & Announcements dropdown
+    const isAchievementsPageOpen = ref(false) // New ref for Achievements dropdown
 
     // Function to close all mobile menus
     const closeMenus = () => {
@@ -180,6 +212,7 @@
       isAboutPageOpen.value = false
       isAdmissionsPageOpen.value = false
       isEventsAnnouncementsPageOpen.value = false // Add the new dropdown to closeMenus
+      isAchievementsPageOpen.value = false // Add achievements dropdown to closeMenus
     }
 
     // Function to check if current route matches given path
@@ -205,6 +238,11 @@
     // Function to check if current route is a gallery page
     const isGalleryRoute = () => {
       return route.path.startsWith('/gallery')
+    }
+
+    // Function to check if current route is an achievements page
+    const isAchievementsRoute = () => {
+      return route.path.startsWith('/achievements')
     }
 
     // Handle scroll event to determine if header should be minimized

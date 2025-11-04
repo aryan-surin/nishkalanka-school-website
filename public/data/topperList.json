@@ -1,0 +1,162 @@
+[
+  {
+    "year": 2023,
+    "exam": "Madhyamik",
+    "toppers": [
+      { 
+        "name": "Sundar Kumar Mishra", 
+        "marks": 89.85, 
+        "percentage": 89.85, 
+        "letterGrade": "AA", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Soheb Khan", 
+        "marks": 67.71, 
+        "percentage": 67.71, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Rabindar Ram", 
+        "marks": 62.28, 
+        "percentage": 62.28, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      }
+    ]
+  },
+  {
+    "year": 2023,
+    "exam": "H.S.",
+    "toppers": [
+      { 
+        "name": "Satyam Thakur", 
+        "marks": 355, 
+        "percentage": 71.0, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      }
+    ]
+  },
+  {
+    "year": 2024,
+    "exam": "Madhyamik",
+    "toppers": [
+      { 
+        "name": "Binay Barman", 
+        "marks": 494, 
+        "percentage": 70.57, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Md. Husain Ansari", 
+        "marks": 463, 
+        "percentage": 66.14, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Md. Rais Anis", 
+        "marks": 450, 
+        "percentage": 64.28, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Badal Mallick", 
+        "marks": 438, 
+        "percentage": 62.58, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Sanjana Kanujia", 
+        "marks": 433, 
+        "percentage": 61.85, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Preeti Paswan", 
+        "marks": 430, 
+        "percentage": 61.42, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      }
+    ]
+  },
+  {
+    "year": 2024,
+    "exam": "H.S.",
+    "toppers": [
+      { 
+        "name": "Ritesh Nagasisa", 
+        "marks": 392, 
+        "percentage": 78.4, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Rishab Gurung", 
+        "marks": 338, 
+        "percentage": 67.6, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Subham Ray", 
+        "marks": 328, 
+        "percentage": 65.5, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Jyoti Kumari Sah", 
+        "marks": 320, 
+        "percentage": 64.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Mohan Chhetri", 
+        "marks": 314, 
+        "percentage": 62.8, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Manisha Thakur", 
+        "marks": 310, 
+        "percentage": 62.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      },
+      { 
+        "name": "Dipen Mistri", 
+        "marks": 300, 
+        "percentage": 60.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": ""
+      }
+    ]
+  }
+]
