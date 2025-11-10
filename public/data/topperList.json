@@ -48,28 +48,52 @@
     "exam": "Madhyamik",
     "toppers": [
       { 
-        "name": "Rahul Kumar", 
-        "marks": 92.5, 
-        "percentage": 92.5, 
-        "letterGrade": "AA+", 
+        "name": "Binay Barman", 
+        "marks": 494, 
+        "percentage": 70.57, 
+        "letterGrade": "A", 
         "division": "1st",
-        "image": "/images/topper/placeholder.jpg"
+        "image": "/images/topper/Binay%20Barman.jpg"
       },
       { 
-        "name": "Priya Singh", 
-        "marks": 88.75, 
-        "percentage": 88.75, 
-        "letterGrade": "AA", 
+        "name": "Md. Husain Ansari", 
+        "marks": 463, 
+        "percentage": 66.14, 
+        "letterGrade": "A", 
         "division": "1st",
-        "image": "/images/topper/placeholder.jpg"
+        "image": "/images/topper/Md.%20Husain%20Ansari.jpg"
       },
       { 
-        "name": "Amit Sharma", 
-        "marks": 85.25, 
-        "percentage": 85.25, 
-        "letterGrade": "AA", 
+        "name": "Md. Rais Anis", 
+        "marks": 450, 
+        "percentage": 64.28, 
+        "letterGrade": "A", 
         "division": "1st",
-        "image": "/images/topper/placeholder.jpg"
+        "image": "/images/topper/Md.%20Rais%20Anis.jpg"
+      },
+      { 
+        "name": "Badal Mallick", 
+        "marks": 438, 
+        "percentage": 62.58, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Badal%20Mallick.jpg"
+      },
+      { 
+        "name": "Sanjana Kanujia", 
+        "marks": 433, 
+        "percentage": 61.85, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Sanjana%20Kanujia.jpg"
+      },
+      { 
+        "name": "Preeti Paswan", 
+        "marks": 430, 
+        "percentage": 61.42, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Preeti%20Paswan.jpg"
       }
     ]
   },
@@ -78,20 +102,60 @@
     "exam": "H.S.",
     "toppers": [
       { 
-        "name": "Anjali Verma", 
-        "marks": 425, 
-        "percentage": 85.0, 
-        "letterGrade": "AA", 
+        "name": "Ritesh Nagasisa", 
+        "marks": 392, 
+        "percentage": 78.4, 
+        "letterGrade": "A", 
         "division": "1st",
-        "image": "/images/topper/placeholder.jpg"
+        "image": "/images/topper/Ritesh%20Nagasisa.jpg"
       },
       { 
-        "name": "Vikash Kumar", 
-        "marks": 395, 
-        "percentage": 79.0, 
-        "letterGrade": "A+", 
+        "name": "Rishab Gurung", 
+        "marks": 338, 
+        "percentage": 67.6, 
+        "letterGrade": "B+", 
         "division": "1st",
-        "image": "/images/topper/placeholder.jpg"
+        "image": "/images/topper/Rishab%20Gurung.jpg"
+      },
+      { 
+        "name": "Subham Ray", 
+        "marks": 328, 
+        "percentage": 65.5, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": "/images/topper/Subham%20Ray.jpg"
+      },
+      { 
+        "name": "Jyoti Kumari Sah", 
+        "marks": 320, 
+        "percentage": 64.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": "/images/topper/Jyoti%20Kumar%20Sah.jpg"
+      },
+      { 
+        "name": "Mohan Chhetri", 
+        "marks": 314, 
+        "percentage": 62.8, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": "/images/topper/Mohan%20Chhetri.jpg"
+      },
+      { 
+        "name": "Manisha Thakur", 
+        "marks": 310, 
+        "percentage": 62.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": "/images/topper/Manisha%20Thakur.jpg"
+      },
+      { 
+        "name": "Dipen Mistri", 
+        "marks": 300, 
+        "percentage": 60.0, 
+        "letterGrade": "B+", 
+        "division": "1st",
+        "image": "/images/topper/Dipen%20Mistri.jpg"
       }
     ]
   }
