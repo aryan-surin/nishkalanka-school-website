@@ -1,0 +1,98 @@
+[
+  {
+    "year": 2023,
+    "exam": "Madhyamik",
+    "toppers": [
+      { 
+        "name": "Sundar Kumar Mishra", 
+        "marks": 89.85, 
+        "percentage": 89.85, 
+        "letterGrade": "AA", 
+        "division": "1st",
+        "image": "/images/topper/Sundar%20Kumar%20Mishra.jpg"
+      },
+      { 
+        "name": "Soheb Khan", 
+        "marks": 67.71, 
+        "percentage": 67.71, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Soheb%20Khan.jpg"
+      },
+      { 
+        "name": "Rabindar Ram", 
+        "marks": 62.28, 
+        "percentage": 62.28, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Rabindar%20Ram.jpg"
+      }
+    ]
+  },
+  {
+    "year": 2023,
+    "exam": "H.S.",
+    "toppers": [
+      { 
+        "name": "Satyam Thakur", 
+        "marks": 355, 
+        "percentage": 71.0, 
+        "letterGrade": "A", 
+        "division": "1st",
+        "image": "/images/topper/Satyam%20Thakur.jpg"
+      }
+    ]
+  },
+  {
+    "year": 2024,
+    "exam": "Madhyamik",
+    "toppers": [
+      { 
+        "name": "Rahul Kumar", 
+        "marks": 92.5, 
+        "percentage": 92.5, 
+        "letterGrade": "AA+", 
+        "division": "1st",
+        "image": "/images/topper/placeholder.jpg"
+      },
+      { 
+        "name": "Priya Singh", 
+        "marks": 88.75, 
+        "percentage": 88.75, 
+        "letterGrade": "AA", 
+        "division": "1st",
+        "image": "/images/topper/placeholder.jpg"
+      },
+      { 
+        "name": "Amit Sharma", 
+        "marks": 85.25, 
+        "percentage": 85.25, 
+        "letterGrade": "AA", 
+        "division": "1st",
+        "image": "/images/topper/placeholder.jpg"
+      }
+    ]
+  },
+  {
+    "year": 2024,
+    "exam": "H.S.",
+    "toppers": [
+      { 
+        "name": "Anjali Verma", 
+        "marks": 425, 
+        "percentage": 85.0, 
+        "letterGrade": "AA", 
+        "division": "1st",
+        "image": "/images/topper/placeholder.jpg"
+      },
+      { 
+        "name": "Vikash Kumar", 
+        "marks": 395, 
+        "percentage": 79.0, 
+        "letterGrade": "A+", 
+        "division": "1st",
+        "image": "/images/topper/placeholder.jpg"
+      }
+    ]
+  }
+]
