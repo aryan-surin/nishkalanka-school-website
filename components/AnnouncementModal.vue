@@ -1,6 +1,6 @@
 <template>
   <Transition name="modal-fade">
-    <div v-if="isModalOpen && activeAnnouncement" class="modal-overlay" @click.self="closeModal">
+    <div v-if="isModalOpen && activeAnnouncements.length > 0" class="modal-overlay" @click.self="closeModal">
       <!-- External close button -->
       <button @click="closeModal" class="external-close-button" aria-label="Close">
         <span>&times;</span>
@@ -10,28 +10,90 @@
         <div class="modal-image">
           <img src="/images/NS4.jpg" alt="School Campus" />
           <div class="modal-header">
-            <h2>Important Announcement</h2>
+            <h2>Important Announcements</h2>
+            <!-- Announcement Counter -->
+            <div v-if="activeAnnouncements.length > 1" class="announcement-counter">
+              {{ currentIndex + 1 }} of {{ activeAnnouncements.length }}
+            </div>
           </div>
         </div>
-        <div class="modal-content">
-          <div class="animated-element">
-            <h3>{{ activeAnnouncement.title }}</h3>
-            <div class="highlight-text" style="white-space: pre-line;">{{ activeAnnouncement.content }}</div>
+
+        <!-- Carousel Container -->
+        <div class="carousel-wrapper">
+          <!-- Previous Button -->
+          <button 
+            v-if="activeAnnouncements.length > 1"
+            @click="previousAnnouncement" 
+            class="carousel-nav carousel-nav-prev"
+            :class="{ 'disabled': currentIndex === 0 }"
+            aria-label="Previous announcement"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- Announcement Cards -->
+          <div class="modal-content" @click="navigateToAnnouncement">
+            <TransitionGroup name="slide" tag="div">
+              <div 
+                v-for="(announcement, index) in activeAnnouncements" 
+                v-show="index === currentIndex"
+                :key="announcement.id"
+                class="announcement-card"
+              >
+                <div class="animated-element cursor-pointer">
+                  <h3>{{ announcement.title }}</h3>
+                  <div class="highlight-text content-preview">
+                    {{ truncateContent(announcement.content) }}
+                  </div>
+                </div>
+                
+                <div class="announcement-details animated-element delay-1">
+                  <p><strong>Valid From:</strong> {{ announcement.publishDateFormatted }}</p>
+                  <p><strong>Valid Until:</strong> {{ announcement.endDateFormatted }}</p>
+                  <p><strong>Contact:</strong> For more information, please call at {{ getPhonesFormatted() }} or email at {{ getEmailsFormatted() }}</p>
+                </div>
+                
+                <div class="modal-cta animated-element delay-2">
+                  <nuxt-link 
+                    :to="`/announcements/${announcement.id}`" 
+                    class="btn-admission"
+                    @click.stop
+                  >
+                    <span class="btn-text">Read Full Announcement</span>
+                    <span class="btn-icon">→</span>
+                  </nuxt-link>
+                  <button @click.stop="closeModal" class="btn-secondary">Close</button>
+                </div>
+              </div>
+            </TransitionGroup>
           </div>
-          
-          <div class="announcement-details animated-element delay-1">
-            <p><strong>Valid From:</strong> {{ activeAnnouncement.publishDateFormatted }}</p>
-            <p><strong>Valid Until:</strong> {{ activeAnnouncement.endDateFormatted }}</p>
-            <p><strong>Contact:</strong> For more information, please call at {{ getPhonesFormatted() }} or email at {{ getEmailsFormatted() }}</p>
-          </div>
-          
-          <div class="modal-cta animated-element delay-2">
-            <nuxt-link to="/admissions/details" class="btn-admission">
-              <span class="btn-text">View Admissions</span>
-              <span class="btn-icon">→</span>
-            </nuxt-link>
-            <button @click="closeModal" class="btn-secondary">Close</button>
-          </div>
+
+          <!-- Next Button -->
+          <button 
+            v-if="activeAnnouncements.length > 1"
+            @click="nextAnnouncement" 
+            class="carousel-nav carousel-nav-next"
+            :class="{ 'disabled': currentIndex === activeAnnouncements.length - 1 }"
+            aria-label="Next announcement"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Carousel Indicators -->
+        <div v-if="activeAnnouncements.length > 1" class="carousel-indicators">
+          <button
+            v-for="(announcement, index) in activeAnnouncements"
+            :key="`indicator-${announcement.id}`"
+            @click="goToSlide(index)"
+            class="indicator-dot"
+            :class="{ 'active': index === currentIndex }"
+            :aria-label="`Go to announcement ${index + 1}`"
+          ></button>
         </div>
       </div>
     </div>
@@ -40,33 +102,70 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useContactInfo } from '~/composables/useContactInfo'
 import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore'
 
+const router = useRouter()
 const isModalOpen = ref(false)
+const currentIndex = ref(0)
 const { contactInfo, getPhonesFormatted, getEmailsFormatted } = useContactInfo()
 const { getAllAnnouncements } = useAnnouncementsStore()
 
-// Get the most recent highlighted announcement that is currently active
-const activeAnnouncement = computed(() => {
+// Get all active highlighted announcements
+const activeAnnouncements = computed(() => {
   const announcements = getAllAnnouncements()
   const now = new Date()
   
-  // Find the first highlighted announcement that is currently active (between publishDate and endDate)
-  return announcements.find(announcement => {
+  // Find all highlighted announcements that are currently active (between publishDate and endDate)
+  return announcements.filter(announcement => {
     const publishDate = new Date(announcement.publishDate)
     const endDate = new Date(announcement.endDate)
     return announcement.isHighlight && now >= publishDate && now <= endDate
   })
 })
 
+// Truncate content for preview
+const truncateContent = (content) => {
+  const maxLength = 200
+  if (content.length <= maxLength) return content
+  return content.substring(0, maxLength) + '...'
+}
+
+// Navigate to announcement detail page
+const navigateToAnnouncement = () => {
+  const currentAnnouncement = activeAnnouncements.value[currentIndex.value]
+  if (currentAnnouncement) {
+    closeModal()
+    router.push(`/announcements/${currentAnnouncement.id}`)
+  }
+}
+
+// Carousel navigation
+const nextAnnouncement = () => {
+  if (currentIndex.value < activeAnnouncements.value.length - 1) {
+    currentIndex.value++
+  }
+}
+
+const previousAnnouncement = () => {
+  if (currentIndex.value > 0) {
+    currentIndex.value--
+  }
+}
+
+const goToSlide = (index) => {
+  currentIndex.value = index
+}
+
 function closeModal() {
   isModalOpen.value = false
+  currentIndex.value = 0 // Reset to first announcement
 }
 
 onMounted(() => {
-  // Show modal automatically when component is mounted if there's an active announcement
-  if (activeAnnouncement.value) {
+  // Show modal automatically when component is mounted if there are active announcements
+  if (activeAnnouncements.value.length > 0) {
     setTimeout(() => {
       isModalOpen.value = true
     }, 500) // Short delay for better user experience
@@ -89,6 +188,22 @@ onMounted(() => {
 .modal-fade-enter-from .modal-container,
 .modal-fade-leave-to .modal-container {
   transform: scale(0.9);
+}
+
+/* Carousel slide transitions */
+.slide-enter-active,
+.slide-leave-active {
+  transition: all 0.4s ease;
+}
+
+.slide-enter-from {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.slide-leave-to {
+  opacity: 0;
+  transform: translateX(-30px);
 }
 
 /* Animation for content elements */
@@ -178,10 +293,122 @@ onMounted(() => {
   color: white;
   font-size: 1.8rem;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  flex: 1;
+}
+
+/* Announcement counter in header */
+.announcement-counter {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  color: white;
+  font-weight: 600;
+}
+
+/* Carousel wrapper */
+.carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Carousel navigation buttons */
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(30, 58, 138, 0.8);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-nav:hover:not(.disabled) {
+  background: rgba(30, 58, 138, 1);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-nav.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.carousel-nav-prev {
+  left: -20px;
+}
+
+.carousel-nav-next {
+  right: -20px;
+}
+
+/* Carousel indicators */
+.carousel-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 0;
+  margin-top: -10px;
+}
+
+.indicator-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.indicator-dot:hover {
+  background: #9ca3af;
+  transform: scale(1.2);
+}
+
+.indicator-dot.active {
+  background: #1e3a8a;
+  width: 30px;
+  border-radius: 5px;
+}
+
+/* Announcement card */
+.announcement-card {
+  width: 100%;
+}
+
+/* Cursor pointer for clickable cards */
+.cursor-pointer {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cursor-pointer:hover {
+  transform: scale(1.01);
+}
+
+/* Content preview with max height */
+.content-preview {
+  max-height: 150px;
+  overflow: hidden;
+  position: relative;
 }
 
 .modal-content {
   padding: 25px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .highlight-text {
@@ -364,6 +591,25 @@ h3 {
   .close-button {
     display: none;
   }
+
+  /* Carousel navigation on mobile */
+  .carousel-nav {
+    width: 35px;
+    height: 35px;
+  }
+
+  .carousel-nav-prev {
+    left: -15px;
+  }
+
+  .carousel-nav-next {
+    right: -15px;
+  }
+
+  .announcement-counter {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+  }
 }
 
 /* Very small screens */
@@ -386,6 +632,20 @@ h3 {
     width: 32px;
     height: 32px;
     font-size: 20px;
+  }
+
+  /* Even smaller carousel nav */
+  .carousel-nav {
+    width: 30px;
+    height: 30px;
+  }
+
+  .carousel-nav-prev {
+    left: -10px;
+  }
+
+  .carousel-nav-next {
+    right: -10px;
   }
 }
 </style>
