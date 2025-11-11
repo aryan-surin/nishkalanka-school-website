@@ -9,6 +9,27 @@ const announcements = ref([
     publishDate: '2025-04-15',
     endDate: '2025-08-31', // Setting end date to future since it's currently active
     isHighlight: true
+  },
+  {
+    id: '2',
+    title: 'NEW ADMISSION: NEW ACADEMIC YEAR JAN 2026-DEC 2026',
+    content: `Admission forms for Classes Nursery to IX are available at the school office on all working days from 8:45 am to 2:50 pm for a fee of ₹300.
+
+Documents Required at the Time of Admission:
+1. Birth Certificate (Xerox Copy). Minimum Age criteria for Nursery: 2 Years & 6 Months
+2. Passport Size Photo - 2 pcs
+3. Transfer Certificate (for Class-I to IX) ORIGINAL
+4. Mark-sheet of previous Class (I-VIII)
+
+Documents Required after Six Months from the Date of Admission:
+5. Aadhar Card (Xerox Copy)
+
+IMPORTANT NOTICE: Hostel is available only for GIRLS for Class I – XII.
+
+For more information, please visit the school office during working hours or contact us.`,
+    publishDate: '2025-11-01',
+    endDate: '2026-01-20',
+    isHighlight: true
   }
 ]);
 

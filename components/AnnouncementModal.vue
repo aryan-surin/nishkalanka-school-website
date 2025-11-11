@@ -1,6 +1,6 @@
 <template>
   <Transition name="modal-fade">
-    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
+    <div v-if="isModalOpen && activeAnnouncement" class="modal-overlay" @click.self="closeModal">
       <!-- External close button -->
       <button @click="closeModal" class="external-close-button" aria-label="Close">
         <span>&times;</span>
@@ -15,23 +15,22 @@
         </div>
         <div class="modal-content">
           <div class="animated-element">
-            <h3>11th Class Admission Open for 2025-26</h3>
-            <p class="highlight-text">We are pleased to announce that admissions for 11th Class for the academic session 2025-26 will commence from <strong>15th April 2025</strong>.</p>
+            <h3>{{ activeAnnouncement.title }}</h3>
+            <div class="highlight-text" style="white-space: pre-line;">{{ activeAnnouncement.content }}</div>
           </div>
           
           <div class="announcement-details animated-element delay-1">
-            <p><strong>Streams Available:</strong> Commerce, Arts</p>
-            <p><strong>Eligibility:</strong> Students who have passed or appearing for 10th grade examination</p>
-            <p><strong>Application Process:</strong> Visit our campus or apply online through our website</p>
+            <p><strong>Valid From:</strong> {{ activeAnnouncement.publishDateFormatted }}</p>
+            <p><strong>Valid Until:</strong> {{ activeAnnouncement.endDateFormatted }}</p>
             <p><strong>Contact:</strong> For more information, please call at {{ getPhonesFormatted() }} or email at {{ getEmailsFormatted() }}</p>
           </div>
           
           <div class="modal-cta animated-element delay-2">
             <nuxt-link to="/admissions/details" class="btn-admission">
-              <span class="btn-text">Apply for Admission</span>
+              <span class="btn-text">View Admissions</span>
               <span class="btn-icon">→</span>
             </nuxt-link>
-            <button @click="closeModal" class="btn-secondary">Remind me later</button>
+            <button @click="closeModal" class="btn-secondary">Close</button>
           </div>
         </div>
       </div>
@@ -40,22 +39,39 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useContactInfo } from '~/composables/useContactInfo'
+import { useAnnouncementsStore } from '~/composables/useAnnouncementsStore'
 
 const isModalOpen = ref(false)
 const { contactInfo, getPhonesFormatted, getEmailsFormatted } = useContactInfo()
+const { getAllAnnouncements } = useAnnouncementsStore()
+
+// Get the most recent highlighted announcement that is currently active
+const activeAnnouncement = computed(() => {
+  const announcements = getAllAnnouncements()
+  const now = new Date()
+  
+  // Find the first highlighted announcement that is currently active (between publishDate and endDate)
+  return announcements.find(announcement => {
+    const publishDate = new Date(announcement.publishDate)
+    const endDate = new Date(announcement.endDate)
+    return announcement.isHighlight && now >= publishDate && now <= endDate
+  })
+})
 
 function closeModal() {
   isModalOpen.value = false
 }
-// TODO: DISABLE THIS FOR NOW
-// onMounted(() => {
-//   // Show modal automatically when component is mounted
-//   setTimeout(() => {
-//     isModalOpen.value = true
-//   }, 500) // Short delay for better user experience
-// })
+
+onMounted(() => {
+  // Show modal automatically when component is mounted if there's an active announcement
+  if (activeAnnouncement.value) {
+    setTimeout(() => {
+      isModalOpen.value = true
+    }, 500) // Short delay for better user experience
+  }
+})
 </script>
 
 <style scoped>
