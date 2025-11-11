@@ -1,11 +1,38 @@
 import { ref, readonly } from 'vue';
 
+/**
+ * ANNOUNCEMENTS STORE
+ * 
+ * Manages all school announcements with automatic image fallback system.
+ * 
+ * ADDING NEW ANNOUNCEMENTS:
+ * 1. Add announcement object to the announcements array below
+ * 2. Include all required fields:
+ *    - id: Unique identifier (string)
+ *    - title: Announcement title
+ *    - content: Full announcement text (supports multi-line with backticks)
+ *    - publishDate: Start date (YYYY-MM-DD)
+ *    - endDate: End date (YYYY-MM-DD)
+ *    - isHighlight: Show in modal/homepage (boolean)
+ * 3. OPTIONAL - Add custom image:
+ *    - image: '/images/announcements/your-image.jpg'
+ *    - If omitted, defaults to '/images/NS4.jpg'
+ * 
+ * IMAGE GUIDELINES:
+ * - Place images in: public/images/announcements/
+ * - Recommended size: 1200x600px to 1600x800px
+ * - Format: JPG or PNG
+ * - Keep file size < 500KB
+ * - See public/images/announcements/README.md for details
+ */
+
 // Create a state that will be shared across components
 const announcements = ref([
   {
     id: '1',
     title: 'ADMISSION FORM FOR CLASS XI (WBCHSE -H.S. CODE-207182) ARTS & COMMERCE STREAM',
     content: 'Applications are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2025-2026. Admissions started on April 15th and are currently active. For more queries, please contact or visit our school office. The online application portal will be open shortly.',
+    image: '/images/announcements/admission-class-xi.JPG', // Matches actual file
     publishDate: '2025-04-15',
     endDate: '2025-08-31', // Setting end date to future since it's currently active
     isHighlight: true
@@ -27,6 +54,8 @@ Documents Required after Six Months from the Date of Admission:
 IMPORTANT NOTICE: Hostel is available only for GIRLS for Class I – XII.
 
 For more information, please visit the school office during working hours or contact us.`,
+    // image: '/images/announcements/admission-nursery.jpg', // File doesn't exist yet - using fallback
+        image: '/images/announcements/admission-class-xi.JPG', // Matches actual file
     publishDate: '2025-11-01',
     endDate: '2026-01-20',
     isHighlight: true
@@ -39,6 +68,12 @@ const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString(undefined, options);
 };
 
+// Helper function to get announcement image with fallback
+const getAnnouncementImage = (announcement) => {
+  // Return custom image if provided, otherwise fallback to default
+  return announcement.image || '/images/NS4.jpg';
+};
+
 // Get highlighted announcements for homepage
 const getHighlightedAnnouncements = () => {
   return announcements.value
@@ -47,7 +82,8 @@ const getHighlightedAnnouncements = () => {
       id: a.id,
       title: a.title,
       date: formatDate(a.publishDate),
-      content: a.content
+      content: a.content,
+      image: getAnnouncementImage(a)
     }));
 };
 
@@ -57,6 +93,7 @@ const getAllAnnouncements = () => {
     .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate))
     .map(a => ({
       ...a,
+      image: getAnnouncementImage(a),
       publishDateFormatted: formatDate(a.publishDate),
       endDateFormatted: formatDate(a.endDate)
     }));
@@ -68,6 +105,7 @@ const getAnnouncementById = (id) => {
   if (announcement) {
     return {
       ...announcement,
+      image: getAnnouncementImage(announcement),
       publishDateFormatted: formatDate(announcement.publishDate),
       endDateFormatted: formatDate(announcement.endDate)
     };

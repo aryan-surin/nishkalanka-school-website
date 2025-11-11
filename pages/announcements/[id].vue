@@ -36,9 +36,20 @@
 -->
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-    <!-- Hero Section with Animated Background -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 py-20 mb-12" v-if="announcement">
-      <!-- Animated Background Pattern -->
+    <!-- Hero Section with Background Image -->
+    <div class="relative overflow-hidden py-20 mb-12" v-if="announcement">
+      <!-- Background Image with Overlay -->
+      <div class="absolute inset-0">
+        <img 
+          :src="announcement.image || '/images/NS4.jpg'" 
+          :alt="announcement.title"
+          class="w-full h-full object-cover"
+        />
+        <!-- Dark overlay for better text readability -->
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-900/90 via-blue-800/90 to-blue-900/90"></div>
+      </div>
+
+      <!-- Animated Background Pattern (on top of image) -->
       <div class="absolute inset-0 opacity-10">
         <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-blob"></div>
         <div class="absolute top-0 right-0 w-96 h-96 bg-green-300 rounded-full mix-blend-overlay filter blur-3xl animate-blob animation-delay-2000"></div>

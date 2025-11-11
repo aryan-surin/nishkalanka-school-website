@@ -8,7 +8,11 @@
       
       <div class="modal-container">
         <div class="modal-image">
-          <img src="/images/NS4.jpg" alt="School Campus" />
+          <img 
+            :src="activeAnnouncements[currentIndex]?.image || '/images/NS4.jpg'" 
+            :alt="activeAnnouncements[currentIndex]?.title || 'School Campus'"
+            :key="currentIndex"
+          />
           <div class="modal-header">
             <h2>Important Announcements</h2>
             <!-- Announcement Counter -->
@@ -269,7 +273,7 @@ onMounted(() => {
   height: 100%;
   object-fit: cover;
   filter: brightness(0.7);
-  transition: transform 10s ease;
+  transition: all 0.5s ease;
 }
 
 .modal-container:hover .modal-image img {
