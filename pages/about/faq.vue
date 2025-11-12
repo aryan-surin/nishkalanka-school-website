@@ -163,7 +163,7 @@ const categories = [
 const faqsData = [
   {
     question: "What is the admission process for new students?",
-    answer: "The admission process involves submitting an application form, entrance assessment, and an interview with both the student and parents. For detailed information, please visit our <a href='/admissions/details' class='text-primary hover:underline'>Admissions</a> page.",
+    answer: "The admission process involves submitting an application form, entrance assessment, and an interview with both the student and parents. For detailed information, please <a href='/contact' class='text-primary hover:underline'>contact us</a>.",
     category: "Admissions"
   },
   {
@@ -193,7 +193,7 @@ const faqsData = [
   },
   {
     question: "Are there scholarships available for students?",
-    answer: "Yes, we offer both merit-based and need-based scholarships. Details can be found on our <a href='/admissions/scholarships' class='text-primary hover:underline'>Scholarships</a> page.",
+    answer: "Yes, we offer both merit-based and need-based scholarships. Please <a href='/contact' class='text-primary hover:underline'>contact our office</a> for more details.",
     category: "Admissions"
   },
   {
@@ -233,7 +233,7 @@ const faqsData = [
   },
   {
     question: "What are the fees and payment options?",
-    answer: "Our fee structure varies by grade level. We offer multiple payment options including annual, semi-annual, and quarterly payments. For detailed information, please visit our <a href='/admissions/fees' class='text-primary hover:underline'>Fee Structure</a> page.",
+    answer: "Our fee structure varies by grade level. We offer multiple payment options including annual, semi-annual, and quarterly payments. For detailed information, please <a href='/contact' class='text-primary hover:underline'>contact our office</a>.",
     category: "Admissions"
   }
 ];

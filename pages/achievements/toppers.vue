@@ -187,10 +187,10 @@
           Be part of our success story.
         </p>
         <NuxtLink 
-          to="/admissions/details" 
+          to="/contact" 
           class="inline-block bg-accent text-primary px-8 py-3 rounded-lg font-bold hover:bg-accent/90 transition-all duration-200 shadow-lg hover:shadow-xl"
         >
-          Explore Admissions
+          Contact Us
         </NuxtLink>
       </div>
     </section>

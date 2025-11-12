@@ -123,9 +123,6 @@
           <NuxtLink to="/contact" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-md shadow transition">
             Contact Us
           </NuxtLink>
-          <NuxtLink to="/admissions/details" class="bg-accent hover:bg-yellow-500 text-primary px-6 py-3 rounded-md shadow transition">
-            Apply Now
-          </NuxtLink>
         </div>
       </div>
     </div>
