@@ -49,9 +49,15 @@ export function useAdmissionForm() {
     caste: '',
     mobile_number: '',
     
-    // Digital Signatures
+    // Digital Signatures (keeping URL for backward compatibility, but using path/name/size for drafts)
     parent_signature_url: null,
     student_signature_url: null,
+    parent_signature_path: null,
+    parent_signature_name: null,
+    parent_signature_size: null,
+    student_signature_path: null,
+    student_signature_name: null,
+    student_signature_size: null,
     
     // Document Storage Paths (stored in DB, not signed URLs which expire)
     birth_certificate_path: null,
@@ -211,6 +217,12 @@ export function useAdmissionForm() {
           mobile_number: data.mobile_number || '',
           parent_signature_url: data.parent_signature_url || null,
           student_signature_url: data.student_signature_url || null,
+          parent_signature_path: data.parent_signature_path || null,
+          parent_signature_name: data.parent_signature_name || null,
+          parent_signature_size: data.parent_signature_size || null,
+          student_signature_path: data.student_signature_path || null,
+          student_signature_name: data.student_signature_name || null,
+          student_signature_size: data.student_signature_size || null,
           birth_certificate_path: data.birth_certificate_path || null,
           passport_photo_path: data.passport_photo_path || null,
           transfer_certificate_path: data.transfer_certificate_path || null,
@@ -307,6 +319,12 @@ export function useAdmissionForm() {
         // Digital Signatures
         parent_signature_url: formData.parent_signature_url,
         student_signature_url: formData.student_signature_url,
+        parent_signature_path: formData.parent_signature_path || null,
+        parent_signature_name: formData.parent_signature_name || null,
+        parent_signature_size: formData.parent_signature_size || null,
+        student_signature_path: formData.student_signature_path || null,
+        student_signature_name: formData.student_signature_name || null,
+        student_signature_size: formData.student_signature_size || null,
         
         // Document Storage Paths (for draft persistence)
         birth_certificate_path: formData.birth_certificate_path || null,
@@ -445,6 +463,12 @@ export function useAdmissionForm() {
         // Digital Signatures
         parent_signature_url: formData.parent_signature_url,
         student_signature_url: formData.student_signature_url,
+        parent_signature_path: formData.parent_signature_path || null,
+        parent_signature_name: formData.parent_signature_name || null,
+        parent_signature_size: formData.parent_signature_size || null,
+        student_signature_path: formData.student_signature_path || null,
+        student_signature_name: formData.student_signature_name || null,
+        student_signature_size: formData.student_signature_size || null,
         
         // Document Storage Paths (for final submission)
         birth_certificate_path: formData.birth_certificate_path || null,

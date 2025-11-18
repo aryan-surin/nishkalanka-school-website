@@ -19,6 +19,15 @@ ADD COLUMN IF NOT EXISTS passport_photo_size BIGINT,
 ADD COLUMN IF NOT EXISTS transfer_certificate_size BIGINT,
 ADD COLUMN IF NOT EXISTS previous_marksheet_size BIGINT;
 
+-- Add columns to store signature paths and metadata
+ALTER TABLE applications 
+ADD COLUMN IF NOT EXISTS parent_signature_path TEXT,
+ADD COLUMN IF NOT EXISTS parent_signature_name TEXT,
+ADD COLUMN IF NOT EXISTS parent_signature_size BIGINT,
+ADD COLUMN IF NOT EXISTS student_signature_path TEXT,
+ADD COLUMN IF NOT EXISTS student_signature_name TEXT,
+ADD COLUMN IF NOT EXISTS student_signature_size BIGINT;
+
 -- Add helpful comments to columns
 COMMENT ON COLUMN applications.birth_certificate_name IS 'Filename of uploaded birth certificate';
 COMMENT ON COLUMN applications.birth_certificate_size IS 'File size in bytes of birth certificate';
@@ -28,6 +37,12 @@ COMMENT ON COLUMN applications.transfer_certificate_name IS 'Filename of uploade
 COMMENT ON COLUMN applications.transfer_certificate_size IS 'File size in bytes of transfer certificate';
 COMMENT ON COLUMN applications.previous_marksheet_name IS 'Filename of uploaded previous marksheet';
 COMMENT ON COLUMN applications.previous_marksheet_size IS 'File size in bytes of previous marksheet';
+COMMENT ON COLUMN applications.parent_signature_path IS 'Storage path for parent signature image';
+COMMENT ON COLUMN applications.parent_signature_name IS 'Filename of uploaded parent signature';
+COMMENT ON COLUMN applications.parent_signature_size IS 'File size in bytes of parent signature';
+COMMENT ON COLUMN applications.student_signature_path IS 'Storage path for student signature image';
+COMMENT ON COLUMN applications.student_signature_name IS 'Filename of uploaded student signature';
+COMMENT ON COLUMN applications.student_signature_size IS 'File size in bytes of student signature';
 
 -- ============================================================================
 -- Verification query

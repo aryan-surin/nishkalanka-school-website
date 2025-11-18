@@ -48,6 +48,18 @@ export function useDocumentUpload() {
       maxSize: 2 * 1024 * 1024, // 2 MB
       allowedTypes: ['application/pdf', 'image/jpeg', 'image/jpg'],
       required: false // Conditional based on class
+    },
+    parent_signature: {
+      label: 'Parent Signature Image',
+      maxSize: 500 * 1024, // 500 KB
+      allowedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
+      required: true
+    },
+    student_signature: {
+      label: 'Student Signature Image',
+      maxSize: 500 * 1024, // 500 KB
+      allowedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
+      required: false
     }
   }
 

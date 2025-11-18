@@ -429,20 +429,26 @@
               
               <div class="grid md:grid-cols-2 gap-6">
                 <!-- Parent Signature -->
-                <SignaturePad
-                  label="Parent's Signature"
-                  signature-type="parent_signature"
+                <DocumentUploader
+                  label="Parent's Signature (Upload Image)"
+                  document-type="parent_signature"
                   :required="true"
-                  v-model="formData.parent_signature_url"
+                  accept="image/jpeg,image/jpg,image/png"
+                  :max-size="0.5"
+                  v-model="uploadedSignatures.parent_signature"
+                  @update:modelValue="handleSignatureUpload('parent_signature', $event)"
                 />
 
                 <!-- Student Signature (if applicable) -->
-                <SignaturePad
+                <DocumentUploader
                   v-if="shouldShowStudentSignature"
-                  label="Student's Signature"
-                  signature-type="student_signature"
+                  label="Student's Signature (Upload Image)"
+                  document-type="student_signature"
                   :required="false"
-                  v-model="formData.student_signature_url"
+                  accept="image/jpeg,image/jpg,image/png"
+                  :max-size="0.5"
+                  v-model="uploadedSignatures.student_signature"
+                  @update:modelValue="handleSignatureUpload('student_signature', $event)"
                 />
               </div>
             </div>
@@ -591,7 +597,6 @@ import { useAuth } from '~/composables/useAuth'
 import { useAdmissionForm } from '~/composables/useAdmissionForm'
 import { useDocumentUpload } from '~/composables/useDocumentUpload'
 import DocumentUploader from '~/components/admission/DocumentUploader.vue'
-import SignaturePad from '~/components/admission/SignaturePad.vue'
 
 definePageMeta({
   middleware: 'auth',
@@ -631,6 +636,12 @@ const uploadedDocuments = ref({
   passport_photo: null,
   transfer_certificate: null,
   previous_marksheet: null
+})
+
+// Signature upload state (treat signatures like documents)
+const uploadedSignatures = ref({
+  parent_signature: null,
+  student_signature: null
 })
 
 // Watch uploadedDocuments and sync paths to formData for auto-save
@@ -715,6 +726,55 @@ const handleDocumentUpload = async (documentType, documentData) => {
 }
 
 /**
+ * Handle signature upload - save path, name, size to formData
+ * @param {string} signatureType - Type of signature (parent_signature, student_signature)
+ * @param {Object|null} signatureData - Signature data with url, path, name, and size, or null if deleted
+ */
+const handleSignatureUpload = async (signatureType, signatureData) => {
+  console.log(`✍️ Signature ${signatureType} uploaded:`, signatureData)
+  
+  if (signatureData?.path) {
+    // Update formData immediately with path, name, and size
+    const pathField = `${signatureType}_path`
+    const nameField = `${signatureType}_name`
+    const sizeField = `${signatureType}_size`
+    const urlField = `${signatureType}_url` // Keep URL for backward compatibility
+    
+    formData[pathField] = signatureData.path
+    formData[nameField] = signatureData.name || null
+    formData[sizeField] = signatureData.size || null
+    formData[urlField] = signatureData.url || null
+    
+    console.log(`✅ Saved ${signatureType}:`, { 
+      path: signatureData.path, 
+      name: signatureData.name, 
+      size: signatureData.size 
+    })
+    
+    // Trigger immediate save to database
+    await saveDraft()
+    console.log(`💾 Database updated with ${signatureType} metadata`)
+  } else if (signatureData === null) {
+    // Signature was deleted - clear all fields
+    const pathField = `${signatureType}_path`
+    const nameField = `${signatureType}_name`
+    const sizeField = `${signatureType}_size`
+    const urlField = `${signatureType}_url`
+    
+    formData[pathField] = null
+    formData[nameField] = null
+    formData[sizeField] = null
+    formData[urlField] = null
+    
+    console.log(`🗑️ Cleared ${signatureType} metadata`)
+    
+    // Trigger immediate save to database
+    await saveDraft()
+    console.log(`💾 Database updated - ${signatureType} removed`)
+  }
+}
+
+/**
  * Initialize form
  */
 onMounted(async () => {
@@ -785,6 +845,50 @@ onMounted(async () => {
       })
       
       console.log('✅ Documents loaded with metadata from draft')
+    }
+    
+    // Load signature images from draft
+    const signaturesToLoad = []
+    
+    if (formData.parent_signature_path) {
+      signaturesToLoad.push({
+        type: 'parent_signature',
+        path: formData.parent_signature_path,
+        name: formData.parent_signature_name,
+        size: formData.parent_signature_size
+      })
+    }
+    if (formData.student_signature_path) {
+      signaturesToLoad.push({
+        type: 'student_signature',
+        path: formData.student_signature_path,
+        name: formData.student_signature_name,
+        size: formData.student_signature_size
+      })
+    }
+    
+    if (signaturesToLoad.length > 0) {
+      console.log('📥 Loading signatures from draft...', signaturesToLoad)
+      
+      // Create path object for loadDocumentsFromPaths (reuse same function for signatures)
+      const signaturePaths = Object.fromEntries(
+        signaturesToLoad.map(sig => [sig.type, sig.path])
+      )
+      
+      const loadedSigs = await loadDocumentsFromPaths(signaturePaths)
+      
+      // Merge metadata from database with signed URLs
+      signaturesToLoad.forEach(sig => {
+        if (loadedSigs[sig.type]) {
+          uploadedSignatures.value[sig.type] = {
+            ...loadedSigs[sig.type],
+            name: sig.name || loadedSigs[sig.type].name,
+            size: sig.size || loadedSigs[sig.type].size
+          }
+        }
+      })
+      
+      console.log('✅ Signatures loaded with metadata from draft')
     }
   }
 
