@@ -672,31 +672,45 @@ const steps = [
 /**
  * Handle document upload - save path immediately to formData and database
  * @param {string} documentType - Type of document (birth_certificate, passport_photo, etc.)
- * @param {Object|null} documentData - Document data with url and path, or null if deleted
+ * @param {Object|null} documentData - Document data with url, path, name, and size, or null if deleted
  */
 const handleDocumentUpload = async (documentType, documentData) => {
   console.log(`📄 Document ${documentType} uploaded:`, documentData)
   
   if (documentData?.path) {
-    // Update formData immediately
+    // Update formData immediately with path, name, and size
     const pathField = `${documentType}_path`
+    const nameField = `${documentType}_name`
+    const sizeField = `${documentType}_size`
+    
     formData[pathField] = documentData.path
+    formData[nameField] = documentData.name || null
+    formData[sizeField] = documentData.size || null
     
-    console.log(`✅ Saved ${pathField}:`, documentData.path)
+    console.log(`✅ Saved ${documentType}:`, { 
+      path: documentData.path, 
+      name: documentData.name, 
+      size: documentData.size 
+    })
     
     // Trigger immediate save to database
     await saveDraft()
-    console.log(`💾 Database updated with ${documentType} path`)
+    console.log(`💾 Database updated with ${documentType} metadata`)
   } else if (documentData === null) {
-    // Document was deleted
+    // Document was deleted - clear all fields
     const pathField = `${documentType}_path`
-    formData[pathField] = null
+    const nameField = `${documentType}_name`
+    const sizeField = `${documentType}_size`
     
-    console.log(`🗑️ Cleared ${pathField}`)
+    formData[pathField] = null
+    formData[nameField] = null
+    formData[sizeField] = null
+    
+    console.log(`🗑️ Cleared ${documentType} metadata`)
     
     // Trigger immediate save to database
     await saveDraft()
-    console.log(`💾 Database updated - ${documentType} path removed`)
+    console.log(`💾 Database updated - ${documentType} removed`)
   }
 }
 
@@ -712,26 +726,65 @@ onMounted(async () => {
   if (user.value?.email) {
     await loadDraft(user.value.email)
     
-    // Load uploaded documents from storage paths
-    const documentPaths = {
-      birth_certificate: formData.birth_certificate_path,
-      passport_photo: formData.passport_photo_path,
-      transfer_certificate: formData.transfer_certificate_path,
-      previous_marksheet: formData.previous_marksheet_path
+    // Load uploaded documents with metadata from storage paths
+    const documentsToLoad = []
+    
+    // Build array of documents to load with their metadata
+    if (formData.birth_certificate_path) {
+      documentsToLoad.push({
+        type: 'birth_certificate',
+        path: formData.birth_certificate_path,
+        name: formData.birth_certificate_name,
+        size: formData.birth_certificate_size
+      })
+    }
+    if (formData.passport_photo_path) {
+      documentsToLoad.push({
+        type: 'passport_photo',
+        path: formData.passport_photo_path,
+        name: formData.passport_photo_name,
+        size: formData.passport_photo_size
+      })
+    }
+    if (formData.transfer_certificate_path) {
+      documentsToLoad.push({
+        type: 'transfer_certificate',
+        path: formData.transfer_certificate_path,
+        name: formData.transfer_certificate_name,
+        size: formData.transfer_certificate_size
+      })
+    }
+    if (formData.previous_marksheet_path) {
+      documentsToLoad.push({
+        type: 'previous_marksheet',
+        path: formData.previous_marksheet_path,
+        name: formData.previous_marksheet_name,
+        size: formData.previous_marksheet_size
+      })
     }
     
-    // Remove null/undefined paths
-    const validPaths = Object.fromEntries(
-      Object.entries(documentPaths).filter(([_, path]) => path)
-    )
-    
-    if (Object.keys(validPaths).length > 0) {
-      console.log('📥 Loading documents from draft...')
-      const loadedDocs = await loadDocumentsFromPaths(validPaths)
+    if (documentsToLoad.length > 0) {
+      console.log('📥 Loading documents from draft...', documentsToLoad)
       
-      // Populate uploadedDocuments with loaded signed URLs
-      Object.assign(uploadedDocuments.value, loadedDocs)
-      console.log('✅ Documents loaded from draft')
+      // Create path object for loadDocumentsFromPaths
+      const documentPaths = Object.fromEntries(
+        documentsToLoad.map(doc => [doc.type, doc.path])
+      )
+      
+      const loadedDocs = await loadDocumentsFromPaths(documentPaths)
+      
+      // Merge metadata from database with signed URLs
+      documentsToLoad.forEach(doc => {
+        if (loadedDocs[doc.type]) {
+          uploadedDocuments.value[doc.type] = {
+            ...loadedDocs[doc.type],
+            name: doc.name || loadedDocs[doc.type].name,
+            size: doc.size || loadedDocs[doc.type].size
+          }
+        }
+      })
+      
+      console.log('✅ Documents loaded with metadata from draft')
     }
   }
 

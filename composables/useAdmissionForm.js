@@ -57,7 +57,17 @@ export function useAdmissionForm() {
     birth_certificate_path: null,
     passport_photo_path: null,
     transfer_certificate_path: null,
-    previous_marksheet_path: null
+    previous_marksheet_path: null,
+    
+    // Document Metadata (filename and size for better UX)
+    birth_certificate_name: null,
+    birth_certificate_size: null,
+    passport_photo_name: null,
+    passport_photo_size: null,
+    transfer_certificate_name: null,
+    transfer_certificate_size: null,
+    previous_marksheet_name: null,
+    previous_marksheet_size: null
   })
 
   // Application metadata
@@ -204,7 +214,15 @@ export function useAdmissionForm() {
           birth_certificate_path: data.birth_certificate_path || null,
           passport_photo_path: data.passport_photo_path || null,
           transfer_certificate_path: data.transfer_certificate_path || null,
-          previous_marksheet_path: data.previous_marksheet_path || null
+          previous_marksheet_path: data.previous_marksheet_path || null,
+          birth_certificate_name: data.birth_certificate_name || null,
+          birth_certificate_size: data.birth_certificate_size || null,
+          passport_photo_name: data.passport_photo_name || null,
+          passport_photo_size: data.passport_photo_size || null,
+          transfer_certificate_name: data.transfer_certificate_name || null,
+          transfer_certificate_size: data.transfer_certificate_size || null,
+          previous_marksheet_name: data.previous_marksheet_name || null,
+          previous_marksheet_size: data.previous_marksheet_size || null
         })
 
         applicationId.value = data.id
@@ -294,7 +312,17 @@ export function useAdmissionForm() {
         birth_certificate_path: formData.birth_certificate_path || null,
         passport_photo_path: formData.passport_photo_path || null,
         transfer_certificate_path: formData.transfer_certificate_path || null,
-        previous_marksheet_path: formData.previous_marksheet_path || null
+        previous_marksheet_path: formData.previous_marksheet_path || null,
+        
+        // Document Metadata (filename and size)
+        birth_certificate_name: formData.birth_certificate_name || null,
+        birth_certificate_size: formData.birth_certificate_size || null,
+        passport_photo_name: formData.passport_photo_name || null,
+        passport_photo_size: formData.passport_photo_size || null,
+        transfer_certificate_name: formData.transfer_certificate_name || null,
+        transfer_certificate_size: formData.transfer_certificate_size || null,
+        previous_marksheet_name: formData.previous_marksheet_name || null,
+        previous_marksheet_size: formData.previous_marksheet_size || null
       }
 
       let result
@@ -422,7 +450,17 @@ export function useAdmissionForm() {
         birth_certificate_path: formData.birth_certificate_path || null,
         passport_photo_path: formData.passport_photo_path || null,
         transfer_certificate_path: formData.transfer_certificate_path || null,
-        previous_marksheet_path: formData.previous_marksheet_path || null
+        previous_marksheet_path: formData.previous_marksheet_path || null,
+        
+        // Document Metadata (filename and size)
+        birth_certificate_name: formData.birth_certificate_name || null,
+        birth_certificate_size: formData.birth_certificate_size || null,
+        passport_photo_name: formData.passport_photo_name || null,
+        passport_photo_size: formData.passport_photo_size || null,
+        transfer_certificate_name: formData.transfer_certificate_name || null,
+        transfer_certificate_size: formData.transfer_certificate_size || null,
+        previous_marksheet_name: formData.previous_marksheet_name || null,
+        previous_marksheet_size: formData.previous_marksheet_size || null
       }
 
       let result
