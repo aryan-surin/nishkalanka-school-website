@@ -173,7 +173,7 @@ export function useAdmissionForm() {
       if (fetchError) throw fetchError
 
       if (data) {
-        // Populate form with draft data
+        // Populate form with draft data - map database columns to formData fields
         Object.assign(formData, {
           admission_for_class: data.admission_for_class || '',
           student_name: data.student_name || '',
@@ -187,8 +187,8 @@ export function useAdmissionForm() {
           mother_religion: data.mother_religion || '',
           mother_occupation: data.mother_occupation || '',
           mother_nationality: data.mother_nationality || 'Indian',
-          local_guardian: data.local_guardian || '',
-          current_address: data.current_address || '',
+          local_guardian: data.local_guardian_name || '',
+          current_address: data.local_residence || '',
           permanent_address: data.permanent_address || '',
           last_school_attended: data.last_school_attended || '',
           caste: data.caste || '',
@@ -241,12 +241,44 @@ export function useAdmissionForm() {
 
       console.log('💾 Saving draft...')
 
+      // Map formData fields to database column names
       const payload = {
         user_id: currentUser.id,
         email: currentUser.email,
         status: 'draft',
-        academic_year: '2026',
-        ...formData
+        academic_year: formData.academic_year || '2026',
+        
+        // General Information
+        admission_for_class: formData.admission_for_class,
+        
+        // Student Details
+        student_name: formData.student_name,
+        date_of_birth: formData.date_of_birth,
+        place_of_birth: formData.place_of_birth,
+        
+        // Father's Details
+        father_name: formData.father_name,
+        father_religion: formData.father_religion,
+        father_occupation: formData.father_occupation,
+        father_nationality: formData.father_nationality,
+        
+        // Mother's Details
+        mother_name: formData.mother_name,
+        mother_religion: formData.mother_religion,
+        mother_occupation: formData.mother_occupation,
+        mother_nationality: formData.mother_nationality,
+        
+        // Guardian & Address - Map to correct database column names
+        local_guardian_name: formData.local_guardian,
+        local_residence: formData.current_address,
+        permanent_address: formData.permanent_address,
+        last_school_attended: formData.last_school_attended,
+        caste: formData.caste,
+        mobile_number: formData.mobile_number,
+        
+        // Digital Signatures
+        parent_signature_url: formData.parent_signature_url,
+        student_signature_url: formData.student_signature_url
       }
 
       let result
@@ -284,13 +316,25 @@ export function useAdmissionForm() {
       return true
 
     } catch (err) {
+      // Better error logging
+      console.error('❌ Error saving draft:', err)
+      console.error('Error details:', {
+        message: err.message,
+        details: err.details,
+        hint: err.hint,
+        code: err.code
+      })
+      
       // Silently handle errors if table doesn't exist yet
       if (err?.code === 'PGRST116' || err?.message?.includes('relation') || err?.message?.includes('does not exist')) {
         console.log('⚠️ Applications table not set up yet - cannot save draft')
         error.value = 'Database not configured. Please contact administrator.'
+      } else if (err?.code === '42703') {
+        // PostgreSQL error code for "column does not exist"
+        console.error('⚠️ Column mismatch detected. Error:', err.message)
+        error.value = 'Database schema mismatch. Please contact administrator.'
       } else {
-        console.error('❌ Error saving draft:', err)
-        error.value = 'Failed to save draft'
+        error.value = 'Failed to save draft: ' + (err.message || 'Unknown error')
       }
       return false
     } finally {
@@ -319,11 +363,44 @@ export function useAdmissionForm() {
 
       console.log('📤 Submitting application...')
 
+      // Map formData fields to database column names
       const payload = {
+        user_id: user.value.id,
         email: user.value.email,
         status: 'pending',
-        academic_year: '2026',
-        ...formData
+        academic_year: formData.academic_year || '2026',
+        
+        // General Information
+        admission_for_class: formData.admission_for_class,
+        
+        // Student Details
+        student_name: formData.student_name,
+        date_of_birth: formData.date_of_birth,
+        place_of_birth: formData.place_of_birth,
+        
+        // Father's Details
+        father_name: formData.father_name,
+        father_religion: formData.father_religion,
+        father_occupation: formData.father_occupation,
+        father_nationality: formData.father_nationality,
+        
+        // Mother's Details
+        mother_name: formData.mother_name,
+        mother_religion: formData.mother_religion,
+        mother_occupation: formData.mother_occupation,
+        mother_nationality: formData.mother_nationality,
+        
+        // Guardian & Address - Map to correct database column names
+        local_guardian_name: formData.local_guardian,
+        local_residence: formData.current_address,
+        permanent_address: formData.permanent_address,
+        last_school_attended: formData.last_school_attended,
+        caste: formData.caste,
+        mobile_number: formData.mobile_number,
+        
+        // Digital Signatures
+        parent_signature_url: formData.parent_signature_url,
+        student_signature_url: formData.student_signature_url
       }
 
       let result
@@ -365,6 +442,12 @@ export function useAdmissionForm() {
 
     } catch (err) {
       console.error('❌ Error submitting application:', err)
+      console.error('Error details:', {
+        message: err.message,
+        details: err.details,
+        hint: err.hint,
+        code: err.code
+      })
       error.value = 'Failed to submit application. Please try again.'
       return null
     } finally {
