@@ -51,7 +51,13 @@ export function useAdmissionForm() {
     
     // Digital Signatures
     parent_signature_url: null,
-    student_signature_url: null
+    student_signature_url: null,
+    
+    // Document Storage Paths (stored in DB, not signed URLs which expire)
+    birth_certificate_path: null,
+    passport_photo_path: null,
+    transfer_certificate_path: null,
+    previous_marksheet_path: null
   })
 
   // Application metadata
@@ -194,7 +200,11 @@ export function useAdmissionForm() {
           caste: data.caste || '',
           mobile_number: data.mobile_number || '',
           parent_signature_url: data.parent_signature_url || null,
-          student_signature_url: data.student_signature_url || null
+          student_signature_url: data.student_signature_url || null,
+          birth_certificate_path: data.birth_certificate_path || null,
+          passport_photo_path: data.passport_photo_path || null,
+          transfer_certificate_path: data.transfer_certificate_path || null,
+          previous_marksheet_path: data.previous_marksheet_path || null
         })
 
         applicationId.value = data.id
@@ -278,7 +288,13 @@ export function useAdmissionForm() {
         
         // Digital Signatures
         parent_signature_url: formData.parent_signature_url,
-        student_signature_url: formData.student_signature_url
+        student_signature_url: formData.student_signature_url,
+        
+        // Document Storage Paths (for draft persistence)
+        birth_certificate_path: formData.birth_certificate_path || null,
+        passport_photo_path: formData.passport_photo_path || null,
+        transfer_certificate_path: formData.transfer_certificate_path || null,
+        previous_marksheet_path: formData.previous_marksheet_path || null
       }
 
       let result
@@ -400,7 +416,13 @@ export function useAdmissionForm() {
         
         // Digital Signatures
         parent_signature_url: formData.parent_signature_url,
-        student_signature_url: formData.student_signature_url
+        student_signature_url: formData.student_signature_url,
+        
+        // Document Storage Paths (for final submission)
+        birth_certificate_path: formData.birth_certificate_path || null,
+        passport_photo_path: formData.passport_photo_path || null,
+        transfer_certificate_path: formData.transfer_certificate_path || null,
+        previous_marksheet_path: formData.previous_marksheet_path || null
       }
 
       let result

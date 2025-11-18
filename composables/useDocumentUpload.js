@@ -297,6 +297,59 @@ export function useDocumentUpload() {
   }
 
   /**
+   * Load documents from storage paths (regenerate signed URLs)
+   * Used for loading draft documents when user returns
+   * @param {Object} documentPaths - Object with document type as key and storage path as value
+   * @returns {Promise<Object>} Object with document type as key and { url, path } as value
+   */
+  const loadDocumentsFromPaths = async (documentPaths) => {
+    if (!user.value) {
+      console.warn('⚠️ User not authenticated, cannot load documents')
+      return {}
+    }
+
+    const loadedDocuments = {}
+    
+    try {
+      console.log('📂 Loading documents from paths:', documentPaths)
+      
+      // Process each document type
+      for (const [documentType, storagePath] of Object.entries(documentPaths)) {
+        if (!storagePath) continue // Skip if no path saved
+        
+        try {
+          // Generate fresh signed URL (7 days validity)
+          const { data: urlData, error: urlError } = await client.storage
+            .from(config.public.storageBucket || 'admission-documents')
+            .createSignedUrl(storagePath, 60 * 60 * 24 * 7)
+
+          if (urlError) {
+            console.error(`❌ Error loading ${documentType}:`, urlError)
+            continue
+          }
+
+          if (urlData?.signedUrl) {
+            loadedDocuments[documentType] = {
+              url: urlData.signedUrl,
+              path: storagePath
+            }
+            console.log(`✅ Loaded ${documentType}`)
+          }
+        } catch (err) {
+          console.error(`❌ Error processing ${documentType}:`, err)
+        }
+      }
+      
+      console.log('✅ Documents loaded:', Object.keys(loadedDocuments))
+      return loadedDocuments
+      
+    } catch (err) {
+      console.error('❌ Error loading documents:', err)
+      return {}
+    }
+  }
+
+  /**
    * Upload signature image
    * @param {Blob} blob - Signature image blob
    * @param {string} signatureType - 'parent' or 'student'
@@ -363,6 +416,7 @@ export function useDocumentUpload() {
     getDocuments,
     hasDocument,
     formatFileSize,
-    uploadSignature
+    uploadSignature,
+    loadDocumentsFromPaths
   }
 }

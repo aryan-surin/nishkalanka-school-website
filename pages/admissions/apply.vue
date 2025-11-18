@@ -384,6 +384,7 @@
                 accept="image/jpeg,image/jpg,image/png,application/pdf"
                 :max-size="2"
                 v-model="uploadedDocuments.birth_certificate"
+                @update:modelValue="handleDocumentUpload('birth_certificate', $event)"
               />
 
               <!-- Passport Photo -->
@@ -394,6 +395,7 @@
                 accept="image/jpeg,image/jpg,image/png"
                 :max-size="0.5"
                 v-model="uploadedDocuments.passport_photo"
+                @update:modelValue="handleDocumentUpload('passport_photo', $event)"
               />
 
               <!-- Transfer Certificate (conditional) -->
@@ -405,6 +407,7 @@
                 accept="image/jpeg,image/jpg,image/png,application/pdf"
                 :max-size="2"
                 v-model="uploadedDocuments.transfer_certificate"
+                @update:modelValue="handleDocumentUpload('transfer_certificate', $event)"
               />
 
               <!-- Previous Marksheet (conditional) -->
@@ -416,6 +419,7 @@
                 accept="image/jpeg,image/jpg,image/png,application/pdf"
                 :max-size="2"
                 v-model="uploadedDocuments.previous_marksheet"
+                @update:modelValue="handleDocumentUpload('previous_marksheet', $event)"
               />
             </div>
 
@@ -615,7 +619,7 @@ const {
   stopAutoSave
 } = useAdmissionForm()
 
-const { documentConfig } = useDocumentUpload()
+const { documentConfig, loadDocumentsFromPaths } = useDocumentUpload()
 
 // Wizard state
 const currentStep = ref(0)
@@ -628,6 +632,22 @@ const uploadedDocuments = ref({
   transfer_certificate: null,
   previous_marksheet: null
 })
+
+// Watch uploadedDocuments and sync paths to formData for auto-save
+watch(uploadedDocuments, (newDocs) => {
+  if (newDocs.birth_certificate?.path) {
+    formData.birth_certificate_path = newDocs.birth_certificate.path
+  }
+  if (newDocs.passport_photo?.path) {
+    formData.passport_photo_path = newDocs.passport_photo.path
+  }
+  if (newDocs.transfer_certificate?.path) {
+    formData.transfer_certificate_path = newDocs.transfer_certificate.path
+  }
+  if (newDocs.previous_marksheet?.path) {
+    formData.previous_marksheet_path = newDocs.previous_marksheet.path
+  }
+}, { deep: true })
 
 // Computed property for student signature visibility
 const shouldShowStudentSignature = computed(() => {
@@ -650,6 +670,37 @@ const steps = [
 ]
 
 /**
+ * Handle document upload - save path immediately to formData and database
+ * @param {string} documentType - Type of document (birth_certificate, passport_photo, etc.)
+ * @param {Object|null} documentData - Document data with url and path, or null if deleted
+ */
+const handleDocumentUpload = async (documentType, documentData) => {
+  console.log(`📄 Document ${documentType} uploaded:`, documentData)
+  
+  if (documentData?.path) {
+    // Update formData immediately
+    const pathField = `${documentType}_path`
+    formData[pathField] = documentData.path
+    
+    console.log(`✅ Saved ${pathField}:`, documentData.path)
+    
+    // Trigger immediate save to database
+    await saveDraft()
+    console.log(`💾 Database updated with ${documentType} path`)
+  } else if (documentData === null) {
+    // Document was deleted
+    const pathField = `${documentType}_path`
+    formData[pathField] = null
+    
+    console.log(`🗑️ Cleared ${pathField}`)
+    
+    // Trigger immediate save to database
+    await saveDraft()
+    console.log(`💾 Database updated - ${documentType} path removed`)
+  }
+}
+
+/**
  * Initialize form
  */
 onMounted(async () => {
@@ -660,6 +711,28 @@ onMounted(async () => {
   // Load existing draft if any
   if (user.value?.email) {
     await loadDraft(user.value.email)
+    
+    // Load uploaded documents from storage paths
+    const documentPaths = {
+      birth_certificate: formData.birth_certificate_path,
+      passport_photo: formData.passport_photo_path,
+      transfer_certificate: formData.transfer_certificate_path,
+      previous_marksheet: formData.previous_marksheet_path
+    }
+    
+    // Remove null/undefined paths
+    const validPaths = Object.fromEntries(
+      Object.entries(documentPaths).filter(([_, path]) => path)
+    )
+    
+    if (Object.keys(validPaths).length > 0) {
+      console.log('📥 Loading documents from draft...')
+      const loadedDocs = await loadDocumentsFromPaths(validPaths)
+      
+      // Populate uploadedDocuments with loaded signed URLs
+      Object.assign(uploadedDocuments.value, loadedDocs)
+      console.log('✅ Documents loaded from draft')
+    }
   }
 
   // Start auto-save

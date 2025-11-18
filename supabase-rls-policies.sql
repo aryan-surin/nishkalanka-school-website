@@ -18,7 +18,7 @@ DROP POLICY IF EXISTS "Admins can view all applications" ON applications;
 -- POLICY 1: Users can view their own applications
 -- ============================================================================
 -- Allows authenticated users to SELECT only their own application records
--- Matches by user_id from auth.users() or user_email
+-- Matches by user_id from auth.users() or email
 CREATE POLICY "Users can view their own applications"
 ON applications
 FOR SELECT
@@ -26,7 +26,7 @@ TO authenticated
 USING (
   auth.uid() = user_id 
   OR 
-  auth.jwt() ->> 'email' = user_email
+  auth.jwt() ->> 'email' = email
 );
 
 -- ============================================================================
@@ -41,7 +41,7 @@ TO authenticated
 WITH CHECK (
   auth.uid() = user_id
   OR
-  auth.jwt() ->> 'email' = user_email
+  auth.jwt() ->> 'email' = email
 );
 
 -- ============================================================================
@@ -54,12 +54,12 @@ ON applications
 FOR UPDATE
 TO authenticated
 USING (
-  (auth.uid() = user_id OR auth.jwt() ->> 'email' = user_email)
+  (auth.uid() = user_id OR auth.jwt() ->> 'email' = email)
   AND 
   status IN ('draft', 'pending')
 )
 WITH CHECK (
-  (auth.uid() = user_id OR auth.jwt() ->> 'email' = user_email)
+  (auth.uid() = user_id OR auth.jwt() ->> 'email' = email)
   AND
   status IN ('draft', 'pending')
 );
@@ -92,4 +92,4 @@ GRANT ALL ON applications TO service_role;
 -- SELECT * FROM pg_policies WHERE tablename = 'applications';
 
 -- Test SELECT as authenticated user:
--- SELECT * FROM applications WHERE user_email = 'your-email@example.com';
+-- SELECT * FROM applications WHERE email = 'your-email@example.com';
