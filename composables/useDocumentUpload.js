@@ -93,19 +93,14 @@ export function useDocumentUpload() {
   /**
    * Upload document to Supabase Storage
    * @param {File} file - File to upload
-   * @param {string} documentType - Type of document
-   * @param {string} applicationId - Application ID
+   * @param {string} documentType - Type of document  
+   * @param {string} applicationId - Application ID (optional for drafts)
    * @returns {Promise<Object|null>} Document metadata or null
    */
-  const uploadDocument = async (file, documentType, applicationId) => {
+  const uploadDocument = async (file, documentType, applicationId = null) => {
     if (!user.value) {
       error.value = 'User not authenticated'
-      return null
-    }
-
-    if (!applicationId) {
-      error.value = 'Application ID required'
-      return null
+      return { success: false, error: 'User not authenticated' }
     }
 
     try {
@@ -113,7 +108,9 @@ export function useDocumentUpload() {
       uploadProgress.value = 0
       error.value = null
 
-      console.log('📤 Uploading document:', documentType)
+      console.log('📤 Uploading document:', file, documentType)
+      console.log('Document type received:', documentType)
+      console.log('Available types:', Object.keys(documentConfig))
 
       // Validate file
       const validation = validateFile(file, documentType)
@@ -121,10 +118,11 @@ export function useDocumentUpload() {
         throw new Error(validation.error)
       }
 
-      // Generate file path
+      // Generate file path - use email if no applicationId
       const fileExt = file.name.split('.').pop()
       const fileName = `${documentType}.${fileExt}`
-      const filePath = `${user.value.id}/${applicationId}/${fileName}`
+      const identifier = applicationId || user.value.email.replace('@', '_').replace('.', '_')
+      const filePath = `${user.value.id}/${identifier}/${fileName}`
 
       console.log('Storage path:', filePath)
 
@@ -147,32 +145,38 @@ export function useDocumentUpload() {
 
       uploadProgress.value = 75
 
-      // Save metadata to database
-      const documentMetadata = {
-        application_id: applicationId,
-        document_type: documentType,
-        file_name: file.name,
-        file_size: file.size,
-        file_type: file.type,
-        storage_path: filePath,
-        storage_url: urlData.publicUrl
+      // Only save to database if applicationId exists
+      if (applicationId) {
+        const documentMetadata = {
+          application_id: applicationId,
+          document_type: documentType,
+          file_name: file.name,
+          file_size: file.size,
+          file_type: file.type,
+          storage_path: filePath,
+          storage_url: urlData.publicUrl
+        }
+
+        const { data: docData, error: docError } = await client
+          .from('documents')
+          .upsert([documentMetadata], {
+            onConflict: 'application_id,document_type'
+          })
+          .select()
+          .single()
+
+        if (docError) throw docError
       }
-
-      const { data: docData, error: docError } = await client
-        .from('documents')
-        .upsert([documentMetadata], {
-          onConflict: 'application_id,document_type'
-        })
-        .select()
-        .single()
-
-      if (docError) throw docError
 
       uploadProgress.value = 100
 
-      console.log('✅ Document uploaded successfully:', docData.id)
+      console.log('✅ Document uploaded successfully')
       
-      return docData
+      return {
+        success: true,
+        url: urlData.publicUrl,
+        path: filePath
+      }
 
     } catch (err) {
       console.error('❌ Upload error:', err)

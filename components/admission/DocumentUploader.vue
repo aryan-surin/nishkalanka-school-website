@@ -242,7 +242,7 @@ const uploadFile = async (file) => {
   }, 200)
 
   try {
-    const result = await uploadDocument(props.documentType, file, user.value.email)
+    const result = await uploadDocument(file, props.documentType, null)
     
     clearInterval(progressInterval)
     uploadProgress.value = 100
