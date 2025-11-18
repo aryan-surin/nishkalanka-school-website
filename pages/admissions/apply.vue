@@ -1,0 +1,757 @@
+<template>
+  <div class="min-h-screen bg-gray-50 py-8">
+    
+    <!-- Loading state while initializing -->
+    <div v-if="!isReady" class="container mx-auto px-4 max-w-4xl">
+      <div class="bg-white rounded-lg shadow-md p-8 text-center">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+        <p class="text-gray-600">Loading application form...</p>
+      </div>
+    </div>
+
+    <!-- Main form content -->
+    <div v-else-if="isReady" class="container mx-auto px-4 max-w-4xl">
+      
+      <!-- Header -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-primary mb-2">Admission Application Form</h1>
+            <p class="text-gray-600">Academic Year 2026 - Class Nursery to IX</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm text-gray-500">Signed in as</p>
+            <p class="font-semibold text-gray-800">{{ userEmail }}</p>
+            <button @click="handleSignOut" class="text-sm text-red-600 hover:underline mt-1">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-save indicator -->
+        <div v-if="lastSaved" class="mt-4 text-sm text-gray-500">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            Last saved: {{ formatTime(lastSaved) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-center justify-between">
+          <div 
+            v-for="(step, index) in steps" 
+            :key="index"
+            class="flex-1"
+          >
+            <div class="flex items-center">
+              <!-- Step circle -->
+              <div 
+                class="flex items-center justify-center w-10 h-10 rounded-full border-2 transition-colors"
+                :class="[
+                  currentStep > index ? 'bg-green-500 border-green-500 text-white' : 
+                  currentStep === index ? 'bg-primary border-primary text-white' : 
+                  'bg-gray-200 border-gray-300 text-gray-500'
+                ]"
+              >
+                <svg v-if="currentStep > index" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                <span v-else class="font-semibold">{{ index + 1 }}</span>
+              </div>
+
+              <!-- Connector line -->
+              <div 
+                v-if="index < steps.length - 1"
+                class="flex-1 h-1 mx-2"
+                :class="currentStep > index ? 'bg-green-500' : 'bg-gray-200'"
+              ></div>
+            </div>
+            
+            <!-- Step label -->
+            <div class="mt-2">
+              <p 
+                class="text-sm font-medium"
+                :class="currentStep === index ? 'text-primary' : 'text-gray-500'"
+              >
+                {{ step.title }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Steps -->
+      <form @submit.prevent="handleNext">
+        <div class="bg-white rounded-lg shadow-md p-8">
+          
+          <!-- Step 1: Student Details -->
+          <div v-show="currentStep === 0">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Student Details</h2>
+            
+            <!-- Class Selection -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Admission for Class <span class="text-red-500">*</span>
+              </label>
+              <select 
+                v-model="formData.admission_for_class"
+                required
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              >
+                <option value="">Select Class</option>
+                <option v-for="cls in classOptions" :key="cls" :value="cls">{{ cls }}</option>
+              </select>
+            </div>
+
+            <!-- Student Name -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Student's Name (in Block Letters) <span class="text-red-500">*</span>
+              </label>
+              <input 
+                v-model="formData.student_name"
+                type="text"
+                required
+                placeholder="JOHN DOE"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary uppercase"
+              />
+            </div>
+
+            <!-- Date of Birth -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Date of Birth (with proof) <span class="text-red-500">*</span>
+              </label>
+              <input 
+                v-model="formData.date_of_birth"
+                type="date"
+                required
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              />
+              <p class="text-sm text-gray-500 mt-1">
+                Minimum age for Nursery: 2 Years & 6 Months
+              </p>
+            </div>
+
+            <!-- Place of Birth -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Place of Birth
+              </label>
+              <input 
+                v-model="formData.place_of_birth"
+                type="text"
+                placeholder="Kolkata, West Bengal"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <!-- Step 2: Parent Details -->
+          <div v-show="currentStep === 1">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Parent/Guardian Details</h2>
+            
+            <!-- Father's Details -->
+            <div class="mb-8">
+              <h3 class="text-xl font-semibold text-gray-700 mb-4">Father's Details</h3>
+              
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Father's Name <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    v-model="formData.father_name"
+                    type="text"
+                    required
+                    placeholder="RAJESH KUMAR"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Religion
+                  </label>
+                  <select 
+                    v-model="formData.father_religion"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  >
+                    <option value="">Select Religion</option>
+                    <option v-for="religion in religionOptions" :key="religion" :value="religion">
+                      {{ religion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Occupation
+                  </label>
+                  <input 
+                    v-model="formData.father_occupation"
+                    type="text"
+                    placeholder="Engineer, Business, etc."
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Nationality
+                  </label>
+                  <input 
+                    v-model="formData.father_nationality"
+                    type="text"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Mother's Details -->
+            <div>
+              <h3 class="text-xl font-semibold text-gray-700 mb-4">Mother's Details</h3>
+              
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Mother's Name <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    v-model="formData.mother_name"
+                    type="text"
+                    required
+                    placeholder="PRIYA SHARMA"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Religion
+                  </label>
+                  <select 
+                    v-model="formData.mother_religion"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  >
+                    <option value="">Select Religion</option>
+                    <option v-for="religion in religionOptions" :key="religion" :value="religion">
+                      {{ religion }}
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Occupation
+                  </label>
+                  <input 
+                    v-model="formData.mother_occupation"
+                    type="text"
+                    placeholder="Teacher, Homemaker, etc."
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-gray-700 font-semibold mb-2">
+                    Nationality
+                  </label>
+                  <input 
+                    v-model="formData.mother_nationality"
+                    type="text"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Address & Contact -->
+          <div v-show="currentStep === 2">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Address & Contact Information</h2>
+            
+            <!-- Local Guardian Name -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Name of Local Guardian
+              </label>
+              <input 
+                v-model="formData.local_guardian"
+                type="text"
+                placeholder="Uncle/Aunt Name (if applicable)"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary uppercase"
+              />
+            </div>
+
+            <!-- Current Address -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Current Address <span class="text-red-500">*</span>
+              </label>
+              <textarea 
+                v-model="formData.current_address"
+                required
+                rows="3"
+                placeholder="123 Park Street, Kolkata - 700016"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              ></textarea>
+            </div>
+
+            <!-- Last School Attended -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Last School Attended
+              </label>
+              <input 
+                v-model="formData.last_school_attended"
+                type="text"
+                placeholder="XYZ School (Not required for Nursery)"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              />
+            </div>
+
+            <!-- Permanent Address -->
+            <div class="mb-6">
+              <label class="block text-gray-700 font-semibold mb-2">
+                Permanent Address of Parents/Guardian <span class="text-red-500">*</span>
+              </label>
+              <textarea 
+                v-model="formData.permanent_address"
+                required
+                rows="3"
+                placeholder="456 Main Road, Delhi - 110001"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+              ></textarea>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Caste -->
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                  Caste <span class="text-red-500">*</span>
+                </label>
+                <select 
+                  v-model="formData.caste"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                >
+                  <option value="">Select Caste</option>
+                  <option v-for="caste in casteOptions" :key="caste" :value="caste">
+                    {{ caste }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Mobile Number -->
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                  Mobile Number <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  v-model="formData.mobile_number"
+                  type="tel"
+                  required
+                  pattern="[6-9][0-9]{9}"
+                  placeholder="9876543210"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                />
+                <p class="text-sm text-gray-500 mt-1">10-digit mobile number</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Document Upload -->
+          <div v-show="currentStep === 3">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Document Upload</h2>
+            
+            <p class="text-gray-600 mb-6">
+              Please upload the following documents. Maximum file size: 2 MB for PDFs, 500 KB for photos.
+            </p>
+
+            <!-- Document Upload Components -->
+            <div class="space-y-6">
+              <!-- Birth Certificate -->
+              <DocumentUploader
+                label="Birth Certificate"
+                document-type="birth_certificate"
+                :required="true"
+                accept="image/jpeg,image/jpg,image/png,application/pdf"
+                :max-size="2"
+                v-model="uploadedDocuments.birth_certificate"
+              />
+
+              <!-- Passport Photo -->
+              <DocumentUploader
+                label="Passport Size Photo"
+                document-type="passport_photo"
+                :required="true"
+                accept="image/jpeg,image/jpg,image/png"
+                :max-size="0.5"
+                v-model="uploadedDocuments.passport_photo"
+              />
+
+              <!-- Transfer Certificate (conditional) -->
+              <DocumentUploader
+                v-if="formData.admission_for_class !== 'Nursery' && formData.admission_for_class !== 'LKG'"
+                label="Transfer Certificate (TC)"
+                document-type="transfer_certificate"
+                :required="false"
+                accept="image/jpeg,image/jpg,image/png,application/pdf"
+                :max-size="2"
+                v-model="uploadedDocuments.transfer_certificate"
+              />
+
+              <!-- Previous Marksheet (conditional) -->
+              <DocumentUploader
+                v-if="formData.admission_for_class !== 'Nursery' && formData.admission_for_class !== 'LKG'"
+                label="Previous Year Marksheet"
+                document-type="previous_marksheet"
+                :required="false"
+                accept="image/jpeg,image/jpg,image/png,application/pdf"
+                :max-size="2"
+                v-model="uploadedDocuments.previous_marksheet"
+              />
+            </div>
+
+            <!-- Signatures Section -->
+            <div class="mt-8 pt-8 border-t-2 border-gray-200">
+              <h3 class="text-xl font-bold text-gray-800 mb-6">Signatures</h3>
+              
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Parent Signature -->
+                <SignaturePad
+                  label="Parent's Signature"
+                  signature-type="parent_signature"
+                  :required="true"
+                  v-model="formData.parent_signature_url"
+                />
+
+                <!-- Student Signature (if applicable) -->
+                <SignaturePad
+                  v-if="shouldShowStudentSignature"
+                  label="Student's Signature"
+                  signature-type="student_signature"
+                  :required="false"
+                  v-model="formData.student_signature_url"
+                />
+              </div>
+            </div>
+
+            <div class="mt-8 bg-blue-50 border-l-4 border-blue-400 p-4">
+              <div class="flex">
+                <svg class="h-5 w-5 text-blue-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold text-blue-800">Important Instructions</p>
+                  <ul class="text-sm text-blue-700 mt-1 list-disc list-inside space-y-1">
+                    <li>All documents should be clear and readable</li>
+                    <li>Accepted formats: JPG, PNG, PDF</li>
+                    <li>Keep your original documents ready for verification</li>
+                    <li>Signatures should be done by the respective person only</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Review & Submit -->
+          <div v-show="currentStep === 4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Review & Submit</h2>
+            
+            <div class="space-y-6">
+              <!-- Student Details Summary -->
+              <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Student Details</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-sm text-gray-600">Admission for Class</p>
+                    <p class="font-semibold">{{ formData.admission_for_class }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Student Name</p>
+                    <p class="font-semibold">{{ formData.student_name }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Date of Birth</p>
+                    <p class="font-semibold">{{ formatDate(formData.date_of_birth) }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Place of Birth</p>
+                    <p class="font-semibold">{{ formData.place_of_birth || '-' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Parent Details Summary -->
+              <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Parent Details</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-sm text-gray-600">Father's Name</p>
+                    <p class="font-semibold">{{ formData.father_name }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Mother's Name</p>
+                    <p class="font-semibold">{{ formData.mother_name }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Contact Details Summary -->
+              <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Contact Information</h3>
+                <div class="space-y-3">
+                  <div>
+                    <p class="text-sm text-gray-600">Mobile Number</p>
+                    <p class="font-semibold">{{ formData.mobile_number }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Current Address</p>
+                    <p class="font-semibold">{{ formData.current_address }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Permanent Address</p>
+                    <p class="font-semibold">{{ formData.permanent_address }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Terms & Conditions -->
+              <div class="bg-blue-50 border-l-4 border-primary p-6">
+                <div class="flex items-start">
+                  <input 
+                    v-model="termsAccepted"
+                    type="checkbox" 
+                    id="terms"
+                    class="mt-1 mr-3 h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded"
+                  />
+                  <label for="terms" class="text-sm text-gray-700">
+                    <span class="font-semibold">I agree to abide by all the rules and regulations of the school</span> 
+                    that are presently in practice and those that may be implemented by the school during the course for its smooth running and for the better formation of my child.
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex justify-between mt-8 pt-6 border-t">
+            <button
+              v-if="currentStep > 0"
+              type="button"
+              @click="handlePrevious"
+              class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition"
+            >
+              ← Previous
+            </button>
+            <div v-else></div>
+
+            <button
+              v-if="currentStep < steps.length - 1"
+              type="submit"
+              class="px-6 py-3 bg-primary text-white rounded-lg font-semibold hover:bg-blue-700 transition flex items-center gap-2"
+            >
+              Next →
+            </button>
+            <button
+              v-else
+              type="button"
+              @click="handleSubmit"
+              :disabled="!termsAccepted || loading"
+              class="px-8 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              <svg v-if="loading" class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Submit Application
+            </button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useAuth } from '~/composables/useAuth'
+import { useAdmissionForm } from '~/composables/useAdmissionForm'
+import { useDocumentUpload } from '~/composables/useDocumentUpload'
+
+definePageMeta({
+  middleware: 'auth',
+  ssr: false  // Disable SSR - this page requires authentication
+})
+
+const router = useRouter()
+const { user, userEmail, signOut, requireAuth } = useAuth()
+const {
+  formData,
+  applicationId,
+  formNumber,
+  isReady,
+  loading,
+  saving,
+  lastSaved,
+  classOptions,
+  religionOptions,
+  casteOptions,
+  requiredDocuments,
+  loadDraft,
+  saveDraft,
+  submitApplication,
+  startAutoSave,
+  stopAutoSave
+} = useAdmissionForm()
+
+const { documentConfig } = useDocumentUpload()
+
+// Wizard state
+const currentStep = ref(0)
+const termsAccepted = ref(false)
+
+// Document upload state
+const uploadedDocuments = ref({
+  birth_certificate: null,
+  passport_photo: null,
+  transfer_certificate: null,
+  previous_marksheet: null
+})
+
+// Computed property for student signature visibility
+const shouldShowStudentSignature = computed(() => {
+  // Add defensive checks to prevent SSR errors
+  if (!formData || !formData.admission_for_class) {
+    return false
+  }
+  
+  // Show student signature for class 6 and above
+  const higherClasses = ['Class VI', 'Class VII', 'Class VIII', 'Class IX', 'Class X', 'Class XI', 'Class XII']
+  return higherClasses.includes(formData.admission_for_class)
+})
+
+const steps = [
+  { title: 'Student Details', icon: 'user' },
+  { title: 'Parent Details', icon: 'users' },
+  { title: 'Address & Contact', icon: 'map' },
+  { title: 'Documents', icon: 'file' },
+  { title: 'Review & Submit', icon: 'check' }
+]
+
+/**
+ * Initialize form
+ */
+onMounted(async () => {
+  // Require authentication
+  const isAuth = await requireAuth()
+  if (!isAuth) return
+
+  // Load existing draft if any
+  if (user.value?.email) {
+    await loadDraft(user.value.email)
+  }
+
+  // Start auto-save
+  startAutoSave()
+})
+
+/**
+ * Cleanup
+ */
+onUnmounted(() => {
+  stopAutoSave()
+})
+
+/**
+ * Navigate to next step
+ */
+const handleNext = () => {
+  if (currentStep.value < steps.length - 1) {
+    currentStep.value++
+    saveDraft() // Auto-save on step change
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+/**
+ * Navigate to previous step
+ */
+const handlePrevious = () => {
+  if (currentStep.value > 0) {
+    currentStep.value--
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+/**
+ * Submit final application
+ */
+const handleSubmit = async () => {
+  if (!termsAccepted.value) {
+    alert('Please accept the terms and conditions to proceed')
+    return
+  }
+
+  const result = await submitApplication()
+  
+  if (result) {
+    // Redirect to success page using navigateTo
+    navigateTo({
+      path: '/admissions/success',
+      query: { formNumber: result.form_number }
+    })
+  } else {
+    alert('Failed to submit application. Please try again.')
+  }
+}
+
+/**
+ * Sign out handler
+ */
+const handleSignOut = async () => {
+  if (confirm('Are you sure you want to sign out? Your progress will be saved.')) {
+    await saveDraft()
+    await signOut()
+  }
+}
+
+/**
+ * Format date for display
+ */
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-'
+  const date = new Date(dateStr)
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  })
+}
+
+/**
+ * Format time for last saved
+ */
+const formatTime = (date) => {
+  if (!date) return ''
+  return date.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+useHead({
+  title: 'Admission Application - Nishkalanka Mata English School',
+  meta: [
+    { name: 'description', content: 'Apply for admission to Nishkalanka Mata English School for Academic Year 2026' }
+  ]
+})
+</script>

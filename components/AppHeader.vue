@@ -17,7 +17,7 @@
   
           <!-- Desktop Navigation -->
           <nav class="hidden md:block">
-            <ul class="flex space-x-6">
+            <ul class="flex space-x-6 items-center">
               <li><NuxtLink to="/" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/')}">Home</NuxtLink></li>
               <li class="relative group">
                 <NuxtLink class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAboutRoute()}">
@@ -86,7 +86,56 @@
                 </div>
               </li>
               <li><NuxtLink to="/gallery" class="hover:text-accent transition" :class="{'text-accent font-bold': isGalleryRoute()}">Gallery</NuxtLink></li>
+              <li class="relative group">
+                <NuxtLink to="" class="hover:text-accent transition flex items-center" :class="{'text-accent font-bold': isAdmissionsRoute()}">
+                  Admissions
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </NuxtLink>
+                <!-- Admissions Dropdown Menu -->
+                <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
+                  <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
+                    <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/apply')}">
+                      Apply Now
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/status" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/status')}">
+                      Check Status
+                    </NuxtLink>
+                  </div>
+                </div>
+              </li>
               <li><NuxtLink :to="{path: '/contact'}" class="hover:text-accent transition" :class="{'text-accent font-bold': isActiveRoute('/contact')}">Contact</NuxtLink></li>
+              
+              <!-- User Menu (Authenticated) -->
+              <li v-if="isAuthenticated" class="relative group">
+                <button class="hover:text-accent transition flex items-center gap-2">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <!-- User Dropdown -->
+                <div class="absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-right z-50">
+                  <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
+                    <div class="px-4 py-2 text-sm text-gray-700 border-b border-gray-200">
+                      <p class="font-semibold">Signed in as</p>
+                      <p class="text-xs truncate">{{ userEmail }}</p>
+                    </div>
+                    <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      My Application
+                    </NuxtLink>
+                    <NuxtLink to="/admissions/status" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
+                      Check Status
+                    </NuxtLink>
+                    <button @click="handleSignOut" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition">
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </li>
             </ul>
           </nav>
   
@@ -152,7 +201,36 @@
               </div>
             </li>
             <li><NuxtLink to="/gallery" class="block hover:text-accent transition" @click="closeMenus">Gallery</NuxtLink></li>
+            <li>
+              <div class="block hover:text-accent transition" @click="isAdmissionsPageOpen = !isAdmissionsPageOpen">
+                <div class="flex items-center justify-between">
+                  <span>Admissions</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" viewBox="0 0 20 20" fill="currentColor" 
+                       :class="{'rotate-180': isAdmissionsPageOpen, 'rotate-0': !isAdmissionsPageOpen}">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <!-- Mobile dropdown -->
+              <div v-if="isAdmissionsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
+                <NuxtLink to="/admissions/apply" class="block hover:text-accent transition" @click="closeMenus">Apply Now</NuxtLink>
+                <NuxtLink to="/admissions/status" class="block hover:text-accent transition" @click="closeMenus">Check Status</NuxtLink>
+              </div>
+            </li>
             <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink></li>
+            
+            <!-- Mobile User Menu (if authenticated) -->
+            <li v-if="isAuthenticated" class="border-t border-accent/30 mt-4 pt-4">
+              <div class="px-2 py-2 bg-accent/10 rounded-md mb-2">
+                <p class="text-sm font-semibold">Signed in as</p>
+                <p class="text-xs truncate">{{ userEmail }}</p>
+              </div>
+              <NuxtLink to="/admissions/apply" class="block hover:text-accent transition py-2" @click="closeMenus">My Application</NuxtLink>
+              <NuxtLink to="/admissions/status" class="block hover:text-accent transition py-2" @click="closeMenus">Check Status</NuxtLink>
+              <button @click="handleSignOut" class="w-full text-left text-red-600 hover:text-red-700 transition py-2">
+                Sign Out
+              </button>
+            </li>
           </ul>
         </div>
       </div>
@@ -162,14 +240,16 @@
   <script setup>
     import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
     import { useRoute } from 'vue-router'
+    import { useAuth } from '~/composables/useAuth'
 
     const route = useRoute()
+    const { user, isAuthenticated, userEmail, signOut, initAuth } = useAuth()
     const isMobileMenuOpen = ref(false)
     const isScrolled = ref(false)
-    const isAdmissionsPageOpen = ref(false) // Added for mobile dropdown
     const isAboutPageOpen = ref(false) // Added for about mobile dropdown
     const isEventsAnnouncementsPageOpen = ref(false) // New ref for Events & Announcements dropdown
     const isAchievementsPageOpen = ref(false) // New ref for Achievements dropdown
+    const isAdmissionsPageOpen = ref(false) // New ref for Admissions dropdown
 
     // Function to close all mobile menus
     const closeMenus = () => {
@@ -177,6 +257,15 @@
       isAboutPageOpen.value = false
       isEventsAnnouncementsPageOpen.value = false // Add the new dropdown to closeMenus
       isAchievementsPageOpen.value = false // Add achievements dropdown to closeMenus
+      isAdmissionsPageOpen.value = false // Add admissions dropdown to closeMenus
+    }
+
+    // Handle sign out
+    const handleSignOut = async () => {
+      if (confirm('Are you sure you want to sign out?')) {
+        await signOut()
+        closeMenus()
+      }
     }
 
     // Function to check if current route matches given path
@@ -204,6 +293,11 @@
       return route.path.startsWith('/achievements')
     }
 
+    // Function to check if current route is an admissions page
+    const isAdmissionsRoute = () => {
+      return route.path.startsWith('/admissions')
+    }
+
     // Handle scroll event to determine if header should be minimized
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -214,7 +308,10 @@
     }
 
     // Add scroll event listener when component is mounted
-    onMounted(() => {
+    onMounted(async () => {
+      // Initialize auth state
+      await initAuth()
+      
       window.addEventListener('scroll', handleScroll)
     })
 

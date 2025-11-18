@@ -1,0 +1,465 @@
+/**
+ * Admission Form Store Composable
+ * 
+ * Manages form state, validation, auto-save, and submission
+ * Handles draft creation, updates, and final submission
+ * 
+ * @returns {Object} Form state and methods
+ */
+
+import { ref, reactive, computed, watch } from 'vue'
+import { useSupabase } from './useSupabase'
+import { useAuth } from './useAuth'
+
+// Auto-save interval (30 seconds)
+const AUTO_SAVE_INTERVAL = 30000
+
+export function useAdmissionForm() {
+  const { client } = useSupabase()
+  const { user } = useAuth()
+
+  // Form state
+  const formData = reactive({
+    // General Information
+    admission_for_class: '',
+    academic_year: '2026',
+    
+    // Student Details
+    student_name: '',
+    date_of_birth: '',
+    place_of_birth: '',
+    
+    // Father's Details
+    father_name: '',
+    father_religion: '',
+    father_occupation: '',
+    father_nationality: 'Indian',
+    
+    // Mother's Details
+    mother_name: '',
+    mother_religion: '',
+    mother_occupation: '',
+    mother_nationality: 'Indian',
+    
+    // Guardian & Address
+    local_guardian: '',
+    current_address: '',
+    permanent_address: '',
+    caste: '',
+    mobile_number: '',
+    
+    // Digital Signatures
+    parent_signature_url: null,
+    student_signature_url: null
+  })
+
+  // Application metadata
+  const applicationId = ref(null)
+  const formNumber = ref(null)
+  const status = ref('draft')
+  
+  // UI state
+  const isReady = ref(true)  // Form data is ready to render
+  const loading = ref(false)
+  const saving = ref(false)
+  const error = ref(null)
+  const lastSaved = ref(null)
+  
+  // Auto-save timer
+  let autoSaveTimer = null
+
+  /**
+   * Class options for dropdown
+   */
+  const classOptions = [
+    'Nursery',
+    'Class I',
+    'Class II',
+    'Class III',
+    'Class IV',
+    'Class V',
+    'Class VI',
+    'Class VII',
+    'Class VIII',
+    'Class IX'
+  ]
+
+  /**
+   * Religion options
+   */
+  const religionOptions = [
+    'Hindu',
+    'Muslim',
+    'Christian',
+    'Sikh',
+    'Jain',
+    'Buddhist',
+    'Other'
+  ]
+
+  /**
+   * Caste options
+   */
+  const casteOptions = [
+    'General',
+    'OBC',
+    'SC',
+    'ST',
+    'Other'
+  ]
+
+  /**
+   * Check if form is valid for submission
+   */
+  const isValid = computed(() => {
+    return !!(
+      formData.admission_for_class &&
+      formData.student_name &&
+      formData.date_of_birth &&
+      formData.father_name &&
+      formData.mother_name &&
+      formData.local_residence &&
+      formData.permanent_address &&
+      formData.caste &&
+      formData.mobile_number
+    )
+  })
+
+  /**
+   * Check if documents are required based on class
+   */
+  const requiredDocuments = computed(() => {
+    const docs = ['birth_certificate', 'passport_photo']
+    
+    // Transfer certificate required for Class I to IX
+    if (formData.admission_for_class && formData.admission_for_class !== 'Nursery') {
+      docs.push('transfer_certificate')
+    }
+    
+    // Marksheet required for Class II to IX
+    if (formData.admission_for_class && !['Nursery', 'Class I'].includes(formData.admission_for_class)) {
+      docs.push('previous_marksheet')
+    }
+    
+    return docs
+  })
+
+  /**
+   * Load existing draft application
+   * @param {string} email - User email
+   * @returns {Promise<boolean>} Success status
+   */
+  const loadDraft = async (email) => {
+    if (!email) {
+      console.error('Email required to load draft')
+      return false
+    }
+
+    try {
+      loading.value = true
+      error.value = null
+
+      console.log('📂 Loading draft for:', email)
+
+      const { data, error: fetchError } = await client
+        .from('applications')
+        .select('*')
+        .eq('user_email', email)
+        .eq('academic_year', '2026')
+        .eq('status', 'draft')
+        .maybeSingle()
+
+      if (fetchError) throw fetchError
+
+      if (data) {
+        // Populate form with draft data
+        Object.assign(formData, {
+          admission_for_class: data.admission_for_class || '',
+          student_name: data.student_name || '',
+          date_of_birth: data.date_of_birth || '',
+          place_of_birth: data.place_of_birth || '',
+          father_name: data.father_name || '',
+          father_religion: data.father_religion || '',
+          father_occupation: data.father_occupation || '',
+          father_nationality: data.father_nationality || 'Indian',
+          mother_name: data.mother_name || '',
+          mother_religion: data.mother_religion || '',
+          mother_occupation: data.mother_occupation || '',
+          mother_nationality: data.mother_nationality || 'Indian',
+          local_guardian: data.local_guardian || '',
+          current_address: data.current_address || '',
+          permanent_address: data.permanent_address || '',
+          caste: data.caste || '',
+          mobile_number: data.mobile_number || '',
+          parent_signature_url: data.parent_signature_url || null,
+          student_signature_url: data.student_signature_url || null
+        })
+
+        applicationId.value = data.id
+        formNumber.value = data.form_number
+        status.value = data.status
+        lastSaved.value = new Date(data.updated_at)
+
+        console.log('✅ Draft loaded successfully:', data.id)
+        return true
+      } else {
+        console.log('ℹ️ No existing draft found')
+        return false
+      }
+
+    } catch (err) {
+      // Silently handle errors if table doesn't exist yet or RLS blocks access
+      if (err?.code === 'PGRST116' || err?.message?.includes('relation') || err?.message?.includes('does not exist')) {
+        console.log('ℹ️ Applications table not set up yet - starting fresh')
+      } else {
+        console.error('❌ Error loading draft:', err)
+        error.value = 'Failed to load existing application'
+      }
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * Save form as draft
+   * @returns {Promise<boolean>} Success status
+   */
+  const saveDraft = async () => {
+    if (!user.value) {
+      console.error('User not authenticated')
+      return false
+    }
+
+    try {
+      saving.value = true
+      error.value = null
+
+      console.log('💾 Saving draft...')
+
+      const payload = {
+        user_id: user.value.id,
+        email: user.value.email,
+        status: 'draft',
+        academic_year: '2026',
+        ...formData
+      }
+
+      let result
+
+      if (applicationId.value) {
+        // Update existing draft
+        const { data, error: updateError } = await client
+          .from('applications')
+          .update(payload)
+          .eq('id', applicationId.value)
+          .select()
+          .single()
+
+        if (updateError) throw updateError
+        result = data
+
+      } else {
+        // Create new draft
+        const { data, error: insertError } = await client
+          .from('applications')
+          .insert([payload])
+          .select()
+          .single()
+
+        if (insertError) throw insertError
+        result = data
+        
+        applicationId.value = result.id
+      }
+
+      formNumber.value = result.form_number
+      lastSaved.value = new Date()
+
+      console.log('✅ Draft saved successfully')
+      return true
+
+    } catch (err) {
+      // Silently handle errors if table doesn't exist yet
+      if (err?.code === 'PGRST116' || err?.message?.includes('relation') || err?.message?.includes('does not exist')) {
+        console.log('⚠️ Applications table not set up yet - cannot save draft')
+        error.value = 'Database not configured. Please contact administrator.'
+      } else {
+        console.error('❌ Error saving draft:', err)
+        error.value = 'Failed to save draft'
+      }
+      return false
+    } finally {
+      saving.value = false
+    }
+  }
+
+  /**
+   * Submit application
+   * @returns {Promise<Object|null>} Submitted application or null
+   */
+  const submitApplication = async () => {
+    if (!isValid.value) {
+      error.value = 'Please fill all required fields'
+      return null
+    }
+
+    if (!user.value) {
+      error.value = 'User not authenticated'
+      return null
+    }
+
+    try {
+      loading.value = true
+      error.value = null
+
+      console.log('📤 Submitting application...')
+
+      const payload = {
+        user_email: user.value.email,
+        status: 'pending',
+        academic_year: '2026',
+        ...formData
+      }
+
+      let result
+
+      if (applicationId.value) {
+        // Update existing draft to submitted
+        const { data, error: updateError } = await client
+          .from('applications')
+          .update(payload)
+          .eq('id', applicationId.value)
+          .select()
+          .single()
+
+        if (updateError) throw updateError
+        result = data
+
+      } else {
+        // Create new application directly as submitted
+        const { data, error: insertError } = await client
+          .from('applications')
+          .insert([payload])
+          .select()
+          .single()
+
+        if (insertError) throw insertError
+        result = data
+      }
+
+      applicationId.value = result.id
+      formNumber.value = result.form_number
+      status.value = 'submitted'
+
+      console.log('✅ Application submitted successfully:', result.form_number)
+      
+      // Stop auto-save
+      stopAutoSave()
+
+      return result
+
+    } catch (err) {
+      console.error('❌ Error submitting application:', err)
+      error.value = 'Failed to submit application. Please try again.'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * Start auto-save
+   */
+  const startAutoSave = () => {
+    if (autoSaveTimer) return // Already running
+
+    console.log('⏱️ Auto-save enabled (every 30 seconds)')
+    
+    autoSaveTimer = setInterval(async () => {
+      if (status.value === 'draft') {
+        console.log('💾 Auto-saving...')
+        await saveDraft()
+      }
+    }, AUTO_SAVE_INTERVAL)
+  }
+
+  /**
+   * Stop auto-save
+   */
+  const stopAutoSave = () => {
+    if (autoSaveTimer) {
+      clearInterval(autoSaveTimer)
+      autoSaveTimer = null
+      console.log('⏹️ Auto-save disabled')
+    }
+  }
+
+  /**
+   * Reset form
+   */
+  const resetForm = () => {
+    Object.assign(formData, {
+      admission_for_class: '',
+      academic_year: '2026',
+      student_name: '',
+      date_of_birth: '',
+      place_of_birth: '',
+      father_name: '',
+      father_religion: '',
+      father_occupation: '',
+      father_nationality: 'Indian',
+      mother_name: '',
+      mother_religion: '',
+      mother_occupation: '',
+      mother_nationality: 'Indian',
+      local_guardian: '',
+      current_address: '',
+      permanent_address: '',
+      caste: '',
+      mobile_number: '',
+      parent_signature_url: null,
+      student_signature_url: null
+    })
+
+    applicationId.value = null
+    formNumber.value = null
+    status.value = 'draft'
+    lastSaved.value = null
+    error.value = null
+  }
+
+  return {
+    // Form data
+    formData,
+    
+    // Metadata
+    applicationId,
+    formNumber,
+    status,
+    
+    // UI state
+    isReady,
+    loading,
+    saving,
+    error,
+    lastSaved,
+    
+    // Options
+    classOptions,
+    religionOptions,
+    casteOptions,
+    
+    // Computed
+    isValid,
+    requiredDocuments,
+    
+    // Methods
+    loadDraft,
+    saveDraft,
+    submitApplication,
+    startAutoSave,
+    stopAutoSave,
+    resetForm
+  }
+}
