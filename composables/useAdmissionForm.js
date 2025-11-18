@@ -141,7 +141,7 @@ export function useAdmissionForm() {
       formData.date_of_birth &&
       formData.father_name &&
       formData.mother_name &&
-      formData.local_residence &&
+      formData.current_address &&
       formData.permanent_address &&
       formData.caste &&
       formData.mobile_number
