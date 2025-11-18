@@ -11,16 +11,17 @@ import { ref, computed } from 'vue'
 import { useRouter, useRuntimeConfig } from '#imports'
 import { useSupabase } from './useSupabase'
 
+// Shared state across all instances (singleton pattern)
+// This ensures all components use the same user reference
+const user = ref(null)
+const session = ref(null)
+const loading = ref(false)
+const error = ref(null)
+
 export function useAuth() {
   const { client, getCurrentUser, getCurrentSession, signOut: supabaseSignOut } = useSupabase()
   const router = useRouter()
   const config = useRuntimeConfig()
-  
-  // Reactive state
-  const user = ref(null)
-  const session = ref(null)
-  const loading = ref(false)
-  const error = ref(null)
 
   // Computed
   const isAuthenticated = computed(() => !!user.value)

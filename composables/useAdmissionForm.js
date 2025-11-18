@@ -45,6 +45,7 @@ export function useAdmissionForm() {
     local_guardian: '',
     current_address: '',
     permanent_address: '',
+    last_school_attended: '',
     caste: '',
     mobile_number: '',
     
@@ -164,7 +165,7 @@ export function useAdmissionForm() {
       const { data, error: fetchError } = await client
         .from('applications')
         .select('*')
-        .eq('user_email', email)
+        .eq('email', email)
         .eq('academic_year', '2026')
         .eq('status', 'draft')
         .maybeSingle()
@@ -189,6 +190,7 @@ export function useAdmissionForm() {
           local_guardian: data.local_guardian || '',
           current_address: data.current_address || '',
           permanent_address: data.permanent_address || '',
+          last_school_attended: data.last_school_attended || '',
           caste: data.caste || '',
           mobile_number: data.mobile_number || '',
           parent_signature_url: data.parent_signature_url || null,
@@ -226,8 +228,10 @@ export function useAdmissionForm() {
    * @returns {Promise<boolean>} Success status
    */
   const saveDraft = async () => {
-    if (!user.value) {
-      console.error('User not authenticated')
+    // Check if user is authenticated using user object or email
+    const currentUser = user.value
+    if (!currentUser || !currentUser.id) {
+      console.log('⚠️ Cannot save - user not authenticated')
       return false
     }
 
@@ -238,8 +242,8 @@ export function useAdmissionForm() {
       console.log('💾 Saving draft...')
 
       const payload = {
-        user_id: user.value.id,
-        email: user.value.email,
+        user_id: currentUser.id,
+        email: currentUser.email,
         status: 'draft',
         academic_year: '2026',
         ...formData
@@ -316,7 +320,7 @@ export function useAdmissionForm() {
       console.log('📤 Submitting application...')
 
       const payload = {
-        user_email: user.value.email,
+        email: user.value.email,
         status: 'pending',
         academic_year: '2026',
         ...formData
@@ -377,7 +381,8 @@ export function useAdmissionForm() {
     console.log('⏱️ Auto-save enabled (every 30 seconds)')
     
     autoSaveTimer = setInterval(async () => {
-      if (status.value === 'draft') {
+      // Only auto-save if user is authenticated and status is draft
+      if (user.value && user.value.id && status.value === 'draft') {
         console.log('💾 Auto-saving...')
         await saveDraft()
       }
@@ -416,6 +421,7 @@ export function useAdmissionForm() {
       local_guardian: '',
       current_address: '',
       permanent_address: '',
+      last_school_attended: '',
       caste: '',
       mobile_number: '',
       parent_signature_url: null,

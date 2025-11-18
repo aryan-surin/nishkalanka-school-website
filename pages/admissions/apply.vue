@@ -586,6 +586,8 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useAdmissionForm } from '~/composables/useAdmissionForm'
 import { useDocumentUpload } from '~/composables/useDocumentUpload'
+import DocumentUploader from '~/components/admission/DocumentUploader.vue'
+import SignaturePad from '~/components/admission/SignaturePad.vue'
 
 definePageMeta({
   middleware: 'auth',
