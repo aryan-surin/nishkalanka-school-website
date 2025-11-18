@@ -89,7 +89,7 @@
         <div class="bg-white rounded-lg shadow-md p-8">
           
           <!-- Step 1: Student Details -->
-          <div v-show="currentStep === 0">
+          <div v-if="currentStep === 0">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Student Details</h2>
             
             <!-- Class Selection -->
@@ -152,7 +152,7 @@
           </div>
 
           <!-- Step 2: Parent Details -->
-          <div v-show="currentStep === 1">
+          <div v-if="currentStep === 1">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Parent/Guardian Details</h2>
             
             <!-- Father's Details -->
@@ -273,7 +273,7 @@
           </div>
 
           <!-- Step 3: Address & Contact -->
-          <div v-show="currentStep === 2">
+          <div v-if="currentStep === 2">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Address & Contact Information</h2>
             
             <!-- Local Guardian Name -->
@@ -367,7 +367,7 @@
           </div>
 
           <!-- Step 4: Document Upload -->
-          <div v-show="currentStep === 3">
+          <div v-if="currentStep === 3">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Document Upload</h2>
             
             <p class="text-gray-600 mb-6">
@@ -462,7 +462,7 @@
           </div>
 
           <!-- Step 5: Review & Submit -->
-          <div v-show="currentStep === 4">
+          <div v-if="currentStep === 4">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Review & Submit</h2>
             
             <div class="space-y-6">
