@@ -429,7 +429,8 @@ export function useAdmissionForm() {
       const payload = {
         user_id: user.value.id,
         email: user.value.email,
-        status: 'pending',
+        status: 'submitted',
+        submitted_at: new Date().toISOString(),
         academic_year: formData.academic_year || '2026',
         
         // General Information
@@ -518,6 +519,46 @@ export function useAdmissionForm() {
       status.value = 'submitted'
 
       console.log('✅ Application submitted successfully:', result.form_number)
+      
+      // Send confirmation email to applicant (non-blocking)
+      try {
+        console.log('📧 Sending confirmation email to applicant...')
+        await $fetch('/api/admissions/send-confirmation-email', {
+          method: 'POST',
+          body: {
+            to: user.value.email,
+            formNumber: result.form_number,
+            studentName: formData.student_name,
+            className: formData.admission_for_class,
+            submittedAt: result.submitted_at || new Date().toISOString()
+          }
+        })
+        console.log('✅ Confirmation email sent to applicant')
+      } catch (emailError) {
+        console.error('⚠️ Failed to send confirmation email:', emailError)
+        // Don't fail submission if email fails
+      }
+
+      // Send notification to admin (non-blocking)
+      try {
+        console.log('📧 Sending notification to admin...')
+        await $fetch('/api/admissions/send-admin-notification', {
+          method: 'POST',
+          body: {
+            formNumber: result.form_number,
+            studentName: formData.student_name,
+            className: formData.admission_for_class,
+            parentEmail: user.value.email,
+            mobileNumber: formData.mobile_number,
+            submittedAt: result.submitted_at || new Date().toISOString(),
+            applicationId: result.id
+          }
+        })
+        console.log('✅ Admin notification sent')
+      } catch (emailError) {
+        console.error('⚠️ Failed to send admin notification:', emailError)
+        // Don't fail submission if email fails
+      }
       
       // Stop auto-save
       stopAutoSave()

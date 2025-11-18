@@ -939,7 +939,10 @@ const handleSubmit = async () => {
     // Redirect to success page using navigateTo
     navigateTo({
       path: '/admissions/success',
-      query: { formNumber: result.form_number }
+      query: { 
+        formNumber: result.form_number,
+        submittedAt: result.submitted_at || new Date().toISOString()
+      }
     })
   } else {
     alert('Failed to submit application. Please try again.')

@@ -28,6 +28,14 @@
         <p class="text-sm text-gray-500 mt-2 text-center">
           Please save this number for future reference
         </p>
+        
+        <!-- Submission Timestamp -->
+        <div v-if="submittedAt" class="mt-4 pt-4 border-t border-primary/20">
+          <p class="text-xs text-gray-500 text-center">Submitted on</p>
+          <p class="text-sm font-semibold text-gray-700 text-center">
+            {{ formatDateTime(submittedAt) }}
+          </p>
+        </div>
       </div>
 
       <!-- Next Steps -->
@@ -126,9 +134,11 @@ definePageMeta({
 
 const route = useRoute()
 const formNumber = ref(null)
+const submittedAt = ref(null)
 
 onMounted(() => {
   formNumber.value = route.query.formNumber || null
+  submittedAt.value = route.query.submittedAt || new Date().toISOString()
   
   if (!formNumber.value) {
     // Redirect to home if no form number
@@ -137,6 +147,19 @@ onMounted(() => {
     }, 3000)
   }
 })
+
+const formatDateTime = (dateStr) => {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  return date.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  })
+}
 
 const printApplication = () => {
   window.print()
