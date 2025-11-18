@@ -287,7 +287,7 @@ const handleDelete = async () => {
   try {
     const result = await deleteDocument(uploadedFile.value.path)
     
-    if (result.success) {
+    if (result) {
       uploadedFile.value = null
       emit('update:modelValue', null)
       

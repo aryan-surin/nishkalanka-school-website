@@ -138,10 +138,16 @@ export function useDocumentUpload() {
 
       uploadProgress.value = 50
 
-      // Get public URL
-      const { data: urlData } = client.storage
+      // Get signed URL (works for both private and public buckets)
+      // Valid for 7 days (604800 seconds)
+      const { data: urlData, error: urlError } = await client.storage
         .from(config.public.storageBucket || 'admission-documents')
-        .getPublicUrl(filePath)
+        .createSignedUrl(filePath, 60 * 60 * 24 * 7)
+
+      if (urlError) {
+        console.error('❌ Error creating signed URL:', urlError)
+        throw urlError
+      }
 
       uploadProgress.value = 75
 
@@ -171,16 +177,18 @@ export function useDocumentUpload() {
       uploadProgress.value = 100
 
       console.log('✅ Document uploaded successfully')
+      console.log('📸 Preview URL:', urlData.signedUrl)
       
       return {
         success: true,
-        url: urlData.publicUrl,
+        url: urlData.signedUrl,
         path: filePath
       }
 
     } catch (err) {
       console.error('❌ Upload error:', err)
       error.value = err.message || 'Failed to upload document'
+      return { success: false, error: error.value }
       return null
     } finally {
       uploading.value = false
