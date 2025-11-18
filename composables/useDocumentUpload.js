@@ -199,12 +199,12 @@ export function useDocumentUpload() {
   }
 
   /**
-   * Delete document from Storage and database
-   * @param {string} documentId - Document ID from database
-   * @param {string} storagePath - Path in Supabase Storage
+   * Delete document from Storage (and database if documentId provided)
+   * @param {string} storagePath - Path in Supabase Storage (required)
+   * @param {string} documentId - Document ID from database (optional, for submitted applications)
    * @returns {Promise<boolean>} Success status
    */
-  const deleteDocument = async (documentId, storagePath) => {
+  const deleteDocument = async (storagePath, documentId = null) => {
     if (!user.value) {
       error.value = 'User not authenticated'
       return false
@@ -213,7 +213,7 @@ export function useDocumentUpload() {
     try {
       error.value = null
 
-      console.log('🗑️ Deleting document:', documentId)
+      console.log('🗑️ Deleting document from storage:', storagePath)
 
       // Delete from storage
       const { error: storageError } = await client.storage
@@ -221,24 +221,35 @@ export function useDocumentUpload() {
         .remove([storagePath])
 
       if (storageError) {
-        console.warn('Storage deletion warning:', storageError)
-        // Continue anyway - file might not exist
+        console.error('❌ Storage deletion error:', storageError)
+        throw storageError
       }
 
-      // Delete from database
-      const { error: dbError } = await client
-        .from('documents')
-        .delete()
-        .eq('id', documentId)
+      console.log('✅ Document deleted from storage')
 
-      if (dbError) throw dbError
+      // Only delete from database if documentId is provided (for submitted applications)
+      if (documentId) {
+        console.log('🗑️ Deleting document from database:', documentId)
+        
+        const { error: dbError } = await client
+          .from('documents')
+          .delete()
+          .eq('id', documentId)
 
-      console.log('✅ Document deleted successfully')
+        if (dbError) {
+          console.warn('⚠️ Database deletion warning:', dbError)
+          // Continue anyway - storage is already deleted
+        } else {
+          console.log('✅ Document deleted from database')
+        }
+      }
+
+      console.log('✅ Document deletion complete')
       return true
 
     } catch (err) {
       console.error('❌ Delete error:', err)
-      error.value = 'Failed to delete document'
+      error.value = err.message || 'Failed to delete document'
       return false
     }
   }
