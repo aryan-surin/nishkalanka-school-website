@@ -248,8 +248,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
+const route = useRoute()
 const { getClient } = useSupabase()
 
 // State
@@ -261,8 +262,10 @@ const error = ref(null)
 /**
  * Check application status
  */
-const checkStatus = async () => {
-  if (!formNumber.value.trim()) {
+const checkStatus = async (formNumberParam = null) => {
+  const numberToCheck = formNumberParam || formNumber.value.trim()
+  
+  if (!numberToCheck) {
     error.value = 'Please enter a form number'
     return
   }
@@ -277,7 +280,7 @@ const checkStatus = async () => {
     const { data, error: fetchError } = await supabase
       .from('applications')
       .select('*')
-      .eq('form_number', formNumber.value.trim())
+      .eq('form_number', numberToCheck)
       .single()
 
     if (fetchError) {
@@ -288,6 +291,7 @@ const checkStatus = async () => {
       }
     } else {
       application.value = data
+      formNumber.value = numberToCheck
     }
   } catch (err) {
     console.error('Error checking status:', err)
@@ -296,6 +300,17 @@ const checkStatus = async () => {
     checking.value = false
   }
 }
+
+/**
+ * Auto-check if form number provided in query params
+ */
+onMounted(() => {
+  const queryFormNumber = route.query.formNumber
+  if (queryFormNumber) {
+    console.log('📋 Auto-loading application:', queryFormNumber)
+    checkStatus(queryFormNumber)
+  }
+})
 
 /**
  * Get status display text

@@ -168,6 +168,31 @@ export function useAdmissionForm() {
   })
 
   /**
+   * Check if user has already submitted application for current academic year
+   * @param {string} email - User email
+   * @returns {Promise<Object|null>} Submitted application or null
+   */
+  const checkExistingSubmission = async (email) => {
+    if (!email) return null
+
+    try {
+      const { data, error: fetchError } = await client
+        .from('applications')
+        .select('*')
+        .eq('email', email)
+        .eq('academic_year', '2026')
+        .eq('status', 'submitted')
+        .maybeSingle()
+
+      if (fetchError) throw fetchError
+      return data
+    } catch (err) {
+      console.error('Error checking existing submission:', err)
+      return null
+    }
+  }
+
+  /**
    * Load existing draft application
    * @param {string} email - User email
    * @returns {Promise<boolean>} Success status
@@ -669,6 +694,7 @@ export function useAdmissionForm() {
     requiredDocuments,
     
     // Methods
+    checkExistingSubmission,
     loadDraft,
     saveDraft,
     submitApplication,

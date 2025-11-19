@@ -617,6 +617,7 @@ const {
   religionOptions,
   casteOptions,
   requiredDocuments,
+  checkExistingSubmission,
   loadDraft,
   saveDraft,
   submitApplication,
@@ -781,6 +782,24 @@ onMounted(async () => {
   // Require authentication
   const isAuth = await requireAuth()
   if (!isAuth) return
+
+  // Check if user already submitted application for this year
+  if (user.value?.email) {
+    const existingSubmission = await checkExistingSubmission(user.value.email)
+    
+    if (existingSubmission) {
+      console.log('⚠️ User already submitted application:', existingSubmission.form_number)
+      
+      // Redirect to status page with their submitted application
+      navigateTo({
+        path: '/admissions/status',
+        query: { 
+          formNumber: existingSubmission.form_number 
+        }
+      })
+      return
+    }
+  }
 
   // Load existing draft if any
   if (user.value?.email) {
