@@ -140,6 +140,7 @@
           </nav>
   
           <!-- Mobile Menu Button -->
+          <!-- checking in cursor is working or not and pushing to the github-->
           <button class="md:hidden text-2xl" @click="isMobileMenuOpen = !isMobileMenuOpen">
             ☰
           </button>
