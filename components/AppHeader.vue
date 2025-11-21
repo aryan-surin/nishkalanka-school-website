@@ -120,9 +120,7 @@
                       <p class="font-semibold">Signed in as</p>
                       <p class="text-xs truncate">{{ userEmail }}</p>
                     </div>
-                    <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition">
-                      My Application
-                    </NuxtLink>
+
                     <button @click="handleSignOut" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition">
                       Sign Out
                     </button>
@@ -218,7 +216,6 @@
                 <p class="text-sm font-semibold">Signed in as</p>
                 <p class="text-xs truncate">{{ userEmail }}</p>
               </div>
-              <NuxtLink to="/admissions/apply" class="block hover:text-accent transition py-2" @click="closeMenus">My Application</NuxtLink>
               <button @click="handleSignOut" class="w-full text-left text-red-600 hover:text-red-700 transition py-2">
                 Sign Out
               </button>
