@@ -97,8 +97,7 @@
                 <div class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white transform scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 origin-top-left z-50">
                   <div class="py-1 rounded-md bg-white ring-1 ring-black ring-opacity-5">
                     <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/apply')}">
-                      Apply Now
-                    </NuxtLink>
+                      {{ isAuthenticated ? "My Application" : "Apply Now" }}                    </NuxtLink>
                   </div>
                 </div>
               </li>
