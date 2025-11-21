@@ -88,6 +88,9 @@
             <div>
               <p class="text-sm font-semibold opacity-90 mb-1">Application Status</p>
               <p class="text-2xl font-bold">{{ getStatusText(application.status) }}</p>
+              <p v-if="['submitted', 'pending'].includes(application.status)" class="text-sm mt-2 opacity-80">
+                Your application is being reviewed. You will be notified once a decision is made.
+              </p>
             </div>
             <div class="text-5xl">
               {{ getStatusIcon(application.status) }}
@@ -146,30 +149,36 @@
                 </div>
               </div>
 
-              <div class="flex items-start gap-4" :class="application.status === 'pending' ? 'opacity-50' : ''">
+              <div class="flex items-start gap-4" :class="['submitted', 'pending'].includes(application.status) ? '' : 'opacity-50'">
                 <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
-                     :class="application.status !== 'pending' ? 'bg-green-100' : 'bg-gray-100'">
-                  <svg class="w-5 h-5" :class="application.status !== 'pending' ? 'text-green-600' : 'text-gray-400'" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                     :class="['submitted', 'pending'].includes(application.status) ? 'bg-yellow-100' : 'bg-gray-100'">
+                  <svg v-if="['submitted', 'pending'].includes(application.status)" class="w-5 h-5 text-yellow-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                  </svg>
+                  <svg v-else class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
                   </svg>
                 </div>
                 <div>
                   <p class="font-semibold text-gray-800">Under Review</p>
                   <p class="text-sm text-gray-600">
-                    {{ application.status === 'pending' ? 'Pending review' : formatDate(application.updated_at) }}
+                    {{ ['submitted', 'pending'].includes(application.status) ? 'Currently being reviewed by admissions team' : formatDate(application.updated_at) }}
                   </p>
                 </div>
               </div>
 
-              <div class="flex items-start gap-4 opacity-50">
-                <div class="flex-shrink-0 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                  <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <div class="flex items-start gap-4" :class="['approved', 'rejected', 'waitlisted'].includes(application.status) ? '' : 'opacity-50'">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+                     :class="['approved', 'rejected', 'waitlisted'].includes(application.status) ? 'bg-green-100' : 'bg-gray-100'">
+                  <svg class="w-5 h-5" :class="['approved', 'rejected', 'waitlisted'].includes(application.status) ? 'text-green-600' : 'text-gray-400'" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                   </svg>
                 </div>
                 <div>
                   <p class="font-semibold text-gray-800">Final Decision</p>
-                  <p class="text-sm text-gray-600">Awaiting decision</p>
+                  <p class="text-sm text-gray-600">
+                    {{ ['approved', 'rejected', 'waitlisted'].includes(application.status) ? formatDate(application.updated_at) : 'Awaiting decision' }}
+                  </p>
                 </div>
               </div>
             </div>
@@ -180,6 +189,58 @@
             <h3 class="text-lg font-bold text-gray-800 mb-2">Comments from School</h3>
             <div class="bg-gray-50 rounded-lg p-4">
               <p class="text-gray-700">{{ application.admin_comments }}</p>
+            </div>
+          </div>
+
+          <!-- Rejected Application Notice -->
+          <div v-if="application.status === 'rejected'" class="border-t mt-6 pt-6">
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded">
+              <div class="flex items-start">
+                <svg class="h-6 w-6 text-red-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold text-red-800">Application Rejected</p>
+                  <p class="text-sm text-red-700 mt-1">
+                    Unfortunately, your application has been rejected. This decision is final and cannot be appealed. 
+                    You may contact the school office for more information.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Approved Application Notice -->
+          <div v-if="application.status === 'approved'" class="border-t mt-6 pt-6">
+            <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded">
+              <div class="flex items-start">
+                <svg class="h-6 w-6 text-green-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold text-green-800">Congratulations! Application Approved</p>
+                  <p class="text-sm text-green-700 mt-1">
+                    Your application has been approved. Please contact the school office to complete the admission process and submit original documents.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Waitlisted Application Notice -->
+          <div v-if="application.status === 'waitlisted'" class="border-t mt-6 pt-6">
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
+              <div class="flex items-start">
+                <svg class="h-6 w-6 text-blue-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold text-blue-800">Application Waitlisted</p>
+                  <p class="text-sm text-blue-700 mt-1">
+                    Your application has been placed on the waitlist. You will be notified if a seat becomes available. Please keep checking your status regularly.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -318,6 +379,7 @@ onMounted(() => {
 const getStatusText = (status) => {
   const statusMap = {
     'draft': 'Draft',
+    'submitted': 'Under Review',
     'pending': 'Under Review',
     'approved': 'Approved',
     'rejected': 'Rejected',
@@ -332,6 +394,7 @@ const getStatusText = (status) => {
 const getStatusColor = (status) => {
   const colorMap = {
     'draft': 'bg-gray-100 text-gray-800',
+    'submitted': 'bg-yellow-100 text-yellow-800',
     'pending': 'bg-yellow-100 text-yellow-800',
     'approved': 'bg-green-100 text-green-800',
     'rejected': 'bg-red-100 text-red-800',
@@ -346,6 +409,7 @@ const getStatusColor = (status) => {
 const getStatusIcon = (status) => {
   const iconMap = {
     'draft': '📝',
+    'submitted': '⏳',
     'pending': '⏳',
     'approved': '✅',
     'rejected': '❌',

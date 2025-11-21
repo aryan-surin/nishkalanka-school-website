@@ -46,24 +46,235 @@
       </div>
     </div>
 
-    <!-- Main form content (only shown when authenticated) -->
+    <!-- Main content (only shown when authenticated) -->
     <div v-else-if="isAuthenticated && isReady" class="container mx-auto px-4 max-w-4xl">
       
-      <!-- Header -->
-      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-3xl font-bold text-primary mb-2">Admission Application Form</h1>
-            <p class="text-gray-600">Academic Year 2026 - Class Nursery to IX</p>
-          </div>
-          <div class="text-right">
-            <p class="text-sm text-gray-500">Signed in as</p>
-            <p class="font-semibold text-gray-800">{{ userEmail }}</p>
-            <button @click="handleSignOut" class="text-sm text-red-600 hover:underline mt-1">
-              Sign Out
-            </button>
+      <!-- APPLICATION STATUS VIEW - Shown when application is submitted/approved/rejected -->
+      <div v-if="existingApplication && ['submitted', 'pending', 'approved', 'rejected', 'waitlisted'].includes(existingApplication.status)">
+        
+        <!-- Header with Sign Out -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold text-primary mb-2">Your Application Status</h1>
+              <p class="text-gray-600">Academic Year 2026</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-500">Signed in as</p>
+              <p class="font-semibold text-gray-800">{{ userEmail }}</p>
+              <button @click="handleSignOut" class="text-sm text-red-600 hover:underline mt-1">
+                Sign Out
+              </button>
+            </div>
           </div>
         </div>
+
+        <!-- Status Details Display -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+          
+          <!-- Status Banner -->
+          <div 
+            class="px-8 py-6"
+            :class="getStatusColor(existingApplication.status)"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold opacity-90 mb-1">Application Status</p>
+                <p class="text-2xl font-bold">{{ getStatusText(existingApplication.status) }}</p>
+                <p v-if="['submitted', 'pending'].includes(existingApplication.status)" class="text-sm mt-2 opacity-80">
+                  Your application is being reviewed. You will be notified once a decision is made.
+                </p>
+              </div>
+              <div class="text-5xl">
+                {{ getStatusIcon(existingApplication.status) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Application Info -->
+          <div class="p-8">
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Form Number</p>
+                <p class="text-lg font-bold text-gray-800">{{ existingApplication.form_number }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Applied On</p>
+                <p class="text-lg font-semibold text-gray-800">{{ formatDate(existingApplication.created_at) }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Student Name</p>
+                <p class="text-lg font-semibold text-gray-800">{{ existingApplication.student_name }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Class Applied For</p>
+                <p class="text-lg font-semibold text-gray-800">{{ existingApplication.admission_for_class }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Father's Name</p>
+                <p class="text-lg font-semibold text-gray-800">{{ existingApplication.father_name }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Mobile Number</p>
+                <p class="text-lg font-semibold text-gray-800">{{ existingApplication.mobile_number }}</p>
+              </div>
+            </div>
+
+            <!-- Status Timeline -->
+            <div v-if="existingApplication.status !== 'draft'" class="border-t pt-6">
+              <h3 class="text-lg font-bold text-gray-800 mb-4">Application Timeline</h3>
+              
+              <div class="space-y-4">
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-gray-800">Application Submitted</p>
+                    <p class="text-sm text-gray-600">{{ formatDate(existingApplication.created_at) }}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-4" :class="['submitted', 'pending'].includes(existingApplication.status) ? '' : 'opacity-50'">
+                  <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+                       :class="['submitted', 'pending'].includes(existingApplication.status) ? 'bg-yellow-100' : 'bg-gray-100'">
+                    <svg v-if="['submitted', 'pending'].includes(existingApplication.status)" class="w-5 h-5 text-yellow-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                    </svg>
+                    <svg v-else class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-gray-800">Under Review</p>
+                    <p class="text-sm text-gray-600">
+                      {{ ['submitted', 'pending'].includes(existingApplication.status) ? 'Currently being reviewed by admissions team' : formatDate(existingApplication.updated_at) }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-4" :class="['approved', 'rejected', 'waitlisted'].includes(existingApplication.status) ? '' : 'opacity-50'">
+                  <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+                       :class="['approved', 'rejected', 'waitlisted'].includes(existingApplication.status) ? 'bg-green-100' : 'bg-gray-100'">
+                    <svg class="w-5 h-5" :class="['approved', 'rejected', 'waitlisted'].includes(existingApplication.status) ? 'text-green-600' : 'text-gray-400'" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-gray-800">Final Decision</p>
+                    <p class="text-sm text-gray-600">
+                      {{ ['approved', 'rejected', 'waitlisted'].includes(existingApplication.status) ? formatDate(existingApplication.updated_at) : 'Awaiting decision' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Comments -->
+            <div v-if="existingApplication.admin_comments" class="border-t mt-6 pt-6">
+              <h3 class="text-lg font-bold text-gray-800 mb-2">Comments from School</h3>
+              <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-700">{{ existingApplication.admin_comments }}</p>
+              </div>
+            </div>
+
+            <!-- Status-Specific Notices -->
+            <div v-if="existingApplication.status === 'rejected'" class="border-t mt-6 pt-6">
+              <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded">
+                <div class="flex items-start">
+                  <svg class="h-6 w-6 text-red-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-semibold text-red-800">Application Rejected</p>
+                    <p class="text-sm text-red-700 mt-1">
+                      Unfortunately, your application has been rejected. This decision is final and cannot be appealed. 
+                      You may contact the school office for more information.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="existingApplication.status === 'approved'" class="border-t mt-6 pt-6">
+              <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded">
+                <div class="flex items-start">
+                  <svg class="h-6 w-6 text-green-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-semibold text-green-800">Congratulations! Application Approved</p>
+                    <p class="text-sm text-green-700 mt-1">
+                      Your application has been approved. Please contact the school office to complete the admission process and submit original documents.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="existingApplication.status === 'waitlisted'" class="border-t mt-6 pt-6">
+              <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
+                <div class="flex items-start">
+                  <svg class="h-6 w-6 text-blue-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-semibold text-blue-800">Application Waitlisted</p>
+                    <p class="text-sm text-blue-700 mt-1">
+                      Your application has been placed on the waitlist. You will be notified if a seat becomes available. Please keep checking your status regularly.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t">
+              <NuxtLink
+                to="/"
+                class="flex-1 text-center px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-semibold transition"
+              >
+                Return to Home
+              </NuxtLink>
+              
+              <button
+                @click="printDetails"
+                class="flex-1 px-6 py-3 bg-primary hover:bg-blue-700 text-white rounded-lg font-semibold transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                Print Details
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPLICATION FORM VIEW - Shown when no application or draft exists -->
+      <div v-else>
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold text-primary mb-2">Admission Application Form</h1>
+              <p class="text-gray-600">Academic Year 2026 - Class Nursery to IX</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-500">Signed in as</p>
+              <p class="font-semibold text-gray-800">{{ userEmail }}</p>
+              <button @click="handleSignOut" class="text-sm text-red-600 hover:underline mt-1">
+                Sign Out
+              </button>
+            </div>
+          </div>
 
         <!-- Auto-save indicator -->
         <div v-if="lastSaved" class="mt-4 text-sm text-gray-500">
@@ -623,6 +834,8 @@
           </div>
         </div>
       </form>
+      </div>
+      <!-- End of Application Form View -->
 
     </div>
   </div>
@@ -662,6 +875,9 @@ const {
 } = useAdmissionForm()
 
 const { documentConfig, loadDocumentsFromPaths } = useDocumentUpload()
+
+// Existing application state (for displaying status)
+const existingApplication = ref(null)
 
 // Wizard state
 const currentStep = ref(0)
@@ -839,15 +1055,9 @@ const initializeFormData = async () => {
   const existingSubmission = await checkExistingSubmission(user.value.email)
   
   if (existingSubmission) {
-    console.log('⚠️ User already submitted application:', existingSubmission.form_number)
-    
-    // Redirect to status page with their submitted application
-    navigateTo({
-      path: '/admissions/status',
-      query: { 
-        formNumber: existingSubmission.form_number 
-      }
-    })
+    console.log('📋 User already submitted application:', existingSubmission.form_number)
+    // Store the existing application to display status
+    existingApplication.value = existingSubmission
     return
   }
 
@@ -1024,14 +1234,11 @@ const handleSubmit = async () => {
   const result = await submitApplication()
   
   if (result) {
-    // Redirect to success page using navigateTo
-    navigateTo({
-      path: '/admissions/success',
-      query: { 
-        formNumber: result.form_number,
-        submittedAt: result.submitted_at || new Date().toISOString()
-      }
-    })
+    console.log('✅ Application submitted successfully:', result.form_number)
+    // Store the submitted application and display status
+    existingApplication.value = result
+    // Scroll to top to show status
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   } else {
     alert('Failed to submit application. Please try again.')
   }
@@ -1048,19 +1255,6 @@ const handleSignOut = async () => {
 }
 
 /**
- * Format date for display
- */
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-'
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric'
-  })
-}
-
-/**
  * Format time for last saved
  */
 const formatTime = (date) => {
@@ -1069,6 +1263,61 @@ const formatTime = (date) => {
     hour: '2-digit',
     minute: '2-digit'
   })
+}
+
+/**
+ * Helper functions for status display
+ */
+const getStatusText = (status) => {
+  const statusMap = {
+    'draft': 'Draft',
+    'submitted': 'Under Review',
+    'pending': 'Under Review',
+    'approved': 'Approved',
+    'rejected': 'Rejected',
+    'waitlisted': 'Waitlisted'
+  }
+  return statusMap[status] || status
+}
+
+const getStatusColor = (status) => {
+  const colorMap = {
+    'draft': 'bg-gray-100 text-gray-800',
+    'submitted': 'bg-yellow-100 text-yellow-800',
+    'pending': 'bg-yellow-100 text-yellow-800',
+    'approved': 'bg-green-100 text-green-800',
+    'rejected': 'bg-red-100 text-red-800',
+    'waitlisted': 'bg-blue-100 text-blue-800'
+  }
+  return colorMap[status] || 'bg-gray-100 text-gray-800'
+}
+
+const getStatusIcon = (status) => {
+  const iconMap = {
+    'draft': '📝',
+    'submitted': '⏳',
+    'pending': '⏳',
+    'approved': '✅',
+    'rejected': '❌',
+    'waitlisted': '⏸️'
+  }
+  return iconMap[status] || '📄'
+}
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A'
+  const date = new Date(dateString)
+  return date.toLocaleDateString('en-IN', { 
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+const printDetails = () => {
+  window.print()
 }
 
 useHead({
