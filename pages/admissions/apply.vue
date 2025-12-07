@@ -719,8 +719,131 @@
             </div>
           </div>
 
-          <!-- Step 5: Review & Submit -->
+          <!-- Step 5: Payment -->
           <div v-if="currentStep === 4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Application Fee Payment</h2>
+            
+            <div class="space-y-6">
+              <!-- Payment Info Card -->
+              <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-primary rounded-lg p-6">
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0">
+                    <svg class="w-12 h-12 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                  </div>
+                  <div class="flex-1">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Application Fee: ₹300</h3>
+                    <p class="text-sm text-gray-600 mb-1">Non-refundable application processing fee</p>
+                    <p class="text-xs text-gray-500">This fee is required to process your admission application</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Instructions -->
+              <div class="bg-white border-2 border-gray-200 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Payment Instructions
+                </h3>
+                <ol class="space-y-3 text-sm text-gray-700">
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                    <span>Open any UPI payment app (GPay, PhonePe, Paytm, etc.)</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                    <span>Scan the QR code below or use the UPI ID</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                    <span>Enter amount: <strong>₹300</strong></span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">4</span>
+                    <span>Complete the payment</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">5</span>
+                    <span>Take a screenshot of the successful payment confirmation</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">6</span>
+                    <span>Upload the screenshot below</span>
+                  </li>
+                </ol>
+              </div>
+
+              <!-- QR Code Section -->
+              <div class="bg-white border-2 border-gray-200 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 text-center">Scan QR Code to Pay</h3>
+                <div class="flex flex-col items-center justify-center gap-4">
+                  <!-- QR Code Image -->
+                  <div class="bg-white p-4 rounded-lg border-4 border-primary shadow-lg">
+                    <img 
+                      src="/images/nishkaQR.jpg" 
+                      alt="Payment QR Code" 
+                      class="w-64 h-64 object-contain"
+                    />
+                  </div>
+                  
+                  <!-- School Details -->
+                  <div class="text-center space-y-2">
+                    <p class="text-sm font-semibold text-gray-700">Nishkalanka Mata English School</p>
+                    <p class="text-xs text-gray-600">Scan using any UPI app</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Screenshot Upload -->
+              <div class="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-6">
+                <div class="flex items-start gap-3 mb-4">
+                  <svg class="w-6 h-6 text-yellow-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="font-semibold text-yellow-800 mb-1">Upload Payment Screenshot</p>
+                    <p class="text-sm text-yellow-700">After completing the payment, upload the screenshot below. This is required to proceed.</p>
+                  </div>
+                </div>
+                
+                <DocumentUploader
+                  label="Payment Screenshot"
+                  documentType="payment_screenshot"
+                  :required="true"
+                  accept="image/jpeg,image/png,image/jpg"
+                  :maxSize="2"
+                  helperText="Upload screenshot of successful payment (JPG, PNG - Max 2MB)"
+                  :modelValue="uploadedDocuments.payment_screenshot"
+                  @upload-success="(result) => handleDocumentUpload('payment_screenshot', result)"
+                  @upload-error="(error) => console.error('Upload error:', error)"
+                />
+              </div>
+
+              <!-- Important Note -->
+              <div class="bg-blue-50 border-l-4 border-blue-400 p-4">
+                <div class="flex items-start">
+                  <svg class="h-5 w-5 text-blue-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-semibold text-blue-800">Important Information</p>
+                    <p class="text-sm text-blue-700 mt-1">
+                      • Payment screenshot will be verified by our admission team<br/>
+                      • Keep the original payment receipt for your records<br/>
+                      • Application fee is non-refundable<br/>
+                      • For payment issues, contact: school.nishka@gmail.com
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6: Review & Submit -->
+          <div v-if="currentStep === 5">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">Review & Submit</h2>
             
             <div class="space-y-6">
@@ -777,6 +900,34 @@
                   <div>
                     <p class="text-sm text-gray-600">Permanent Address</p>
                     <p class="font-semibold">{{ formData.permanent_address }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Details Summary -->
+              <div class="bg-green-50 rounded-lg p-6 border-2 border-green-200">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Payment Details
+                </h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-sm text-gray-600">Application Fee</p>
+                    <p class="font-semibold text-green-700">₹{{ formData.payment_amount }}</p>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-600">Payment Status</p>
+                    <p class="font-semibold">
+                      <span v-if="uploadedDocuments.payment_screenshot" class="text-green-600 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        Screenshot Uploaded
+                      </span>
+                      <span v-else class="text-yellow-600">Pending</span>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -888,7 +1039,8 @@ const uploadedDocuments = ref({
   birth_certificate: null,
   passport_photo: null,
   transfer_certificate: null,
-  previous_marksheet: null
+  previous_marksheet: null,
+  payment_screenshot: null
 })
 
 // Signature upload state (treat signatures like documents)
@@ -930,6 +1082,7 @@ const steps = [
   { title: 'Parent Details', icon: 'users' },
   { title: 'Address & Contact', icon: 'map' },
   { title: 'Documents', icon: 'file' },
+  { title: 'Payment', icon: 'credit-card' },
   { title: 'Review & Submit', icon: 'check' }
 ]
 
@@ -938,29 +1091,37 @@ const steps = [
  * @param {string} documentType - Type of document (birth_certificate, passport_photo, etc.)
  * @param {Object|null} documentData - Document data with url, path, name, and size, or null if deleted
  */
-const handleDocumentUpload = async (documentType, documentData) => {
-  console.log(`📄 Document ${documentType} uploaded:`, documentData)
+const handleDocumentUpload = async (documentType, result) => {
+  console.log(`📄 Document ${documentType} uploaded:`, result)
   
-  if (documentData?.path) {
+  if (result?.success && result?.path) {
     // Update formData immediately with path, name, and size
     const pathField = `${documentType}_path`
     const nameField = `${documentType}_name`
     const sizeField = `${documentType}_size`
     
-    formData[pathField] = documentData.path
-    formData[nameField] = documentData.name || null
-    formData[sizeField] = documentData.size || null
+    formData[pathField] = result.path
+    formData[nameField] = result.name || null
+    formData[sizeField] = result.size || null
+    
+    // Update uploadedDocuments for UI display
+    uploadedDocuments.value[documentType] = {
+      url: result.url,
+      path: result.path,
+      name: result.name || null,
+      size: result.size || null
+    }
     
     console.log(`✅ Saved ${documentType}:`, { 
-      path: documentData.path, 
-      name: documentData.name, 
-      size: documentData.size 
+      path: result.path, 
+      name: result.name, 
+      size: result.size 
     })
     
     // Trigger immediate save to database
     await saveDraft()
     console.log(`💾 Database updated with ${documentType} metadata`)
-  } else if (documentData === null) {
+  } else if (result === null) {
     // Document was deleted - clear all fields
     const pathField = `${documentType}_path`
     const nameField = `${documentType}_name`
@@ -1100,6 +1261,14 @@ const initializeFormData = async () => {
       size: formData.previous_marksheet_size
     })
   }
+  if (formData.payment_screenshot_path) {
+    documentsToLoad.push({
+      type: 'payment_screenshot',
+      path: formData.payment_screenshot_path,
+      name: formData.payment_screenshot_name,
+      size: formData.payment_screenshot_size
+    })
+  }
   
   if (documentsToLoad.length > 0) {
     console.log('📥 Loading documents from draft...', documentsToLoad)
@@ -1205,6 +1374,14 @@ onUnmounted(() => {
  * Navigate to next step
  */
 const handleNext = () => {
+  // Validate payment step before proceeding
+  if (currentStep.value === 4) { // Payment step
+    if (!uploadedDocuments.value.payment_screenshot || !formData.payment_screenshot_path) {
+      alert('Please upload the payment screenshot before proceeding to review')
+      return
+    }
+  }
+  
   if (currentStep.value < steps.length - 1) {
     currentStep.value++
     saveDraft() // Auto-save on step change
@@ -1228,6 +1405,13 @@ const handlePrevious = () => {
 const handleSubmit = async () => {
   if (!termsAccepted.value) {
     alert('Please accept the terms and conditions to proceed')
+    return
+  }
+
+  // Validate payment screenshot
+  if (!uploadedDocuments.value.payment_screenshot || !formData.payment_screenshot_path) {
+    alert('Please upload the payment screenshot before submitting')
+    currentStep.value = 4 // Go back to payment step
     return
   }
 

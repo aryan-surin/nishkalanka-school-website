@@ -49,6 +49,12 @@ export function useDocumentUpload() {
       allowedTypes: ['application/pdf', 'image/jpeg', 'image/jpg'],
       required: false // Conditional based on class
     },
+    payment_screenshot: {
+      label: 'Payment Screenshot',
+      maxSize: 2 * 1024 * 1024, // 2 MB
+      allowedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
+      required: true
+    },
     parent_signature: {
       label: 'Parent Signature Image',
       maxSize: 500 * 1024, // 500 KB
@@ -70,9 +76,14 @@ export function useDocumentUpload() {
    * @returns {Object} Validation result
    */
   const validateFile = (file, documentType) => {
+    console.log('🔍 Validating document type:', documentType)
+    console.log('📋 Available types:', Object.keys(documentConfig))
+    
     const config = documentConfig[documentType]
     
     if (!config) {
+      console.error('❌ Document type not found in config:', documentType)
+      console.error('Available configs:', documentConfig)
       return {
         valid: false,
         error: 'Invalid document type'
@@ -194,7 +205,9 @@ export function useDocumentUpload() {
       return {
         success: true,
         url: urlData.signedUrl,
-        path: filePath
+        path: filePath,
+        name: file.name,
+        size: file.size
       }
 
     } catch (err) {

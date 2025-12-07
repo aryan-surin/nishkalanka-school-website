@@ -73,7 +73,14 @@ export function useAdmissionForm() {
     transfer_certificate_name: null,
     transfer_certificate_size: null,
     previous_marksheet_name: null,
-    previous_marksheet_size: null
+    previous_marksheet_size: null,
+    
+    // Payment Details
+    payment_screenshot_path: null,
+    payment_screenshot_name: null,
+    payment_screenshot_size: null,
+    payment_amount: 300,
+    payment_status: 'pending'
   })
 
   // Application metadata
@@ -259,7 +266,12 @@ export function useAdmissionForm() {
           transfer_certificate_name: data.transfer_certificate_name || null,
           transfer_certificate_size: data.transfer_certificate_size || null,
           previous_marksheet_name: data.previous_marksheet_name || null,
-          previous_marksheet_size: data.previous_marksheet_size || null
+          previous_marksheet_size: data.previous_marksheet_size || null,
+          payment_screenshot_path: data.payment_screenshot_path || null,
+          payment_screenshot_name: data.payment_screenshot_name || null,
+          payment_screenshot_size: data.payment_screenshot_size || null,
+          payment_amount: data.payment_amount || 300,
+          payment_status: data.payment_status || 'pending'
         })
 
         applicationId.value = data.id
@@ -365,7 +377,14 @@ export function useAdmissionForm() {
         transfer_certificate_name: formData.transfer_certificate_name || null,
         transfer_certificate_size: formData.transfer_certificate_size || null,
         previous_marksheet_name: formData.previous_marksheet_name || null,
-        previous_marksheet_size: formData.previous_marksheet_size || null
+        previous_marksheet_size: formData.previous_marksheet_size || null,
+        
+        // Payment Screenshot
+        payment_screenshot_path: formData.payment_screenshot_path || null,
+        payment_screenshot_name: formData.payment_screenshot_name || null,
+        payment_screenshot_size: formData.payment_screenshot_size || null,
+        payment_amount: formData.payment_amount || 300,
+        payment_status: formData.payment_status || 'pending'
       }
 
       let result
