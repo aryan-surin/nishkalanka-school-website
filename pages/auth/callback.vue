@@ -99,7 +99,8 @@ const handleCallback = async () => {
     message.value = 'Signed in successfully!'
 
     // Get redirect path or default to admission form
-    const redirectPath = getAuthRedirect() || '/admissions/apply'
+    // TODO: For now, we will redirect to the home page since the apply page is disabled. We can change this back to the apply page once it's ready.
+    // const redirectPath = getAuthRedirect() || '/admissions/apply'
 
     console.log('🔄 Redirecting to:', redirectPath)
 

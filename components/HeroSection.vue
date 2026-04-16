@@ -67,7 +67,8 @@
         </p>
         <div class="flex flex-wrap gap-4 animate-fade-in animation-delay-400">
           <!-- Sign in with Google (if not authenticated) -->
-          <button
+           <!-- TODO: disabling the sign in with Google button for now -->
+          <!-- <button
             v-if="!isAuthenticated"
             @click="handleSignIn"
             :disabled="authLoading"
@@ -84,16 +85,17 @@
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
             <span>{{ authLoading ? 'Signing in...' : 'Sign in with Google' }}</span>
-          </button>
+          </button> -->
 
           <!-- Apply Now (if authenticated) -->
-          <NuxtLink
+           <!-- TODO: disabling the apply now link for now -->
+          <!-- <NuxtLink
             v-if="isAuthenticated"
             to="/admissions/apply"
             class="px-6 py-3 bg-accent hover:bg-accent/90 text-primary font-bold rounded-md transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent"
           >
             Apply for Admission
-          </NuxtLink>
+          </NuxtLink> -->
 
           <NuxtLink to="/about" class="px-6 py-3 bg-white hover:bg-secondary text-primary font-bold rounded-md transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white">
             Learn More
@@ -134,14 +136,6 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, reactive } from 'vue';
-import { useAuth } from '~/composables/useAuth'
-
-const { user, isAuthenticated, signInWithGoogle, initAuth, loading: authLoading } = useAuth()
-
-// Handle sign in
-const handleSignIn = async () => {
-  await signInWithGoogle()
-}
 
 // Slide data
 const slides = [
@@ -275,9 +269,6 @@ const animateCounters = () => {
 
 // Lifecycle hooks
 onMounted(async () => {
-  // Initialize auth state
-  await initAuth()
-  
   startAutoplay();
   
   // Update currentSlideIndex when user manually scrolls the carousel

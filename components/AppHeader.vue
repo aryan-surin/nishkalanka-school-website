@@ -99,9 +99,10 @@
                     <NuxtLink to="/admissions/details" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/details')}">
                       Admission Details
                     </NuxtLink>
-                    <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/apply')}">
+                    <!-- TODO: disabling the apply now link for now -->
+                    <!-- <NuxtLink to="/admissions/apply" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white transition" :class="{'bg-primary/10 text-primary font-semibold': isActiveRoute('/admissions/apply')}">
                       {{ isAuthenticated ? "My Application" : "Apply Now" }}
-                    </NuxtLink>
+                    </NuxtLink> -->
                   </div>
                 </div>
               </li>
@@ -210,7 +211,8 @@
               <!-- Mobile dropdown -->
               <div v-if="isAdmissionsPageOpen" class="pl-4 mt-2 space-y-2 border-l-2 border-accent/50 ml-2">
                 <NuxtLink to="/admissions/details" class="block hover:text-accent transition" @click="closeMenus">Admission Details</NuxtLink>
-                <NuxtLink to="/admissions/apply" class="block hover:text-accent transition" @click="closeMenus">{{ isAuthenticated ? "My Application" : "Apply Now" }}</NuxtLink>
+                <!-- TODO: disabling the apply now link for now -->
+                <!-- <NuxtLink to="/admissions/apply" class="block hover:text-accent transition" @click="closeMenus">{{ isAuthenticated ? "My Application" : "Apply Now" }}</NuxtLink> -->
               </div>
             </li>
             <li><NuxtLink :to="{path: '/contact'}" class="block hover:text-accent transition" @click="closeMenus">Contact</NuxtLink></li>
