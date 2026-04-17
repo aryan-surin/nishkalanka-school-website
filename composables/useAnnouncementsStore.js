@@ -32,10 +32,10 @@ const announcements = ref([
     id: '1',
     title: 'ADMISSION FORM FOR CLASS XI (WBCHSE -H.S. CODE-207182) ARTS & COMMERCE STREAM',
     content: 'Applications are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2025-2026. Admissions started on April 15th and are currently active. For more queries, please contact or visit our school office. The online application portal will be open shortly.',
-    image: '/images/announcements/admission-class-xi.JPG', // Matches actual file
+    image: '/images/announcements/admission-class-xi.JPG',
     publishDate: '2025-04-15',
-    endDate: '2025-08-31', // Setting end date to future since it's currently active
-    isHighlight: true
+    endDate: '2025-08-31',
+    isHighlight: false // Expired – archived
   },
   {
     id: '2',
@@ -54,11 +54,40 @@ Documents Required after Six Months from the Date of Admission:
 IMPORTANT NOTICE: Hostel is available only for GIRLS for Class I – XII.
 
 For more information, please visit the school office during working hours or contact us.`,
-    // image: '/images/announcements/admission-nursery.jpg', // File doesn't exist yet - using fallback
-        image: '/images/announcements/admission-class-xi.JPG', // Matches actual file
+    image: '/images/announcements/admission-class-xi.JPG',
     publishDate: '2025-11-01',
     endDate: '2026-01-20',
-    isHighlight: true
+    isHighlight: false // Expired – archived
+  },
+  {
+    id: '3',
+    title: 'ADMISSION OPEN: CLASS XI (WBCHSE – H.S. CODE-207182) ARTS & COMMERCE STREAM – ACADEMIC SESSION 2026-2027',
+    content: `Admissions are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2026-2027.
+
+Admission forms are available at the school office on all working days from 8:45 am to 2:50 pm.
+Form Fee: ₹300/-
+
+Documents Required at the Time of Admission:
+1. Madhyamik / Class X Mark-sheet (Original + Xerox Copy)
+2. Madhyamik / Class X Admit Card (Original + Xerox Copy)
+3. Transfer Certificate from previous school (Original)
+4. Birth Certificate (Xerox Copy)
+5. Passport Size Photo – 3 pcs
+6. Aadhar Card (Xerox Copy)
+
+Available Streams:
+• Arts
+• Commerce
+
+IMPORTANT NOTICE:
+• Hostel facility is available only for GIRLS (Class I – XII).
+• Last date to submit admission forms: 30th May 2026.
+
+For more information, please visit the school office during working hours or contact us.`,
+    image: '/images/announcements/admission-class-xi.JPG',
+    publishDate: '2026-04-15',
+    endDate: '2026-05-30',
+    isHighlight: true // Active – shown in modal and homepage
   }
 ]);
 
