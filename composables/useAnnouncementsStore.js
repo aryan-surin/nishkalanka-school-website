@@ -30,8 +30,8 @@ import { ref, readonly } from 'vue';
 const announcements = ref([
   {
     id: '1',
-    title: 'ADMISSION FORM FOR CLASS XI (WBCHSE -H.S. CODE-207182) ARTS & COMMERCE STREAM',
-    content: 'Applications are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2025-2026. Admissions started on April 15th and are currently active. For more queries, please contact or visit our school office. The online application portal will be open shortly.',
+    title: 'ADMISSION FORM FOR CLASS XI (WBCHSE -H.S. CODE-207182) ARTS',
+    content: 'Applications are now open for Class XI (Arts) for the Academic Session 2025-2026. Admissions started on April 15th and are currently active. For more queries, please contact or visit our school office. The online application portal will be open shortly.',
     image: '/images/announcements/admission-class-xi.JPG',
     publishDate: '2025-04-15',
     endDate: '2025-08-31',
@@ -61,8 +61,8 @@ For more information, please visit the school office during working hours or con
   },
   {
     id: '3',
-    title: 'ADMISSION OPEN: CLASS XI (WBCHSE – H.S. CODE-207182) ARTS & COMMERCE STREAM – ACADEMIC SESSION 2026-2027',
-    content: `Admissions are now open for Class XI (Arts & Commerce Stream) for the Academic Session 2026-2027.
+    title: 'ADMISSION OPEN: CLASS XI (WBCHSE – H.S. CODE-207182) ARTS – ACADEMIC SESSION 2026-2028',
+    content: `Admissions are now open for Class XI (Arts) for the Academic Session 2026-2028.
 
 Admission forms are available at the school office on all working days from 8:45 am to 2:50 pm.
 Form Fee: ₹300/-
