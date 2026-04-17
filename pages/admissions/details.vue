@@ -6,7 +6,7 @@
       <div class="bg-gradient-to-r from-primary to-blue-700 text-white rounded-lg shadow-lg p-8 mb-8">
         <h1 class="text-3xl md:text-4xl font-bold mb-4">Admission Details</h1>
         <p class="text-lg opacity-90">
-          Admission forms for Classes Nursery to IX are available at the school office on all working days from 8:45 am to 2:50 pm for a fee of ₹300.
+          Admission forms for Classes Nursery to XII (including Class XI – Arts & Commerce) are available at the school office on all working days from 8:45 am to 2:50 pm for a fee of ₹300.
         </p>
       </div>
 
@@ -140,90 +140,109 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
             </svg>
           </div>
-          <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Fee Criteria</h2>
+          <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Present Fee Structure for AY 2026</h2>
         </div>
 
         <!-- Responsive Table -->
         <div class="overflow-x-auto">
           <table class="w-full border-collapse">
             <thead>
+              <!-- Main header row -->
               <tr class="bg-primary text-white">
-                <th class="border border-gray-300 px-4 py-3 text-left font-semibold">Fee Criteria</th>
-                <th class="border border-gray-300 px-4 py-3 text-center font-semibold" colspan="2">Fees at the Time of Admission</th>
-                <th class="border border-gray-300 px-4 py-3 text-center font-semibold" colspan="2">Amount for Text Books & Copies</th>
-                <th class="border border-gray-300 px-4 py-3 text-center font-semibold" colspan="2">Price for School Uniform</th>
+                <th class="border border-gray-300 px-4 py-3 text-left font-semibold" rowspan="2">Particulars</th>
+                <th class="border border-gray-300 px-4 py-3 text-center font-semibold" colspan="6">Nursery-IV, V-X, XI-XII</th>
               </tr>
-              <tr class="bg-blue-100">
-                <th class="border border-gray-300 px-4 py-2 text-left font-semibold">Particulars</th>
-                <th class="border border-gray-300 px-4 py-2 text-center">Nursery-IV</th>
-                <th class="border border-gray-300 px-4 py-2 text-center">V-IX</th>
-                <th class="border border-gray-300 px-4 py-2 text-center text-xs">CI-NUR : Rs.1220/-</th>
-                <th class="border border-gray-300 px-4 py-2 text-center text-xs">CI-V : Rs. 3760/-</th>
-                <th class="border border-gray-300 px-4 py-2 text-center text-xs">Nur-IX-School Uniform</th>
-                <th class="border border-gray-300 px-4 py-2 text-center text-xs">: Rs. MRP 1080/-</th>
+              <!-- Sub-header row -->
+              <tr class="bg-blue-800 text-white text-xs">
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">New Admission<br>Nur-IV</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Readmission<br>L.K.G-IV</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">New Admission<br>V-IX</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Readmission<br>Class V-X</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">New Admission<br>XI</th>
+                <th class="border border-gray-300 px-3 py-2 text-center font-semibold">Readmission<br>Class XII</th>
               </tr>
             </thead>
             <tbody>
               <tr>
+                <td class="border border-gray-300 px-4 py-2 font-semibold">3 Months Fee <span class="text-xs font-normal text-gray-500">(Rs.750/-/800/-)</span></td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2250.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2250.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2400.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2400.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2400.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2400.00</td>
+              </tr>
+              <tr class="bg-gray-50">
                 <td class="border border-gray-300 px-4 py-2 font-semibold">Admission Fee</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs.2000.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 2000.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-LKG : Rs.1270/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-VI : Rs.3410/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">Nur-IX-Sweater</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">: Rs. 350/450/-</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2000.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2000.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">2000.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
               </tr>
-              <tr class="bg-gray-50">
+              <tr>
                 <td class="border border-gray-300 px-4 py-2 font-semibold">Annual Fee</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs.1500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 1500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-UKG : Rs.1320/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-VII : Rs.3740/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">Nur-IX-P.T. Dress</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">: Rs. 650/750/-</td>
-              </tr>
-              <tr>
-                <td class="border border-gray-300 px-4 py-2 font-semibold">3 Months Fee</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs.2250.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 2400.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-I : Rs.2600/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-VIII : Rs.3640/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">V-IX-Blazer</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">: Rs. MRP 1050/-</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
               </tr>
               <tr class="bg-gray-50">
+                <td class="border border-gray-300 px-4 py-2 font-semibold">Registration</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">1500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">0</td>
+              </tr>
+              <tr>
                 <td class="border border-gray-300 px-4 py-2 font-semibold">Building Fund</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">RS. 900.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 900.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-II : Rs.2950/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-IX : Rs.2350/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center" colspan="2"></td>
-              </tr>
-              <tr>
-                <td class="border border-gray-300 px-4 py-2 font-semibold">School Fund</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 800.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 800.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-III : Rs.3220/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center" colspan="3"></td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">900.00</td>
               </tr>
               <tr class="bg-gray-50">
-                <td class="border border-gray-300 px-4 py-2 font-semibold">Celebration</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center text-xs">CI-IV : Rs. 3430/-</td>
-                <td class="border border-gray-300 px-4 py-2 text-center" colspan="3"></td>
+                <td class="border border-gray-300 px-4 py-2 font-semibold">School Fund</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">800.00</td>
               </tr>
               <tr>
+                <td class="border border-gray-300 px-4 py-2 font-semibold">Celebration</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+              </tr>
+              <tr class="bg-gray-50">
                 <td class="border border-gray-300 px-4 py-2 font-semibold">Cleanliness</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center">Rs. 500.00</td>
-                <td class="border border-gray-300 px-4 py-2 text-center" colspan="4"></td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
+                <td class="border border-gray-300 px-4 py-2 text-center">500.00</td>
               </tr>
               <tr class="bg-primary text-white font-bold">
-                <td class="border border-gray-300 px-4 py-3">Total</td>
+                <td class="border border-gray-300 px-4 py-3">Total Fee</td>
                 <td class="border border-gray-300 px-4 py-3 text-center">Rs. 8450.00</td>
+                <td class="border border-gray-300 px-4 py-3 text-center">Rs. 6450.00</td>
                 <td class="border border-gray-300 px-4 py-3 text-center">Rs. 8600.00</td>
-                <td class="border border-gray-300 px-4 py-3 text-center" colspan="4"></td>
+                <td class="border border-gray-300 px-4 py-3 text-center">Rs. 6600.00</td>
+                <td class="border border-gray-300 px-4 py-3 text-center">Rs. 10100.00</td>
+                <td class="border border-gray-300 px-4 py-3 text-center">Rs. 6600.00</td>
               </tr>
             </tbody>
           </table>
