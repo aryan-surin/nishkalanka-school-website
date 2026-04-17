@@ -129,12 +129,6 @@ const galleryImages = ref([
     description: 'Our Principal, dedicated to excellence in education.',
     category: 'campus'
   },
-{ 
-    id: 'annual-meet-1', 
-    src: '/images/annual-meet/annual1.jpg', 
-    alt: 'Opening ceremony of Annual Meet',
-    category: 'events'
-  },
   // Campus Views
   { 
     id: 5, 
@@ -180,12 +174,6 @@ const galleryImages = ref([
     id: 'annual-meet-3', 
     src: '/images/annual-meet/annual3.jpg', 
     alt: 'Educational exhibitions',
-    category: 'events'
-  },
-  { 
-    id: 'annual-meet-4', 
-    src: '/images/annual-meet/annual4.jpg', 
-    alt: 'Parents and guests at the Annual Meet',
     category: 'events'
   },
   { 
